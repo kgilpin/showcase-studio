@@ -319,7 +319,8 @@ export async function check(payload, { store, now }) {
  *  why a key that was sent didn't count.
  *
  *  `ci: true` is a CI run, whose device is a hash of the repository:
- *  every export kind is sent, and only a good license allows it. No free
+ *  every kind but the drafts is sent (screenshots and the script too),
+ *  and only a good license allows it. No free
  *  export is used or counted (`licenseProblem: "missing"` when no key was
  *  sent). Older studios never send it, so they get the rules above. */
 export async function recordExport(payload, { store, now, log = console.log }) {

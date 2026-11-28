@@ -276,7 +276,16 @@ describe("the saved key", () => {
 
 describe("in CI", () => {
   const CI_ENV = { CI: "true", GITHUB_REPOSITORY: "octo/app" };
-  const ALL_KINDS = ["screens", "script", "video", "video-draft", "video-43", "video-43-draft"];
+  const KEYED_KINDS = ["screens", "script", "video", "video-43"];
+  const DRAFTS = ["video-draft", "video-43-draft", "prompter-draft"];
+
+  it("lets drafts through without a key, and asks nothing", async () => {
+    const { license, service } = setup({ env: CI_ENV });
+    for (const kind of DRAFTS) {
+      expect(await license.beforeExport(kind)).toEqual({ allowed: true, counted: false, ci: true });
+    }
+    expect(service.calls).toEqual([]);
+  });
 
   it("is CI only when CI is true or 1", () => {
     expect([{ CI: "true" }, { CI: "1" }, { CI: "TRUE" }].map(isCi)).toEqual([true, true, true]);
@@ -297,9 +306,9 @@ describe("in CI", () => {
     expect(ciRepository({})).toBeNull();
   });
 
-  it("refuses every kind without a key, and asks nothing", async () => {
+  it("refuses screenshots, the script and videos without a key, and asks nothing", async () => {
     const { license, service, settings } = setup({ env: CI_ENV });
-    for (const kind of ALL_KINDS) {
+    for (const kind of KEYED_KINDS) {
       const verdict = await license.beforeExport(kind);
       expect(verdict).toMatchObject({ allowed: false, ci: true });
       expect(verdict.message).toContain("SHOWCASE_STUDIO_LICENSE_KEY isn't set");
@@ -309,17 +318,17 @@ describe("in CI", () => {
     expect(settings.load()).toEqual({});
   });
 
-  it("allows every kind with a good key, sent as the repository, and saves nothing", async () => {
+  it("allows them with a good key, sent as the repository, and saves nothing", async () => {
     const service = fakeService();
     service.pay();
     const { license, settings } = setup({
       service,
       env: { ...CI_ENV, SHOWCASE_STUDIO_LICENSE_KEY: ` ${KEY.toLowerCase()} ` },
     });
-    for (const kind of ALL_KINDS) {
+    for (const kind of KEYED_KINDS) {
       expect(await license.beforeExport(kind)).toMatchObject({ allowed: true, licensed: true });
     }
-    expect(service.calls).toHaveLength(ALL_KINDS.length);
+    expect(service.calls).toHaveLength(KEYED_KINDS.length);
     expect(service.calls[0]).toEqual([
       "/export",
       { deviceId: ciDeviceIdFor("octo/app"), kind: "screens", licenseKey: KEY, ci: true },
@@ -330,7 +339,7 @@ describe("in CI", () => {
 
   it("has no free videos: an unknown or ended key is refused, and says which", async () => {
     const unknown = setup({ env: { ...CI_ENV, SHOWCASE_STUDIO_LICENSE_KEY: KEY } });
-    const refused = await unknown.license.beforeExport("video-draft");
+    const refused = await unknown.license.beforeExport("video-43");
     expect(refused.allowed).toBe(false);
     expect(refused.message).toContain("No subscription has the key");
     expect(refused.message).not.toContain(KEY);
@@ -383,6 +392,7 @@ describe("in CI", () => {
     expect(await ciRefusal("script", { env: {}, ...options })).toBeNull();
     expect(service.calls).toEqual([]);
     expect(await ciRefusal("script", { env: CI_ENV, ...options })).toContain("isn't set");
+    expect(await ciRefusal("video-draft", { env: CI_ENV, ...options })).toBeNull();
     service.pay();
     const env = { ...CI_ENV, SHOWCASE_STUDIO_LICENSE_KEY: KEY };
     expect(await ciRefusal("screens", { env, ...options })).toBeNull();
