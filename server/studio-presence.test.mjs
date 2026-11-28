@@ -42,7 +42,11 @@ async function openStudio(dir) {
   const studio = createStudio({
     showcasesDir: dir,
     version: "test",
-    settings: { load: () => saved, save: (patch) => (saved = { ...saved, ...patch }) },
+    settings: {
+      load: () => saved,
+      save: (patch) =>
+        (saved = { ...saved, ...(typeof patch === "function" ? patch(saved) : patch) }),
+    },
     exportDir: path.join(dir, "..", "exports"),
     features: { terminal: false },
     log: () => {},

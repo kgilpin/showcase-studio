@@ -149,7 +149,11 @@ async function startStudio({
  *  have them share it, as studios on one machine do. */
 function memorySettings(initial = {}) {
   let saved = initial;
-  return { load: () => saved, save: (patch) => (saved = { ...saved, ...patch }) };
+  return {
+    load: () => saved,
+    save: (patch) =>
+      (saved = { ...saved, ...(typeof patch === "function" ? patch(saved) : patch) }),
+  };
 }
 
 describe("createStudio", () => {

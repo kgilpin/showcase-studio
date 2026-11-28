@@ -21,7 +21,10 @@ function memorySettings(initial = {}) {
   let data = structuredClone(initial);
   return {
     load: () => structuredClone(data),
-    save: (patch) => (data = JSON.parse(JSON.stringify({ ...data, ...patch }))),
+    save: (patch) => {
+      const change = typeof patch === "function" ? patch(structuredClone(data)) : patch;
+      data = JSON.parse(JSON.stringify({ ...data, ...change }));
+    },
   };
 }
 
@@ -397,5 +400,26 @@ describe("in CI", () => {
     const env = { ...CI_ENV, SHOWCASE_STUDIO_LICENSE_KEY: KEY };
     expect(await ciRefusal("video", { env, ...options })).toBeNull();
     expect(service.calls[0][1]).toMatchObject({ kind: "video", ci: true });
+  });
+});
+
+describe("sharing settings.json with other studios", () => {
+  it("keeps the key when a read meets a file another studio is writing", async () => {
+    const settings = memorySettings({
+      license: { key: KEY, lastCheck: { valid: true, status: "active" } },
+    });
+    const { license } = setup({ settings });
+    // The reads during the check land on a half-written file, which reads
+    // as empty (server/settings.mjs); the save's own read is fine.
+    const load = settings.load;
+    settings.load = () => ({});
+    await license.refresh({ force: true });
+    settings.load = load;
+    expect(settings.load().license).toMatchObject({
+      key: KEY,
+      lastCheck: { valid: true },
+      offlineUsed: 0,
+    });
+    expect(license.status().state).toBe("subscribed");
   });
 });
