@@ -122,12 +122,15 @@ the time of the last event it applied and ignores older ones.
 ## How the key reaches the user — no email of our own
 
 1. **The thank-you page** shows it, with a Copy button.
-2. **Stripe's emails.** The key is an invoice custom field ("License
-   key") on the customer, so every invoice carries it, and the customer
-   can be found by key in the Stripe dashboard (metadata
-   `license_key`).
-3. **The Customer Portal** lists the invoices, so a lost key can be
-   found there too.
+2. **The invoice PDF.** The key is an invoice custom field ("License
+   key") on the customer, so every invoice carries it. It is on the PDF
+   only (the receipt email's "Download invoice" link), not in the text
+   of the email.
+3. **The Stripe dashboard.** The customer's metadata holds it as
+   `license_key`, so we can look a customer up and read it to them.
+
+The Customer Portal does not show the key. A user who lost it opens the
+"Download invoice" link from any receipt email, or asks us.
 
 ## Managing the subscription
 
@@ -203,6 +206,15 @@ Saved in `settings.json`:
 file would reset it). It's the machine's own ID, hashed so the service
 never sees the real one: macOS `IOPlatformUUID`, Windows `MachineGuid`,
 Linux `/etc/machine-id`, then `base64url(sha256("showcase-studio:" + id))`.
+
+**Several studios, one file:** the installed app, the studio Claude Code
+starts, dev studios and worktrees all share one `settings.json`
+(`server/settings.mjs`). A save writes a temporary file and renames it
+over `settings.json`, so no studio reads it half-written. A save that
+can't read the file (it's there but won't parse, even after a few tries)
+is refused rather than writing over it. Changes to the `license` section
+are merged into what that same save read, so a failed read earlier can't
+drop the key.
 
 **Offline:** a good license works for **7 days** after its last check.
 Without one, the free videos left as last known can still be used, and
@@ -295,7 +307,5 @@ the stack is deleted.
 
 - Prod: a live price and webhook, `ShowcaseLicenseStack-Prod`, and
   `LICENSE_URL` pointed at it.
-- Whether Stripe's receipt email shows the invoice custom field, or
-  only the invoice PDF does.
 - A `showcase-studio://` link from the thank-you page back into the app.
 - Removing the empty Stripe customers that abandoned checkouts leave.
