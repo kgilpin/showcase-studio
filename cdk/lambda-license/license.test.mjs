@@ -6,6 +6,7 @@ import {
   check,
   checkout,
   claim,
+  invoiceMemo,
   licenseStatus,
   newLicenseKey,
   periodEnd,
@@ -56,6 +57,9 @@ function memoryStore() {
       if (license.lastEventAt > eventAt) return;
       Object.assign(license, fields, { lastEventAt: eventAt });
     },
+    async markKeyOnInvoices(key) {
+      licenses.get(key).keyOnInvoices = true;
+    },
     async recordUse(key, deviceId, now) {
       const id = `${key}/${deviceId}`;
       const use = uses.get(id);
@@ -78,13 +82,17 @@ function memoryStore() {
   };
 }
 
-/** Stripe, faked: the calls the rules make, and the customers tagged. */
+/** Stripe, faked: the calls the rules make, the customers tagged, and
+ *  the subscriptions given a memo. */
 function fakeStripe(calls = {}) {
   const tagged = new Map();
+  const memos = new Map();
   return {
     tagged,
+    memos,
     getSubscription: async () => subscription(),
     tagCustomer: async (customer, key) => void tagged.set(customer, key),
+    setInvoiceMemo: async (subscriptionId, memo) => void memos.set(subscriptionId, memo),
     createCustomer: async (key) => ({ id: "cus_1", key }),
     createCheckoutSession: async () => ({ url: "https://checkout.stripe.test/c" }),
     ...calls,
@@ -216,6 +224,7 @@ describe("checkout", () => {
     const { sent, customerKey } = await started(store);
     expect(customerKey).toMatch(/^SS-/);
     expect(sent["subscription_data[metadata][license_key]"]).toBe(customerKey);
+    expect(sent["subscription_data[invoice_settings][description]"]).toBe(invoiceMemo(customerKey));
     const pending = store.licenses.get(customerKey);
     expect(pending).toMatchObject({ status: "pending", stripeCustomerId: "cus_1" });
     expect(pending.expiresAt).toBeGreaterThan(NOW / 1000);
@@ -233,8 +242,10 @@ describe("checkout", () => {
     const license = store.licenses.get(customerKey);
     expect(licenseStatus(license, NOW).valid).toBe(true);
     expect(license.expiresAt).toBeUndefined();
-    // The key was on the customer from the start: no second write.
+    // The key was on the customer and the invoices from the start: no
+    // second write.
     expect(stripe.tagged.size).toBe(0);
+    expect(stripe.memos.size).toBe(0);
 
     // The thank-you page, arriving second, finds the same key.
     const session = { status: "complete", mode: "subscription", subscription: paid };
@@ -543,6 +554,91 @@ describe("the license key on Stripe", () => {
     const [status] = await webhook(b1, s1, { secret: SECRET, store, stripe, now: NOW });
     expect(status).toBe(200);
     expect(store.licenses.size).toBe(1);
+  });
+
+  it("is the memo on every invoice, which Stripe's emails show", () => {
+    const memo = invoiceMemo("SS-AAAA-BBBB-CCCC-DDDD");
+    expect(memo).toContain("SS-AAAA-BBBB-CCCC-DDDD");
+    // Stripe's limit for an invoice description.
+    expect(memo.length).toBeLessThanOrEqual(1500);
+  });
+
+  it("is put on an older subscription's invoices once, the next time an event shows it", async () => {
+    const store = memoryStore();
+    const stripe = fakeStripe();
+    // A license from before the memo: made, but its invoices don't carry the key.
+    const licenseKey = await licensed(store);
+    delete store.licenses.get(licenseKey).keyOnInvoices;
+    stripe.memos.clear();
+
+    const renewed = subscription({
+      items: { data: [{ current_period_end: (NOW + 60 * DAY) / 1000 }] },
+    });
+    for (const at of [NOW + 1000, NOW + 2000]) {
+      const [b, s] = signed(
+        { type: "customer.subscription.updated", data: { object: renewed } },
+        { at },
+      );
+      await webhook(b, s, { secret: SECRET, store, stripe, now: at });
+    }
+    expect(stripe.memos.get("sub_1")).toBe(invoiceMemo(licenseKey));
+    expect(store.licenses.get(licenseKey).keyOnInvoices).toBe(true);
+
+    // Its own "updated" event, and every later one, leaves it alone.
+    let again = 0;
+    stripe.setInvoiceMemo = async () => void again++;
+    const [b, s] = signed({ type: "customer.subscription.updated", data: { object: renewed } });
+    await webhook(b, s, { secret: SECRET, store, stripe, now: NOW + 3000 });
+    expect(again).toBe(0);
+  });
+
+  it("is put on a subscription made outside checkout, along with the customer", async () => {
+    const store = memoryStore();
+    const stripe = fakeStripe();
+    const [b1, s1] = signed({
+      type: "customer.subscription.created",
+      data: { object: subscription() },
+    });
+    const [, { licenseKey }] = await webhook(b1, s1, { secret: SECRET, store, stripe, now: NOW });
+    expect(stripe.memos.get("sub_1")).toBe(invoiceMemo(licenseKey));
+  });
+
+  it("isn't put on a canceled subscription, which has no more invoices", async () => {
+    const store = memoryStore();
+    const stripe = fakeStripe();
+    const ended = subscription({ status: "canceled" });
+    const [b1, s1] = signed({ type: "customer.subscription.deleted", data: { object: ended } });
+    await webhook(b1, s1, { secret: SECRET, store, stripe, now: NOW });
+    expect(stripe.memos.size).toBe(0);
+  });
+
+  it("tries again on the next event when Stripe refuses the memo", async () => {
+    const store = memoryStore();
+    let tries = 0;
+    const stripe = fakeStripe({
+      setInvoiceMemo: async () => {
+        tries++;
+        throw new Error("This API key doesn't have the required permissions");
+      },
+    });
+    const [b1, s1] = signed({
+      type: "customer.subscription.created",
+      data: { object: subscription() },
+    });
+    const [status, { licenseKey }] = await webhook(b1, s1, {
+      secret: SECRET,
+      store,
+      stripe,
+      now: NOW,
+    });
+    expect(status).toBe(200);
+    expect(store.licenses.get(licenseKey).keyOnInvoices).toBeUndefined();
+    const [b2, s2] = signed(
+      { type: "customer.subscription.updated", data: { object: subscription() } },
+      { at: NOW + 1000 },
+    );
+    await webhook(b2, s2, { secret: SECRET, store, stripe, now: NOW + 1000 });
+    expect(tries).toBe(2);
   });
 });
 
