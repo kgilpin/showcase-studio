@@ -17,8 +17,8 @@ is `server/license.mjs` and the components in `src/components/studio/`
 - A subscription is for one person, on all of their own computers.
 - **In CI, full-quality videos always need a license key**: there are
   no free ones. Drafts, screenshots and the script are free there too.
-  CI should have a subscription of its own, apart from anyone's
-  personal one; nothing enforces that yet. See "In CI".
+  CI should have a subscription of its own, one per organization (for
+  now), apart from anyone's personal one; nothing enforces that yet. See "In CI".
 
 ## The pieces
 
@@ -201,7 +201,8 @@ and asks for no further proof.
 | Service unreachable | 7 days on a good license  | no export                                  |
 
 **Which subscription:** CI should use a subscription of its own, not
-a person's. The studio and the service can't tell the two apart yet,
+a person's: for now, one per organization, covering all of its
+repositories. The studio and the service can't tell the two apart yet,
 so this is a rule in the terms, not in the code. If it's enforced
 later, the service already knows which exports came from CI (`ci: true`
 on the `USE#` row). The site will say the CI terms may change.
