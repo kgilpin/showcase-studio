@@ -1125,13 +1125,15 @@ add notes specific to this library below, and the studio won't touch them.
     const publishUrl =
       process.env.PROMPTER_PUBLISH_URL ?? saved.prompterPublishUrl ?? PROMPTER_PUBLISH_URL;
     const links = { ...saved.prompterLinks };
+    let movedFrom;
     if (!links[folder]) {
       const moved = Object.keys(links).filter(
         (other) => path.basename(other) === id && !existsSync(other),
       );
       if (moved.length === 1) {
-        links[folder] = links[moved[0]];
-        delete links[moved[0]];
+        movedFrom = moved[0];
+        links[folder] = links[movedFrom];
+        delete links[movedFrom];
       }
     }
     const script = prompterScript(showcasesDir, id, { publishedAt: new Date().toISOString() });
@@ -1156,7 +1158,14 @@ add notes specific to this library below, and the studio won't touch them.
       return { ok: false, error: result.error ?? `Publish failed (${status})` };
     }
     if (result.token) links[folder] = { token: result.token, editKey: result.editKey };
-    settings.save({ prompterLinks: links });
+    /* Merged into the links the save reads, not the ones read before the
+     * publish: another studio may have saved its own link meanwhile. */
+    settings.save((current) => {
+      const merged = { ...current.prompterLinks };
+      if (movedFrom) delete merged[movedFrom];
+      if (links[folder]) merged[folder] = links[folder];
+      return { prompterLinks: merged };
+    });
     return { ok: true, url: result.url, replaced };
   }
 
@@ -1173,8 +1182,13 @@ add notes specific to this library below, and the studio won't touch them.
     if (other) return { ok: false, error: alreadyOpen(target, other.url) };
     release();
     showcasesDir = target;
-    const recents = [target, ...(settings.load().recentFolders ?? []).filter((d) => d !== target)];
-    settings.save({ showcasesDir: target, recentFolders: recents.slice(0, 8) });
+    settings.save((current) => ({
+      showcasesDir: target,
+      recentFolders: [target, ...(current.recentFolders ?? []).filter((d) => d !== target)].slice(
+        0,
+        8,
+      ),
+    }));
     scaffold();
     watchLibrary();
     claiming = claim();

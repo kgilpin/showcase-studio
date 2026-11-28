@@ -72,9 +72,8 @@ export function createTerminals({ getLibrary, getEnv, getMcpConfig, settings, em
    * paths. */
   function claudeCommand(cwd) {
     if (!hasClaude()) return { command: undefined, resumed: false };
-    const ran = settings.load().terminalRan ?? {};
-    const resumed = Boolean(ran[cwd]);
-    settings.save({ terminalRan: { ...ran, [cwd]: true } });
+    const resumed = Boolean(settings.load().terminalRan?.[cwd]);
+    settings.save((current) => ({ terminalRan: { ...current.terminalRan, [cwd]: true } }));
     const mcpConfig = getMcpConfig?.();
     const claude = mcpConfig ? `claude --mcp-config ${sq(mcpConfig)}` : "claude";
     /* The marker is set on launch, so a session that never became a
@@ -87,9 +86,11 @@ export function createTerminals({ getLibrary, getEnv, getMcpConfig, settings, em
   }
 
   function clearRan(cwd) {
-    const terminalRan = { ...settings.load().terminalRan };
-    delete terminalRan[cwd];
-    settings.save({ terminalRan });
+    settings.save((current) => {
+      const terminalRan = { ...current.terminalRan };
+      delete terminalRan[cwd];
+      return { terminalRan };
+    });
   }
 
   const folderFor = (id) => {

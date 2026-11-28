@@ -120,7 +120,15 @@ export function createLicense({
   };
 
   const saved = () => settings.load().license ?? {};
-  const save = (patch) => settings.save({ license: { ...saved(), ...patch } });
+  /* A change to the license section is merged into the license the save
+   * itself reads, never into an earlier saved(): if that read had failed
+   * (another studio writing the file), the section would be written back
+   * without its key. patch can be a function of the current license. */
+  const save = (patch) =>
+    settings.save((current) => {
+      const license = current.license ?? {};
+      return { license: { ...license, ...(typeof patch === "function" ? patch(license) : patch) } };
+    });
 
   /** Throws when the service can't be reached (error.unreachable) or
    *  fails on its side; any other answer comes back as [status, body]. */
@@ -234,13 +242,13 @@ export function createLicense({
       if (code !== 200) throw new Error(result.error ?? `license service: ${code}`);
       if (result.freeExports) save({ free: result.freeExports, offlineUsed: 0 });
       if (key && result.licenseProblem) {
-        save({
+        save((license) => ({
           lastCheck: {
-            ...saved().lastCheck,
+            ...license.lastCheck,
             valid: false,
             checkedAt: new Date(now()).toISOString(),
           },
-        });
+        }));
       }
       changed();
       return result.allowed
@@ -260,13 +268,13 @@ export function createLicense({
    *  still works; otherwise one of the free exports left as last known
    *  is used, and counted here until the service is back. */
   function offlineVerdict() {
-    const { key, lastCheck, offlineUsed = 0 } = saved();
+    const { key, lastCheck } = saved();
     const checkedAt = Date.parse(lastCheck?.checkedAt ?? "");
     if (key && lastCheck?.valid && now() - checkedAt < OFFLINE_DAYS * DAY) {
       return { allowed: true, counted: true, licensed: true, offline: true };
     }
     if (status().freeLeft > 0) {
-      save({ offlineUsed: offlineUsed + 1 });
+      save((license) => ({ offlineUsed: (license.offlineUsed ?? 0) + 1 }));
       changed();
       return {
         allowed: true,
@@ -300,12 +308,12 @@ export function createLicense({
   async function adoptIfPaid(pendingKey) {
     const [code, result] = await call("/check", { licenseKey: pendingKey, deviceId: device() });
     if (code !== 200 || !result.valid) return false;
-    save({
+    save((license) => ({
       key: pendingKey,
       pendingKey: undefined,
       lastCheck: lastCheckFrom(result),
-      free: result.freeExports ?? saved().free,
-    });
+      free: result.freeExports ?? license.free,
+    }));
     return true;
   }
 
