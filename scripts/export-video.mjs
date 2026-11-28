@@ -69,7 +69,7 @@ if (unknown.length > 0) {
 }
 const ids = requested.length > 0 ? requested : available;
 
-/* In CI every export needs a license key (server/license.mjs). */
+/* In CI a full-quality video needs a license key (server/license.mjs). */
 for (const id of ids) {
   const refused = await ciRefusal(prompter ? "prompter-draft" : realtime ? "video-draft" : "video");
   if (refused) {

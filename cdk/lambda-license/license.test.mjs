@@ -475,12 +475,12 @@ describe("exports from CI", () => {
   it("needs a good license, and never uses or counts a free export", async () => {
     const store = memoryStore();
     const [, missing] = await recordExport(
-      { deviceId: DEVICE, kind: "video-draft", ci: true },
+      { deviceId: DEVICE, kind: "video", ci: true },
       { store, now: NOW },
     );
     expect(missing).toEqual({ allowed: false, licensed: false, licenseProblem: "missing" });
     const [, unknown] = await recordExport(
-      { deviceId: DEVICE, kind: "screens", licenseKey: "SS-0000-0000-0000-0000", ci: true },
+      { deviceId: DEVICE, kind: "video-43", licenseKey: "SS-0000-0000-0000-0000", ci: true },
       { store, now: NOW },
     );
     expect(unknown).toMatchObject({ allowed: false, licenseProblem: "unknown" });
@@ -498,7 +498,7 @@ describe("exports from CI", () => {
     const licenseKey = await licensed(store);
     const lines = [];
     const log = (line) => lines.push(JSON.parse(line));
-    for (const kind of ["script", "video-43-draft", "video"]) {
+    for (const kind of ["video-43", "video", "video"]) {
       const [, result] = await recordExport(
         { deviceId: DEVICE, licenseKey, kind, ci: true },
         { store, now: NOW, log },
@@ -511,7 +511,7 @@ describe("exports from CI", () => {
       audit: "export",
       licenseKey,
       deviceId: DEVICE,
-      kind: "script",
+      kind: "video-43",
       devices: 1,
       ci: true,
     });

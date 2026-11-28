@@ -15,10 +15,10 @@ is `server/license.mjs` and the components in `src/components/studio/`
   export is logged with the key and the computer, so a key shared
   widely shows up (see "Spotting a shared key"). A limit can come later.
 - A subscription is for one person, on all of their own computers.
-- **In CI, every export but the drafts needs a license key**,
-  screenshots and the script included. There are no free full-quality
-  videos in CI. CI should have a subscription of its own, apart from
-  anyone's personal one; nothing enforces that yet. See "In CI".
+- **In CI, full-quality videos always need a license key**: there are
+  no free ones. Drafts, screenshots and the script are free there too.
+  CI should have a subscription of its own, apart from anyone's
+  personal one; nothing enforces that yet. See "In CI".
 
 ## The pieces
 
@@ -94,17 +94,17 @@ conditional write on `SUB#<subscription id>`).
 One Lambda, one Function URL, routed by path. The URL is the stack's
 `LicenseApiUrl` output.
 
-| Request                                               | Who calls it                                                                    | Answer                                                                          |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `POST /checkout` (form)                               | a Buy button                                                                    | `303` to Stripe Checkout                                                        |
-| `POST /checkout` (JSON `{ deviceId }`)                | the studio                                                                      | `{ checkoutUrl, licenseKey }`                                                   |
-| `POST /webhook`                                       | Stripe                                                                          | `200` once handled; `400` on a bad signature                                    |
-| `GET /thanks?session_id=cs_…[&from=studio]`           | Stripe sends the buyer here                                                     | an HTML page with the key                                                       |
-| `GET /cancelled[?from=studio]`                        | Stripe, if the buyer backs out                                                  | an HTML page: nothing was charged                                               |
-| `GET /back`                                           | the Customer Portal's return link                                               | "You can close this tab"                                                        |
-| `POST /check` `{ licenseKey?, deviceId? }`            | the studio                                                                      | `valid`, `status`, `validUntil`, `renews`, `freeExports: { used, limit, left }` |
-| `POST /export` `{ deviceId, licenseKey?, kind, ci? }` | the studio, as a full-quality video starts (in CI: every export but the drafts) | `{ allowed, licensed, licenseProblem?, freeExports? }`                          |
-| `POST /portal` `{ licenseKey }`                       | the studio's Manage subscription                                                | `{ url }` of Stripe's Customer Portal                                           |
+| Request                                               | Who calls it                                           | Answer                                                                          |
+| ----------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `POST /checkout` (form)                               | a Buy button                                           | `303` to Stripe Checkout                                                        |
+| `POST /checkout` (JSON `{ deviceId }`)                | the studio                                             | `{ checkoutUrl, licenseKey }`                                                   |
+| `POST /webhook`                                       | Stripe                                                 | `200` once handled; `400` on a bad signature                                    |
+| `GET /thanks?session_id=cs_…[&from=studio]`           | Stripe sends the buyer here                            | an HTML page with the key                                                       |
+| `GET /cancelled[?from=studio]`                        | Stripe, if the buyer backs out                         | an HTML page: nothing was charged                                               |
+| `GET /back`                                           | the Customer Portal's return link                      | "You can close this tab"                                                        |
+| `POST /check` `{ licenseKey?, deviceId? }`            | the studio                                             | `valid`, `status`, `validUntil`, `renews`, `freeExports: { used, limit, left }` |
+| `POST /export` `{ deviceId, licenseKey?, kind, ci? }` | the studio, as a full-quality video starts (in CI too) | `{ allowed, licensed, licenseProblem?, freeExports? }`                          |
+| `POST /portal` `{ licenseKey }`                       | the studio's Manage subscription                       | `{ url }` of Stripe's Customer Portal                                           |
 
 ## The table
 
@@ -176,11 +176,11 @@ and asks for no further proof.
 
 ```
  any export, from the Export button, the Share page, --export, Claude's
- export tool, or the export:* scripts
+ export tool, or npm run export:video
       │
-      ├─ a draft (video-draft, video-43-draft, prompter-draft) ──► runs, nothing sent
+      ├─ a draft, screens or script ──► runs, nothing sent (as outside CI)
       ▼
- screens, script, video, video-43
+ video, video-43
       │
  SHOWCASE_STUDIO_LICENSE_KEY set? ── no ──► refused, nothing sent
       │ yes
@@ -192,13 +192,13 @@ and asks for no further proof.
       └─ good license ──► the export runs
 ```
 
-| What                | Outside CI                                     | In CI                                      |
-| ------------------- | ---------------------------------------------- | ------------------------------------------ |
-| Exports that ask    | `video`, `video-43`                            | every kind but the drafts                  |
-| Free                | drafts, screens, script; 2 videos per computer | drafts only                                |
-| The key             | saved in `settings.json`                       | `SHOWCASE_STUDIO_LICENSE_KEY`, never saved |
-| The device          | a hash of the hardware ID                      | a hash of the repository                   |
-| Service unreachable | 7 days on a good license                       | no export                                  |
+| What                | Outside CI                | In CI                                      |
+| ------------------- | ------------------------- | ------------------------------------------ |
+| Exports that ask    | `video`, `video-43`       | `video`, `video-43`                        |
+| Free videos         | 2 per computer            | none                                       |
+| The key             | saved in `settings.json`  | `SHOWCASE_STUDIO_LICENSE_KEY`, never saved |
+| The device          | a hash of the hardware ID | a hash of the repository                   |
+| Service unreachable | 7 days on a good license  | no export                                  |
 
 **Which subscription:** CI should use a subscription of its own, not
 a person's. The studio and the service can't tell the two apart yet,
@@ -229,10 +229,10 @@ line with `ci: true`. A studio from before this change never sends
 service from before this change still refuses without a good license,
 because it allows a CI export only when the answer says `licensed`.
 
-**The export:\* scripts** (`npm run export:screens`, `export:video`,
-`export:script`) don't go through the studio's `recordedExport`, so
-each asks the same question itself (`ciRefusal` in
-`server/license.mjs`) before it exports.
+**`npm run export:video`** doesn't go through the studio's
+`recordedExport`, so it asks the same question itself (`ciRefusal` in
+`server/license.mjs`) before a full-quality video. Its `--realtime`
+and `--prompter` drafts are free.
 
 ## Spotting a shared key
 

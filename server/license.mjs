@@ -24,14 +24,13 @@
  *
  * In CI (the CI variable is "true" or "1"), the rules are stricter:
  *
- *   a draft (CI_FREE_KINDS) ──► allowed, nothing sent
- *   any other kind ──► the key from SHOWCASE_STUDIO_LICENSE_KEY
- *                        │ none: refused, nothing sent
- *                        ▼
- *                      POST /export { ci: true } ──► licensed? else refused
+ *   a full-quality video ──► the key from SHOWCASE_STUDIO_LICENSE_KEY
+ *                              │ none: refused, nothing sent
+ *                              ▼
+ *                            POST /export { ci: true } ──► licensed? else refused
  *
- *   Screenshots and the script need the key too. There are no free
- *   full-quality videos and no offline grace: a service that can't
+ *   Drafts, screenshots and the script stay free, as everywhere. There
+ *   are no free full-quality videos and no offline grace: a service that can't
  *   be reached means no export. The device is the repository (a hash of
  *   GITHUB_REPOSITORY or its equivalent), so the service counts one repo
  *   as one computer. The key from the environment is never saved. */
@@ -48,10 +47,6 @@ export const FREE_EXPORTS = 2;
 
 /** How long a good license keeps working without reaching the service. */
 export const OFFLINE_DAYS = 7;
-
-/** The kinds a CI run exports without a key: the drafts. (prompter-draft
- *  is export:video --prompter's.) */
-export const CI_FREE_KINDS = ["video-draft", "video-43-draft", "prompter-draft"];
 
 /** Where a CI run's license key comes from. */
 export const CI_KEY_VARIABLE = "SHOWCASE_STUDIO_LICENSE_KEY";
@@ -89,7 +84,7 @@ export function ciRepository(env = process.env) {
 /** What a CI export is refused with. `why` is the reason; the rest says
  *  what to do. It never carries the key. */
 export const ciMessage = (why) =>
-  `${why} Showcase Studio needs a subscription license key to export anything but drafts in CI. ` +
+  `${why} Showcase Studio needs a subscription license key to export full-quality videos in CI. ` +
   `Put your key in the ${CI_KEY_VARIABLE} environment variable (as a secret in your CI ` +
   `settings). To get a key, subscribe at ${PRICING_URL}.`;
 
@@ -291,8 +286,8 @@ export function createLicense({
    *  the message to show. Kinds outside COUNTED_KINDS are always allowed
    *  and nothing is sent. */
   async function beforeExport(kind) {
-    if (ci) return ciVerdict(kind);
     if (!COUNTED_KINDS.includes(kind)) return { allowed: true, counted: false };
+    if (ci) return ciVerdict(kind);
     const { key } = saved();
     try {
       const [code, result] = await call("/export", {
@@ -325,11 +320,10 @@ export function createLicense({
     }
   }
 
-  /** In CI: drafts are free and ask nothing. Every other kind needs a
-   *  good key from the environment, checked with the service now.
-   *  Nothing is saved, and nothing works offline. */
+  /** A full-quality video in CI: it needs a good key from the
+   *  environment, checked with the service now. No free videos; nothing
+   *  is saved, and nothing works offline. */
   async function ciVerdict(kind) {
-    if (CI_FREE_KINDS.includes(kind)) return { allowed: true, counted: false, ci: true };
     const refuse = (why) => ({ allowed: false, counted: true, ci: true, message: ciMessage(why) });
     const licenseKey = String(env[CI_KEY_VARIABLE] ?? "")
       .trim()

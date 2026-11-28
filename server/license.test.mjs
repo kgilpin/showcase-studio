@@ -276,13 +276,13 @@ describe("the saved key", () => {
 
 describe("in CI", () => {
   const CI_ENV = { CI: "true", GITHUB_REPOSITORY: "octo/app" };
-  const KEYED_KINDS = ["screens", "script", "video", "video-43"];
-  const DRAFTS = ["video-draft", "video-43-draft", "prompter-draft"];
+  const KEYED_KINDS = ["video", "video-43"];
+  const FREE_KINDS = ["video-draft", "video-43-draft", "prompter-draft", "screens", "script"];
 
-  it("lets drafts through without a key, and asks nothing", async () => {
+  it("lets drafts, screenshots and the script through without a key, and asks nothing", async () => {
     const { license, service } = setup({ env: CI_ENV });
-    for (const kind of DRAFTS) {
-      expect(await license.beforeExport(kind)).toEqual({ allowed: true, counted: false, ci: true });
+    for (const kind of FREE_KINDS) {
+      expect(await license.beforeExport(kind)).toEqual({ allowed: true, counted: false });
     }
     expect(service.calls).toEqual([]);
   });
@@ -306,7 +306,7 @@ describe("in CI", () => {
     expect(ciRepository({})).toBeNull();
   });
 
-  it("refuses screenshots, the script and videos without a key, and asks nothing", async () => {
+  it("refuses a full-quality video without a key, and asks nothing", async () => {
     const { license, service, settings } = setup({ env: CI_ENV });
     for (const kind of KEYED_KINDS) {
       const verdict = await license.beforeExport(kind);
@@ -331,7 +331,7 @@ describe("in CI", () => {
     expect(service.calls).toHaveLength(KEYED_KINDS.length);
     expect(service.calls[0]).toEqual([
       "/export",
-      { deviceId: ciDeviceIdFor("octo/app"), kind: "screens", licenseKey: KEY, ci: true },
+      { deviceId: ciDeviceIdFor("octo/app"), kind: "video", licenseKey: KEY, ci: true },
     ]);
     expect(ciDeviceIdFor("octo/app")).not.toBe(deviceIdFor("octo/app"));
     expect(JSON.stringify(settings.load())).not.toContain(KEY);
@@ -373,7 +373,7 @@ describe("in CI", () => {
     const service = fakeService();
     service.pay();
     const { license } = setup({ service, env: { CI: "1", SHOWCASE_STUDIO_LICENSE_KEY: KEY } });
-    await license.beforeExport("script");
+    await license.beforeExport("video");
     expect(service.calls[0][1].deviceId).toBe(deviceIdFor("HW-1"));
   });
 
@@ -389,13 +389,13 @@ describe("in CI", () => {
   it("gives the export:* scripts the same answer, and nothing outside CI", async () => {
     const service = fakeService();
     const options = { serviceUrl: "https://license.test/", fetchImpl: service.fetch };
-    expect(await ciRefusal("script", { env: {}, ...options })).toBeNull();
+    expect(await ciRefusal("video", { env: {}, ...options })).toBeNull();
     expect(service.calls).toEqual([]);
-    expect(await ciRefusal("script", { env: CI_ENV, ...options })).toContain("isn't set");
+    expect(await ciRefusal("video", { env: CI_ENV, ...options })).toContain("isn't set");
     expect(await ciRefusal("video-draft", { env: CI_ENV, ...options })).toBeNull();
     service.pay();
     const env = { ...CI_ENV, SHOWCASE_STUDIO_LICENSE_KEY: KEY };
-    expect(await ciRefusal("screens", { env, ...options })).toBeNull();
-    expect(service.calls[0][1]).toMatchObject({ kind: "screens", ci: true });
+    expect(await ciRefusal("video", { env, ...options })).toBeNull();
+    expect(service.calls[0][1]).toMatchObject({ kind: "video", ci: true });
   });
 });
