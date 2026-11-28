@@ -205,7 +205,7 @@ a person's: for now, one per organization, covering all of its
 repositories. The studio and the service can't tell the two apart yet,
 so this is a rule in the terms, not in the code. If it's enforced
 later, the service already knows which exports came from CI (`ci: true`
-on the `USE#` row). The site says the CI terms may change, and promises subscribers 30 days' notice of any change.
+on the `USE#` row). The site will say the CI terms may change, and promise subscribers 30 days' notice of any change.
 
 **The key** is read only from `SHOWCASE_STUDIO_LICENSE_KEY`, and never
 written to settings, the library, a log or an error. A refusal says
