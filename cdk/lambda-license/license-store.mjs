@@ -2,9 +2,7 @@
  * One table, one string key "pk":
  *
  *   LICENSE#<key>          the license: status, validUntil, the
- *                          subscription and customer, lastEventAt,
- *                          keyOnInvoices (the subscription's invoices
- *                          carry the key as their memo), and
+ *                          subscription and customer, lastEventAt, and
  *                          machineCount (distinct devices that exported
  *                          with it); a "pending" one (checkout started,
  *                          not paid) has expiresAt, so TTL drops it
@@ -141,18 +139,6 @@ export function createStore(TableName, client = new DynamoDBClient({})) {
         // A newer event already applied: this one is stale.
         if (!isConditionFailure(error)) throw error;
       }
-    },
-
-    async markKeyOnInvoices(key) {
-      await db.send(
-        new UpdateCommand({
-          TableName,
-          Key: { pk: `LICENSE#${key}` },
-          UpdateExpression: "SET keyOnInvoices = :yes",
-          ConditionExpression: "attribute_exists(pk)",
-          ExpressionAttributeValues: { ":yes": true },
-        }),
-      );
     },
 
     /* One update for the device's row; when it's the device's first

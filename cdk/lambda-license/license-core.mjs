@@ -25,9 +25,7 @@
  * it, so even the first invoice carries it; the license waits as
  * "pending" until the subscription it pays for arrives — through the
  * webhook or the thank-you page, whichever comes first. The key is the
- * account: there is no login, and no email of our own. So the key is
- * also the memo on every invoice (invoiceMemo), which Stripe's emails
- * and its hosted invoice page show: that's where a lost key is found. */
+ * account: there is no login, and no email of our own. */
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 /** Free full-quality exports per device, in all, without a license. */
@@ -107,36 +105,6 @@ export function licenseStatus(license, now) {
   };
 }
 
-/* ---------- the key on the invoices ---------- */
-
-/** The invoice memo (Stripe's invoice `description`): unlike the custom
- *  field, which only the invoice PDF shows, the memo is in the invoice
- *  email and on the hosted invoice page too. Every invoice of the
- *  subscription carries it. */
-export const invoiceMemo = (licenseKey) =>
-  `Your Showcase Studio license key: ${licenseKey}. ` +
-  "Keep it: it turns on full-quality videos on any computer.";
-
-/** Statuses that will have no more invoices: no memo to set. */
-const FINISHED_STATUSES = new Set(["canceled", "incomplete_expired"]);
-
-/** A subscription made before the memo existed (or outside /checkout)
- *  gets it the first time an event shows it here. The license remembers
- *  that it's done (keyOnInvoices), so the update's own
- *  customer.subscription.updated event doesn't set it again. */
-async function putKeyOnInvoices(licenseKey, subscription, { store, stripe }) {
-  if (FINISHED_STATUSES.has(subscription.status)) return;
-  const license = await store.getLicense(licenseKey);
-  if (!license || license.keyOnInvoices) return;
-  try {
-    await stripe.setInvoiceMemo(subscription.id, invoiceMemo(licenseKey));
-    await store.markKeyOnInvoices(licenseKey);
-  } catch (error) {
-    // The license works without it; the next event tries again.
-    console.warn(`couldn't put the license key on ${subscription.id}'s invoices`, error);
-  }
-}
-
 /* ---------- the store ----------
  *
  * store: {
@@ -153,8 +121,6 @@ async function putKeyOnInvoices(licenseKey, subscription, { store, stripe }) {
  *                                         one made first by a racing call)
  *   updateLicense(key, fields, eventAt) → applies fields unless a newer
  *                                         event already did
- *   markKeyOnInvoices(key)              → notes that the subscription's
- *                                         invoices now carry the key
  *   recordUse(key, deviceId, now)       → notes a licensed export from
  *                                         this device; counts the distinct
  *                                         devices on the license
@@ -181,7 +147,6 @@ async function ensureLicense(subscription, { store, stripe, now, eventAt = now }
   }
   if (existing) {
     await store.updateLicense(existing, fields, eventAt);
-    await putKeyOnInvoices(existing, subscription, { store, stripe });
     return existing;
   }
   const made = newLicenseKey();
@@ -200,7 +165,6 @@ async function ensureLicense(subscription, { store, stripe, now, eventAt = now }
       console.warn(`couldn't write the license key onto ${fields.stripeCustomerId}`, error);
     }
   }
-  await putKeyOnInvoices(licenseKey, subscription, { store, stripe });
   return licenseKey;
 }
 
@@ -210,9 +174,7 @@ async function ensureLicense(subscription, { store, stripe, now, eventAt = now }
 export const PENDING_DAYS = 2;
 
 /** stripe.createCustomer(licenseKey) → { id }: a customer with the key
- *  on its invoices; stripe.createCheckoutSession(params) → { url }. The
- *  subscription it starts has the key as its invoices' memo from the
- *  first invoice on.
+ *  on its invoices; stripe.createCheckoutSession(params) → { url }.
  *  Stripe returns the buyer to this service's own pages (selfUrl is the
  *  Function URL's origin): a caller can't send a buyer anywhere else.
  *  A checkout that's abandoned leaves an empty customer in Stripe and a
@@ -229,14 +191,12 @@ export async function checkout({ stripe, store, priceId, selfUrl, now, forStudio
     createdAt: now,
     lastEventAt: 0,
     expiresAt: Math.floor(now / 1000) + PENDING_DAYS * 24 * 3600,
-    keyOnInvoices: true,
   });
   const session = await stripe.createCheckoutSession({
     mode: "subscription",
     customer: customer.id,
     client_reference_id: licenseKey,
     "subscription_data[metadata][license_key]": licenseKey,
-    "subscription_data[invoice_settings][description]": invoiceMemo(licenseKey),
     "line_items[0][price]": priceId,
     "line_items[0][quantity]": "1",
     success_url: `${selfUrl}/thanks?session_id={CHECKOUT_SESSION_ID}${forStudio ? "&from=studio" : ""}`,
