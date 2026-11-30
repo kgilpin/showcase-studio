@@ -74,7 +74,11 @@ async function startStudio(
   { delay = DELAY, outsideDelay = 60_000, autoCommit, features = {} } = {},
 ) {
   let saved = autoCommit === undefined ? {} : { autoCommit };
-  const settings = { load: () => saved, save: (patch) => (saved = { ...saved, ...patch }) };
+  const settings = {
+    load: () => saved,
+    save: (patch) =>
+      (saved = { ...saved, ...(typeof patch === "function" ? patch(saved) : patch) }),
+  };
   /* The history logs each commit it makes. Waiting for that line, rather
    * than asking git every few milliseconds, keeps the gold trace the same
    * from run to run: a polling loop runs a different number of times
