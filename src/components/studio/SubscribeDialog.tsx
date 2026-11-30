@@ -10,7 +10,7 @@
  *     └──I have a key──► key field ──good key──► activated
  *
  * "I have a key" is for a second computer: the key is on the thank-you
- * page and on every Stripe receipt. */
+ * page and on the invoice PDF attached to every receipt email. */
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, ExternalLink, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -82,8 +82,8 @@ export function SubscribeDialog({
             </DialogHeader>
             <p className="text-sm text-muted-foreground">
               To see your subscription, or to change your card or cancel, click the gear button at
-              the top right. Your license key is on the page Stripe showed you and on every receipt,
-              for using Showcase Studio on another computer.
+              the top right. For using Showcase Studio on another computer, your license key is on
+              the page Stripe showed you and on the invoice PDF attached to every receipt email.
             </p>
             <DialogFooter>
               <Button onClick={() => onOpenChange(false)}>Done</Button>

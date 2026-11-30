@@ -122,12 +122,15 @@ the time of the last event it applied and ignores older ones.
 ## How the key reaches the user — no email of our own
 
 1. **The thank-you page** shows it, with a Copy button.
-2. **Stripe's emails.** The key is an invoice custom field ("License
-   key") on the customer, so every invoice carries it, and the customer
-   can be found by key in the Stripe dashboard (metadata
-   `license_key`).
-3. **The Customer Portal** lists the invoices, so a lost key can be
-   found there too.
+2. **The invoice PDF.** The key is an invoice custom field ("License
+   key") on the customer, so every invoice PDF carries it. Link attaches
+   that PDF to every receipt email, and the receipt's page has a
+   Download invoice button. Nothing else a customer sees shows the key:
+   not the receipt email's text, not the invoice page, and not the
+   Customer Portal. Managed Payments refuses invoice memos and footers
+   (`invoice_settings`) on Checkout and on its subscriptions (checked on
+   dev, #103). In the Stripe dashboard the customer can be found by key
+   (metadata `license_key`).
 
 ## Managing the subscription
 
@@ -295,7 +298,5 @@ the stack is deleted.
 
 - Prod: a live price and webhook, `ShowcaseLicenseStack-Prod`, and
   `LICENSE_URL` pointed at it.
-- Whether Stripe's receipt email shows the invoice custom field, or
-  only the invoice PDF does.
 - A `showcase-studio://` link from the thank-you page back into the app.
 - Removing the empty Stripe customers that abandoned checkouts leave.

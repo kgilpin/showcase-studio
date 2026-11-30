@@ -594,6 +594,15 @@ describe("pages", () => {
     const html = thanksPage([200, { licenseKey: "SS-ABCD-<b>" }]);
     expect(html).toContain("SS-ABCD-&lt;b&gt;");
   });
+  it("says where a lost key is: the invoice PDF, the one place Stripe shows it", () => {
+    for (const html of [
+      thanksPage([200, { licenseKey: "SS-ABCD" }]),
+      thanksPage([200, { licenseKey: "SS-ABCD" }], { fromStudio: true }),
+      thanksPage([409, { error: "this checkout isn't finished" }]),
+    ]) {
+      expect(html).toContain("invoice PDF attached to");
+    }
+  });
   it("explains a claim that failed, and the cancelled checkout", () => {
     expect(thanksPage([409, { error: "this checkout isn't finished" }])).toContain(
       "this checkout isn&#39;t finished",

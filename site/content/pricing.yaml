@@ -49,8 +49,8 @@ questions:
   - q: Where's my license key?
     a: >-
       In the app: open the gear button at the top right, and it's under
-      <strong>Subscription</strong>, with a Copy button. You're also emailed
-      the license key when you subscribe, and it's on each invoice.
+      <strong>Subscription</strong>, with a Copy button. It's also on the
+      invoice PDF attached to every receipt email from Link.
 
   - q: How do I cancel, or change my card?
     a: >-
