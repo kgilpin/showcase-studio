@@ -38,7 +38,7 @@ export function thanksPage([status, result], { fromStudio = false } = {}) {
       "Something went wrong",
       `<h1>We couldn't find your subscription</h1>
 <p>${escape(result.error ?? "Unknown error")}.</p>
-<p>If you were charged, your license key is on your Stripe receipt. Reload this page in a minute.</p>`,
+<p>If you were charged, your license key is on the invoice PDF attached to your receipt email. Reload this page in a minute.</p>`,
     );
   }
   const key = `<div class="key"><code id="key">${escape(result.licenseKey)}</code>
@@ -50,7 +50,7 @@ export function thanksPage([status, result], { fromStudio = false } = {}) {
 <p>Go back to Showcase Studio — it's already unlocked, and your export can go ahead.</p>
 <p>To use Showcase Studio on another computer, enter this license key there:</p>
 ${key}
-<p>The key is also on every receipt Stripe emails you.</p>`,
+<p>If you lose it, it's on the invoice PDF attached to every receipt email from Link.</p>`,
     );
   }
   return page(
@@ -59,7 +59,7 @@ ${key}
 <p>Your license key:</p>
 ${key}
 <p>In Showcase Studio, click the <b>Trial</b> button at the top right, choose <b>I have a key</b>, and paste it.</p>
-<p>The key is also on every receipt Stripe emails you.</p>`,
+<p>If you lose it, it's on the invoice PDF attached to every receipt email from Link.</p>`,
   );
 }
 

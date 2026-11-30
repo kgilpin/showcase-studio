@@ -129,8 +129,11 @@ the time of the last event it applied and ignores older ones.
 1. **The thank-you page** shows it, with a Copy button.
 2. **The invoice PDF.** The key is an invoice custom field ("License
    key") on the customer, so every invoice carries it. It is on the PDF
-   only (the receipt email's "Download invoice" link), not in the text
-   of the email.
+   only (attached to every receipt email from Link, and the receipt's
+   "Download invoice" link), not in the text of the email or on the
+   invoice page. Managed Payments refuses invoice memos and footers
+   (`invoice_settings`) on Checkout and on its subscriptions, so the PDF
+   is the only place (checked on dev, #103).
 3. **The Stripe dashboard.** The customer's metadata holds it as
    `license_key`, so we can look a customer up and read it to them.
 
