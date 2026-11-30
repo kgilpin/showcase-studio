@@ -17,7 +17,7 @@ plans:
   trial:
     name: Trial
     price: Free
-    first: <strong>Two full-quality video exports</strong> on each computer
+    first: <strong>Two full-quality video exports</strong> on each computer (not in CI)
     button: Download
   subscription:
     name: Subscription
@@ -52,11 +52,31 @@ questions:
       <strong>Subscription</strong>, with a Copy button. You're also emailed
       the license key when you subscribe, and it's on each invoice.
 
+  - q: Can I use my subscription on more than one computer?
+    a: Yes, on all of your own computers. Each person needs their own subscription.
+
   - q: How do I cancel, or change my card?
     a: >-
       In the app, open the gear button and choose <strong>Manage
       subscription</strong>. Or, <a href="portal">manage your subscription
       here</a> at Stripe.
+
+  - q: Can I use Showcase Studio in CI, like GitHub Actions?
+    a: >-
+      Yes. Drafts, screenshots and the script are free in CI, so you can try
+      it there without a subscription. Full-quality videos in CI need a
+      license key, saved as a secret named
+      <code>SHOWCASE_STUDIO_LICENSE_KEY</code>.
+
+  - q: Which subscription should CI use?
+    a: >-
+      A separate one for CI, not your personal one. One CI subscription
+      covers all of your organization's repositories.
+
+  - q: Will the CI terms change?
+    a: >-
+      They might. CI support is new. Subscribers will get 30 days' notice of
+      any change.
 
   - q: What about tax?
     a: Payments go through Stripe, which adds any sales tax or VAT where you live.
