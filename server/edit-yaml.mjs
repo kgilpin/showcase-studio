@@ -166,7 +166,8 @@ const META_FIELDS = {
    * (src/content/embed-captions.ts). */
   embedCaptions: { kind: "boolean", removable: true },
   /* The view the player opens this showcase in (tiktok, screens, embed);
-   * unset opens in TikTok view. The player's pin button writes it. */
+   * unset opens in TikTok view. The player's format menu writes it: the
+   * last format picked. */
   view: { kind: "enum", values: PLAYER_VIEWS, removable: true },
   cover: { kind: "string", removable: true },
   soundtrack: { kind: "map", map: { src: true, volume: false, sync: false }, removable: true },

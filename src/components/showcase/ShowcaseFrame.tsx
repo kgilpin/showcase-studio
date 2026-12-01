@@ -39,8 +39,10 @@ import { cn } from "@/lib/utils";
  * and commit and what can be done about each (StudioActivity); then the
  * gear button, which opens the studio-wide settings (StudioSettings)
  * and carries a dot while the subscription needs the user. Status that
- * needs nothing from the user stays out of the bar. Player transport and
- * view settings stay in the player's own bottom bar.
+ * needs nothing from the user stays out of the bar. A page can put its
+ * own controls first in that group (`actions`): the player puts its
+ * format menu and Export there. Playback and editing stay with the
+ * player, on the row under the stage.
  *
  * The frame is a container, and it lays out by the room it has, not the
  * window's width: beside the studio agent's dock (640 px, __root.tsx)
@@ -95,6 +97,7 @@ export function ShowcaseFrame({
   current,
   fill = false,
   className,
+  actions,
   children,
 }: {
   showcaseId: string;
@@ -103,6 +106,8 @@ export function ShowcaseFrame({
   fill?: boolean;
   /* The page's own classes, for the <main> the frame puts it in. */
   className?: string;
+  /** The page's own controls, at the right of the top bar. */
+  actions?: ReactNode;
   children: ReactNode;
 }) {
   const locked = useWindowLock() != null;
@@ -138,6 +143,7 @@ export function ShowcaseFrame({
           {title}
         </p>
         <div className="ml-auto flex shrink-0 items-center gap-3">
+          {actions}
           <StudioActivity showcaseId={showcaseId} />
           <StudioSettings />
         </div>

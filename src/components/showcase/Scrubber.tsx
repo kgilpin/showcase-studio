@@ -1,5 +1,7 @@
+import { cn } from "@/lib/utils";
+
 /* The scrubber: a slider over the current scene, with a time counter,
- * between the stage and the stage controls.
+ * on the row under the stage, between the transport and the edit menu.
  *
  *   0:02.4  [━━━━━━━━━━━━●────────────────]  0:05.0
  *            time into this scene      the scene's length
@@ -22,19 +24,24 @@ export function Scrubber({
   positionMs,
   durationMs,
   onSeek,
+  className,
 }: {
   /** Time into the current scene. */
   positionMs: number;
   /** The current scene's length. */
   durationMs: number;
   onSeek: (ms: number) => void;
+  className?: string;
 }) {
   return (
     <div
-      className="z-20 flex w-full max-w-2xl shrink-0 items-center gap-3 px-6 pt-4 font-mono text-xs tabular-nums text-muted-foreground"
+      className={cn(
+        "z-20 flex min-w-0 items-center gap-3 font-mono text-xs tabular-nums text-muted-foreground",
+        className,
+      )}
       onClick={(e) => e.stopPropagation()}
     >
-      <span className="w-12 text-right text-foreground">{formatTime(positionMs)}</span>
+      <span className="w-12 shrink-0 text-right text-foreground">{formatTime(positionMs)}</span>
       <input
         type="range"
         aria-label="Position in this scene"
@@ -44,9 +51,9 @@ export function Scrubber({
         step={100}
         value={Math.min(positionMs, durationMs)}
         onChange={(e) => onSeek(Number(e.currentTarget.value))}
-        className="h-5 flex-1 cursor-pointer accent-[var(--primary)]"
+        className="h-5 w-0 min-w-0 flex-1 cursor-pointer accent-[var(--primary)]"
       />
-      <span className="w-12">{formatTime(durationMs)}</span>
+      <span className="w-12 shrink-0">{formatTime(durationMs)}</span>
     </div>
   );
 }

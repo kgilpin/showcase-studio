@@ -1649,8 +1649,9 @@ export function applySceneEditLocal(
     return undefined;
   }
   if (edit.field === "meta.set") {
-    /* The meta fields the page itself sets: embedCaptions (the 4:3
-     * captions toggle) and view (the pin beside the view switch). Each is
+    /* The meta fields the page itself sets: embedCaptions (Style's
+     * "In the 4:3 video") and view (the format menu: the last one
+     * picked). Each is
      * written whole, and null removes it — the inverse is the old value,
      * or null when there was none. */
     const meta = doc.meta as Record<string, unknown>;

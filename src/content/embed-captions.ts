@@ -7,7 +7,7 @@
  * hides its overlay captions; one without shows them, since they are the
  * only way the narration reaches the viewer.
  *
- * The player's 4:3 captions toggle writes the key only when the user picks
+ * The Style panel's "In the 4:3 video" choice writes the key only when the user picks
  * a value, and clears it to return to the default — so adding a voiceover
  * later still hides captions unless someone chose otherwise. */
 

@@ -1,10 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pause, Pencil, Play, SkipBack, SkipForward } from "lucide-react";
+import {
+  ChevronDown,
+  Crop,
+  ImagePlus,
+  Palette,
+  Pause,
+  Pencil,
+  Play,
+  ScanLine,
+  SkipBack,
+  SkipForward,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { ShowcaseFrame } from "./ShowcaseFrame";
 import { DiagnosticsTray } from "./DiagnosticsTray";
 import { cn } from "@/lib/utils";
 import { isTypingTarget } from "@/lib/typing-target";
-import { commitEdit, useCanEditScenes, useEditShortcuts } from "@/lib/edits";
+import { commitEdit, saveSetting, useCanEditScenes, useEditShortcuts } from "@/lib/edits";
 import { EditableText } from "@/components/studio/EditableText";
 import { ExportButton } from "@/components/studio/ExportButton";
 import { MediaPicker } from "@/components/studio/MediaPicker";
@@ -15,14 +32,16 @@ import { FIXED_ASPECT, SceneView, TIKTOK_ASPECT } from "./SceneView";
 import { EMBED_ASPECT, EmbedSceneView } from "./EmbedSceneView";
 import { ProgressRail } from "./ProgressRail";
 import { barButtonClass } from "./bar-button";
-import { EditScenePanel } from "./EditScenePanel";
-import { ViewMenu } from "./ViewMenu";
+import { PictureFitPanel } from "./PictureFitPanel";
+import { usesTikTokFit } from "@/content/tiktok-fit";
+import { StylePanel } from "@/components/studio/StylePanel";
+import { FormatMenu } from "./FormatMenu";
 import { Scrubber } from "./Scrubber";
 import { Soundtrack } from "./Soundtrack";
 import { useMediaPreload } from "./useMediaPreload";
 
-/** The view this browser last used, as a fallback for a showcase that
- *  names none. */
+/** The view this browser last used, for a page with no studio to save
+ *  the showcase's own (meta.view). */
 const rememberedView = (): PlayerView | null => {
   try {
     return typeof window === "undefined" ? null : playerView(localStorage.getItem("player-view"));
@@ -74,21 +93,30 @@ export function ShowcasePlayer({
    * beside), and "embed" (the 4:3 canvas for YouTube/desktop, which
    * composes its own captions). The view to open in, first one wins: the
    * place a live reload saved, the URL's ?view=, the showcase's own
-   * meta.view (the pin button beside the switch writes it), the view this
-   * browser last used, TikTok. */
+   * meta.view (the last one picked: the format menu saves it), the
+   * view this browser last used, TikTok. */
   const [view, setView] = useState<PlayerView>(
     () => playerView(resume?.view) ?? initialView ?? showcase.view ?? rememberedView() ?? "tiktok",
   );
+  /* Picking a format saves it in showcase.yaml (meta.view; TikTok, the
+   * default, removes the key), so the showcase reopens in it anywhere:
+   * after a restart (each studio start is a new port, which a browser
+   * keeps its storage apart for), in another browser, in Claude's
+   * preview. It's a setting, not an edit: no undo entry. */
   const pickView = (next: PlayerView) => {
     setView(next);
+    if (canEdit && next !== (showcase.view ?? "tiktok"))
+      void saveSetting(showcase.id, "", {
+        field: "meta.set",
+        name: "view",
+        value: next === "tiktok" ? null : next,
+      });
     try {
       localStorage.setItem("player-view", next);
     } catch {
       /* storage unavailable — the switch still works for this page */
     }
   };
-  /* The pin: this view is the one the showcase opens in (meta.view). */
-  const pinned = showcase.view === view;
   const canvas = view === "embed" ? "embed" : view === "tiktok" ? "tiktok" : "portrait";
   /* TikTok view: shade where TikTok's own interface will sit. A viewer
    * preference, remembered in this browser only. */
@@ -109,7 +137,8 @@ export function ShowcasePlayer({
       return !on;
     });
   /* Overlay captions on the 4:3 canvas: showcase.yaml's embedCaptions, or
-   * the voiceover-based default. The 4:3 toggle below writes it. */
+   * the voiceover-based default. The Style panel's "In the 4:3 video"
+   * writes it. */
   const embedCaptions = embedCaptionsSetting(showcase);
   const presentation = view === "tiktok" ? "video" : "screens";
   const scene = scenes[index] ?? scenes[0]!;
@@ -122,11 +151,17 @@ export function ShowcasePlayer({
   useEditShortcuts(showcase.id);
   const editing = canEdit && paused && view === "screens";
   const [picker, setPicker] = useState(false);
-  /* The Edit scene panel: open only while paused. Opening it pauses;
-   * playing closes it. */
-  const [editOpen, setEditOpen] = useState(false);
+  /* The edit menu (✎ ▾): Change picture… opens the media picker; Picture
+   * fit (TikTok view, a picture that fills the frame) and Style open
+   * popovers over the stage. Opening one pauses; playing closes it. */
+  const [fitOpen, setFitOpen] = useState(false);
+  const [styleOpen, setStyleOpen] = useState(false);
+  const scenePicture = scene.media.kind === "image" || scene.media.kind === "video";
+  const sceneFit = view === "tiktok" && usesTikTokFit(scene);
   useEffect(() => {
-    if (!paused) setEditOpen(false);
+    if (paused) return;
+    setFitOpen(false);
+    setStyleOpen(false);
   }, [paused]);
 
   const go = useCallback((next: number) => {
@@ -254,6 +289,20 @@ export function ShowcasePlayer({
       title={showcase.title}
       current="player"
       fill
+      /* The top bar: the format (picked once, then left alone) and the
+       * files you can make. */
+      actions={
+        <>
+          <FormatMenu view={view} onView={pickView} />
+          <ExportButton
+            showcaseId={showcase.id}
+            view={view}
+            atMs={atMs}
+            safeArea={safeArea}
+            side="bottom"
+          />
+        </>
+      }
       /* Stage clicks don't touch playback — pausing is as explicit as
        * playing (the pause button or space), so stray clicks while the
        * show runs can't stop it. */
@@ -330,6 +379,28 @@ export function ShowcasePlayer({
                     : undefined
                 }
               />
+              {/* TikTok view: shade where TikTok's own interface will sit
+               * (never in exports). It sits on the stage because it's
+               * drawn on the picture. */}
+              {canvas === "tiktok" && (
+                <button
+                  type="button"
+                  aria-pressed={safeArea}
+                  aria-label="TikTok safe area"
+                  title={
+                    safeArea
+                      ? "Hide the TikTok safe area"
+                      : "Show the TikTok safe area: where TikTok's tabs, buttons and description will cover the video"
+                  }
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleSafeArea();
+                  }}
+                  className="absolute right-5 top-5 z-30 rounded-full border border-border bg-background/70 p-1.5 text-foreground/70 backdrop-blur transition-colors hover:text-foreground aria-pressed:border-primary/60 aria-pressed:bg-primary/25 aria-pressed:text-foreground"
+                >
+                  <ScanLine className="size-4" />
+                </button>
+              )}
             </div>
             <div className="hidden shrink-0 flex-col self-stretch py-8 sm:flex sm:w-56 md:w-60 lg:w-64">
               {/* Scene identity, pinned to the top: how to refer to this
@@ -387,22 +458,115 @@ export function ShowcasePlayer({
         )}
       </div>
 
-      {/* Between the stage and the scene rail: the scrubber, right under
-       * the stage, then the Edit scene panel while it's open. */}
-      <div className="flex shrink-0 justify-center">
-        <Scrubber positionMs={elapsedMs} durationMs={scene.durationMs} onSeek={seek} />
-      </div>
-      {editOpen && (
-        <EditScenePanel
-          showcase={showcase}
-          scene={scene}
-          sceneNumber={index + 1}
-          view={view}
-          onPickMedia={() => setPicker(true)}
-        />
-      )}
+      {/* Under the stage, one row: playback, the scrubber, and the edit
+       * menu (✎ ▾), whose panels open over the stage. Then the scene rail. The top bar has
+       * the format and Export; there's no bar of buttons at the bottom. */}
       <div
-        className="z-20 flex shrink-0 flex-col items-center gap-4 px-6 py-7 sm:px-10"
+        className="z-20 mx-auto flex w-full max-w-3xl shrink-0 items-center gap-2 px-3 pt-4 sm:gap-3 sm:px-6"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex shrink-0 items-center gap-1.5">
+          <Control label="Previous scene" onClick={() => go(Math.max(0, index - 1))}>
+            <SkipBack className="size-4" />
+          </Control>
+          <Control label={paused ? "Play" : "Pause"} onClick={() => setPaused((p) => !p)} primary>
+            {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
+          </Control>
+          <Control label="Next scene" onClick={() => advanceRef.current()}>
+            <SkipForward className="size-4" />
+          </Control>
+        </div>
+        <Scrubber
+          className="flex-1"
+          positionMs={elapsedMs}
+          durationMs={scene.durationMs}
+          onSeek={seek}
+        />
+        {showcase.soundtrack && (
+          <Soundtrack paused={paused} soundtrack={showcase.soundtrack} timelineMs={atMs} />
+        )}
+        {canEdit && (
+          <StylePanel showcase={showcase} open={styleOpen} onOpenChange={setStyleOpen}>
+            <PictureFitPanel
+              showcase={showcase}
+              scene={scene}
+              sceneNumber={index + 1}
+              open={fitOpen && sceneFit}
+              onOpenChange={setFitOpen}
+            >
+              <span className="inline-flex shrink-0">
+                <DropdownMenu modal={false}>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label="Edit"
+                      title="Change this scene's picture, or the whole video's style"
+                      className={cn(
+                        barButtonClass,
+                        "gap-1 px-3",
+                        (fitOpen || styleOpen) && "border-primary/60 bg-primary/15 text-foreground",
+                      )}
+                    >
+                      <Pencil className="size-4" />
+                      <ChevronDown className="size-3 opacity-70" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    side="top"
+                    align="end"
+                    className="w-72"
+                    onKeyDown={(e) => e.stopPropagation()}
+                    /* Focus going back to the button would close the Style
+                     * popover the item just opened. */
+                    onCloseAutoFocus={(e) => e.preventDefault()}
+                  >
+                    <MenuEntry
+                      icon={<ImagePlus className="size-4" />}
+                      label="Change picture…"
+                      note={
+                        scenePicture
+                          ? `Scene ${index + 1}'s screenshot or clip`
+                          : `Scene ${index + 1} has no picture`
+                      }
+                      disabled={!scenePicture}
+                      onSelect={() => {
+                        setPaused(true);
+                        setFitOpen(false);
+                        setStyleOpen(false);
+                        setPicker(true);
+                      }}
+                    />
+                    {sceneFit && (
+                      <MenuEntry
+                        icon={<Crop className="size-4" />}
+                        label="Picture fit"
+                        note={`How scene ${index + 1}'s picture fills the frame`}
+                        onSelect={() => {
+                          setPaused(true);
+                          setStyleOpen(false);
+                          setFitOpen(true);
+                        }}
+                      />
+                    )}
+                    <MenuEntry
+                      icon={<Palette className="size-4" />}
+                      label="Style"
+                      note="Captions and colors, for the whole video"
+                      onSelect={() => {
+                        setPaused(true);
+                        setFitOpen(false);
+                        setStyleOpen(true);
+                      }}
+                    />
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </span>
+            </PictureFitPanel>
+          </StylePanel>
+        )}
+      </div>
+      <div
+        className="z-20 flex shrink-0 flex-col items-center px-6 pb-6 pt-5 sm:px-10"
         onClick={(e) => e.stopPropagation()}
       >
         <ProgressRail
@@ -412,64 +576,6 @@ export function ShowcasePlayer({
           targetMs={showcase.targetMs}
           onSelect={(i) => go(i)}
         />
-        {/* The bottom bar: what changes the video (Edit scene) and how
-         * you watch it (View) on the left, playback in the middle, and
-         * the files you can make (Export) on the right. */}
-        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-muted-foreground">
-          <div className="flex items-center gap-2">
-            {canEdit && (
-              <button
-                type="button"
-                aria-pressed={editOpen}
-                title="Change this scene's picture, and the video's captions and colors"
-                onClick={() => {
-                  if (!editOpen) setPaused(true);
-                  setEditOpen((open) => !open);
-                }}
-                className={barButtonClass}
-              >
-                <Pencil className="size-3.5" /> Edit scene
-              </button>
-            )}
-            <ViewMenu
-              view={view}
-              onView={pickView}
-              pinned={pinned}
-              /* The pin: open this showcase in the current view from now
-               * on (meta.view in showcase.yaml, through the usual edit
-               * path, so the change log and git history see it); pinned,
-               * it unpins back to TikTok, the built-in default. */
-              onPin={
-                canEdit
-                  ? () =>
-                      void commitEdit(showcase.id, "", {
-                        field: "meta.set",
-                        name: "view",
-                        value: pinned ? null : view,
-                      })
-                  : undefined
-              }
-              safeArea={safeArea}
-              onToggleSafeArea={toggleSafeArea}
-            />
-          </div>
-          {/* Transport. */}
-          <div className="flex items-center gap-2">
-            <Control label="Previous scene" onClick={() => go(Math.max(0, index - 1))}>
-              <SkipBack className="size-4" />
-            </Control>
-            <Control label={paused ? "Play" : "Pause"} onClick={() => setPaused((p) => !p)} primary>
-              {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
-            </Control>
-            <Control label="Next scene" onClick={() => advanceRef.current()}>
-              <SkipForward className="size-4" />
-            </Control>
-            {showcase.soundtrack && (
-              <Soundtrack paused={paused} soundtrack={showcase.soundtrack} timelineMs={atMs} />
-            )}
-          </div>
-          <ExportButton showcaseId={showcase.id} view={view} atMs={atMs} safeArea={safeArea} />
-        </div>
       </div>
       {picker && <MediaPicker showcase={showcase} scene={scene} onClose={() => setPicker(false)} />}
       <DiagnosticsTray />
@@ -482,6 +588,32 @@ export function ShowcasePlayer({
 function sameText(a: string, b: string | undefined) {
   const plain = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
   return b != null && plain(a) === plain(b);
+}
+
+/** One item in the edit menu: an icon, its name, and a line saying what
+ *  it changes. */
+function MenuEntry({
+  icon,
+  label,
+  note,
+  disabled = false,
+  onSelect,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  note: string;
+  disabled?: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <DropdownMenuItem disabled={disabled} onSelect={onSelect} className="items-start gap-3 py-2">
+      <span className="mt-0.5 text-muted-foreground">{icon}</span>
+      <span className="flex flex-col">
+        <span>{label}</span>
+        <span className="text-xs text-muted-foreground">{note}</span>
+      </span>
+    </DropdownMenuItem>
+  );
 }
 
 function Control({

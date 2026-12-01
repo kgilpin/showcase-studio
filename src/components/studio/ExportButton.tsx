@@ -1,4 +1,4 @@
-/* The Export menu in the player's bottom bar: every file the player can
+/* The Export menu in the player's top bar: every file the player can
  * make from what the current view previews.
  *
  *   view          menu                          makes
@@ -89,6 +89,7 @@ export function ExportButton({
   view,
   atMs = 0,
   safeArea = false,
+  side = "top",
 }: {
   showcaseId: string;
   view: PlayerView;
@@ -97,6 +98,9 @@ export function ExportButton({
   atMs?: number;
   /** The TikTok safe area is shaded, so the frame shades it too. */
   safeArea?: boolean;
+  /** Where the menu opens: above a button low on the page, below one in
+   *  the top bar ("bottom"), where a narrow frame shows only its icon. */
+  side?: "top" | "bottom";
 }) {
   const [inStudio, setInStudio] = useState(false);
   useEffect(() => setInStudio(Boolean(studio()?.exports)), []);
@@ -128,10 +132,14 @@ export function ExportButton({
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <button type="button" title="Make a file" className={barButtonClass}>
-            <Share className="size-3.5" /> Export <ChevronDown className="size-3.5 opacity-70" />
+            <Share className="size-3.5" />{" "}
+            <span className={side === "bottom" ? "hidden @xl/frame:inline" : undefined}>
+              Export
+            </span>{" "}
+            <ChevronDown className="size-3.5 opacity-70" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" align="end" className="w-64" onKeyDown={keepKeys}>
+        <DropdownMenuContent side={side} align="end" className="w-64" onKeyDown={keepKeys}>
           {busyNote && <p className="px-2 py-1.5 text-xs text-amber-400/90">{busyNote}</p>}
           {view === "screens" ? (
             <DropdownMenuItem
