@@ -185,6 +185,18 @@ export async function commitEdit(
   return true;
 }
 
+/** Writes a setting the page keeps for the showcase, such as the format
+ *  it opens in (meta.view), the same way as an edit but with no undo
+ *  entry: Cmd/Ctrl+Z undoes changes to the video, not where you were
+ *  looking. */
+export async function saveSetting(
+  showcaseId: string,
+  sceneId: string,
+  edit: SceneEdit,
+): Promise<boolean> {
+  return (await apply(showcaseId, sceneId, edit)) !== undefined;
+}
+
 async function unwind(
   from: Map<string, HistoryEntry[]>,
   to: Map<string, HistoryEntry[]>,

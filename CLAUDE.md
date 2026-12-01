@@ -151,14 +151,29 @@ The marketing site (`site/`) is its own npm package:
   `showcases.ts`. Narration lives in captions only. Titles are on-screen
   text, never spoken or timed. A theme linter warns on legacy or
   incoherent themes but always renders.
-- The player (`ShowcasePlayer.tsx`) stacks its rows under the top bar: the
-  stage (with the transcript beside it), the scrubber (`Scrubber.tsx`),
-  `StageControls.tsx`, then the scene rail with the view switch and
-  transport. Controls that change how the current view renders or plays
-  go in the rows between the stage and the scene rail: today the
-  scrubber, the TikTok Safe area switch, the Frame button and the current
-  scene's picture fit (`media.tiktok`). Future ones, such as playback
-  speed, go there too, not in the bottom bar.
+- The player (`ShowcasePlayer.tsx`) gives the stage as much room as it
+  can. Under the stage is one row: playback, the scrubber
+  (`Scrubber.tsx`) and the edit menu (✎ ▾), whose panels open as
+  popovers over the stage. Under that is the scene rail. There is no bar
+  of buttons at the bottom. Each control goes where its kind does:
+
+  ```
+  Top bar    title                       [Format ▾] [Export ▾]  ⟲  ⚙
+  Stage      the slide                                   [⌗] Safe area (TikTok)
+  Row        ⏮ ▶ ⏭  0:00.0 ━━━●━━━━━━━━ 0:03.5  ♪  [✎ ▾]
+  Rail       3.5s 7.2s 8.9s …
+  ```
+
+  | Kind                         | Goes in                                                      | Today                                                                                                                                                                         |
+  | ---------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Changes the video            | the edit menu (✎ ▾), while paused; play closes what it opens | Change picture…. Picture fit (`PictureFitPanel.tsx`, TikTok view only): fill or fit, focus, bands. Style (`StylePanel.tsx`): caption style, captions in the 4:3 video, colors |
+  | Picks the format             | the top bar's format menu (`FormatMenu.tsx`)                 | TikTok / App Screens / 4:3, saved as `meta.view` so the showcase reopens in it                                                                                                |
+  | Draws a guide on the picture | a small button on the stage                                  | TikTok safe area (TikTok view only)                                                                                                                                           |
+  | Makes a file                 | the top bar's Export menu (`ExportButton.tsx`)               | Draft, Full quality, App Store screenshots, This frame as PNG                                                                                                                 |
+  | Playback                     | the row under the stage, left of the scrubber                | Previous, play, next, the soundtrack                                                                                                                                          |
+
+  A new control joins one of these. It doesn't get a button of its own.
+
 - The TikTok view and the `video` / `video-draft` exports are 9:16
   (1080×1920). App Screens and the screenshot export stay 1320×2868 (App
   Store 6.9"). Each picture's TikTok fit is in `src/content/tiktok-fit.ts`,

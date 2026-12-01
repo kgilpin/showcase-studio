@@ -321,7 +321,10 @@ const META = object(
     embedCaptions: boolean(
       "Whether the 4:3 canvas overlays captions; unset follows the voiceover.",
     ),
-    view: oneOf(PLAYER_VIEWS, "The view the player opens in; unset opens in TikTok view."),
+    view: oneOf(
+      PLAYER_VIEWS,
+      "The view the player opens in: the last one picked in the player. Unset opens in TikTok view.",
+    ),
     cover: string("The home-page card image, by asset key."),
     template: string(
       "The video template the showcase started from (list_templates gives its guidance); written by create_showcase.",
