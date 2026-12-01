@@ -3,7 +3,8 @@
 Each module's header comment says what it does. How the pieces connect is
 in [docs/architecture.md](docs/architecture.md). Deploying the AWS stacks
 and the marketing site is in [docs/deploy.md](docs/deploy.md). Licensing
-is in [docs/licensing.md](docs/licensing.md).
+is in [docs/licensing.md](docs/licensing.md). The plan for the studio's UI,
+phase by phase, is in [docs/ui-plan.md](docs/ui-plan.md).
 
 ## Setup
 
