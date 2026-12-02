@@ -104,8 +104,8 @@ scenes:
       - text: It also saves every change to git as you go.
         durationMs: 3268
       - id: who
-        text: Each save notes what changed, and who changed it.
-        durationMs: 3316
+        text: Each save includes a comment on what changed, and who changed it.
+        durationMs: 4252
     media:
       kind: graphic
       graphic: history
