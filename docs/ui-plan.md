@@ -61,8 +61,9 @@ Rail     3.5s 3.5s 4.5s …
   sentence.
 - CLAUDE.md has a table of where each kind of control goes.
 
-Left over: Script thumbnails still show the file name. In a narrow
-pane in 4:3 view, the stage may cut off the scene label.
+Left over: in a narrow pane in 4:3 view, the stage may cut off the
+scene label. (Script thumbnails no longer show the file name: it's on
+hover. Fixed in Phase II.)
 
 ## Phase II: Show what's done
 

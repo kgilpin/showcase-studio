@@ -71,15 +71,24 @@ export function ShowcasePlayer({
    * it, and that must not lose the viewer's place: the slide AND the view
    * mode are saved in beforeunload — which only fires on real page
    * reloads, never on in-app navigation — and consumed once here, so
-   * opening a showcase fresh still starts at the top in TikTok view. */
+   * opening a showcase fresh still starts at the top in TikTok view. The
+   * address is saved too, and the place is restored only at the same
+   * address: going to a new link (a ?view= or ?scene= Claude opens) is
+   * also a full page load, and the link must win over the old place. */
   const [resume] = useState<{ id: string; index?: number; view?: string } | null>(() => {
     if (typeof window === "undefined") return null;
     const saved = sessionStorage.getItem("player-resume");
     if (!saved) return null;
     sessionStorage.removeItem("player-resume");
     try {
-      const pos = JSON.parse(saved) as { id: string; index?: number; view?: string };
-      return pos.id === showcase.id ? pos : null;
+      const pos = JSON.parse(saved) as {
+        id: string;
+        index?: number;
+        view?: string;
+        at?: string;
+      };
+      const here = window.location.pathname + window.location.search;
+      return pos.id === showcase.id && pos.at === here ? pos : null;
     } catch {
       return null; /* stale value */
     }
@@ -206,7 +215,12 @@ export function ShowcasePlayer({
     const save = () =>
       sessionStorage.setItem(
         "player-resume",
-        JSON.stringify({ id: showcase.id, index: indexRef.current, view: viewRef.current }),
+        JSON.stringify({
+          id: showcase.id,
+          index: indexRef.current,
+          view: viewRef.current,
+          at: window.location.pathname + window.location.search,
+        }),
       );
     window.addEventListener("beforeunload", save);
     return () => window.removeEventListener("beforeunload", save);

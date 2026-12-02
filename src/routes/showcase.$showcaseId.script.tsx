@@ -280,14 +280,17 @@ function ScriptScreen() {
                         src={media.src}
                         alt={media.alt}
                         kind={media.kind}
-                        caption={media.file ?? media.asset}
+                        /* The picture says what it is; its file name is
+                         * on hover, not under it. */
+                        title={media.file ?? media.asset}
                       />
                       {media.fadeTo && (
                         <MediaThumb
                           src={media.fadeTo.src}
                           alt={media.fadeTo.alt}
                           kind="image"
-                          caption={`fades to ${media.fadeTo.file ?? media.fadeTo.asset}`}
+                          caption="Fades to this picture"
+                          title={media.fadeTo.file ?? media.fadeTo.asset}
                         />
                       )}
                       {canEdit && (
