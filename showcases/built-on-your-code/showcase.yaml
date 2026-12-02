@@ -29,7 +29,7 @@ scenes:
     media:
       kind: none
     eyebrow: Title
-    support: Showcase Studio makes your product video inside your repository.
+    support: A feature of Showcase Studio
   - id: reads-code
     theme: console
     eyebrow: Point 1
@@ -47,7 +47,7 @@ scenes:
     eyebrow: Point 2
     title: Keeps up with your app
     captions:
-      - text: Then, when you ship something new, you ask for a scene about it.
+      - text: When you ship something new, you ask for a scene about it.
       - id: added
         text: It adds that scene, so you never start over.
     media:
@@ -76,4 +76,4 @@ scenes:
       url: https://showcasestudio.dev
       kind: link
     captions:
-      - text: That's Showcase Studio. You'll find it at showcasestudio.dev.
+      - text: And that's why Showcase Studio is built on your code.
