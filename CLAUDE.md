@@ -118,7 +118,10 @@ The marketing site (`site/`) is its own npm package:
   so is which ElevenLabs account. A session asks; it never picks one. The
   AWS profile is never written into the library (`showcase_settings.yaml`
   or `showcase.yaml`): the user sets `AWS_PROFILE` or the aws command's
-  default profile for themselves. The ElevenLabs key is read from
+  default profile for themselves. An older library's `aws_profile` and
+  `aws_region` are still read and never rewritten: a setting dropped from
+  a shared file is the user's to remove, so the rule on rewriting older
+  files doesn't apply. The ElevenLabs key is read from
   `ELEVENLABS_API_KEY` only, never written to a setting, the library, a
   log, the manifest or an error.
 - Everything the studio serves answers only requests from this machine.

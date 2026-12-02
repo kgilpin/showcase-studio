@@ -166,6 +166,14 @@ The studio checks the setup before any build. When no profile is named, or the n
    | The aws command's default profile | copy that profile's lines under [default] in ~/.aws/config (and in ~/.aws/credentials, for a profile with access keys) | every studio, however it was started |
    | AWS_PROFILE | export AWS_PROFILE=<name> in the shell profile (~/.zshrc), then restart the studio | only a studio started from a terminal: npm run dev, or Claude Code started in a terminal |
 
+   ~/.aws/config has no setting that points at another profile as the default. The [default] section must be a real profile with its own lines: for an SSO profile, the same sso_session, sso_account_id, sso_role_name and region lines as the named one. For example:
+
+       [default]
+       sso_session = my-sso
+       sso_account_id = 123456789012
+       sso_role_name = PowerUser
+       region = us-east-1
+
    An app opened from the Dock or Finder, and a studio started by the Claude desktop app, don't see variables set in a shell profile. So when the user works in either, the default profile is the way. To give the profile a region: aws configure set region <region> --profile <name>.
 3. Never write the profile or region into the library: no aws_profile or aws_region in showcase_settings.yaml, no profile or region in meta.voiceover. Both files are committed and shared.
 

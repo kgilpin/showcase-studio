@@ -485,7 +485,7 @@ describe("the AWS setup", () => {
     expect(result.problem).toContain("Ask the user which one");
     /* The user sets it for themselves; nothing says to write it into the
      * library's shared files. */
-    expect(result.problem).toContain("default profile in ~/.aws/config");
+    expect(result.problem).toContain("[default] section in ~/.aws/config");
     expect(result.problem).toContain("AWS_PROFILE");
     expect(result.problem).toContain("Never write it into showcase_settings.yaml");
     expect(result.problem).not.toMatch(/set aws_profile|\$\{USER\}/);

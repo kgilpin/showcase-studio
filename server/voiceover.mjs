@@ -702,8 +702,9 @@ const NO_AWS =
  *  app opened from the Dock, or by Claude, doesn't see a shell profile's
  *  variables; the default profile in ~/.aws/config works everywhere. */
 const SET_PROFILE =
-  "The user sets it for themselves, outside the library: as the aws command's default " +
-  "profile in ~/.aws/config (works however the studio is started), or as AWS_PROFILE in the " +
+  "The user sets it for themselves, outside the library: as a [default] section in " +
+  "~/.aws/config with that profile's own lines (nothing there points at another profile; " +
+  "works however the studio is started), or as AWS_PROFILE in the " +
   "environment the studio starts in (then restart it). Never write it into " +
   `${SETTINGS_FILE} or showcase.yaml: they are shared.`;
 
