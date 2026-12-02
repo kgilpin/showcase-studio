@@ -87,8 +87,11 @@ export default function FeatureChange() {
           <span>your-app</span>
         </div>
         <div className="boc-body">
-          <div className="boc-ln boc-ask">
-            <span className="boc-caret">{"> "}</span>Jump gates cost fuel now. Update the video.
+          <div className="boc-ask">
+            <div className="boc-ln">
+              <span className="boc-caret">{"> "}</span>Jump gates cost fuel now.
+            </div>
+            <div className="boc-ln">{"  Update the video."}</div>
           </div>
           <div className="boc-ln boc-dim">showcases/jump-gates/showcase.yaml</div>
           <div className="boc-ln">{"    scene: title"}</div>
