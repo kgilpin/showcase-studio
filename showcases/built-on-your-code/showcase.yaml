@@ -5,7 +5,7 @@ meta:
   view: embed
   template: feature-explainer
   targetMs: 45000
-  sceneMaxMs: 8000
+  sceneMaxMs: 10000
   notes: |-
     Outline. This video is for the "Built on your code" section of the marketing site (the screenshot the user gave), and its three middle scenes are that section's three points, under the section's own headings:
 
@@ -25,7 +25,7 @@ scenes:
   - id: title
     theme: statement
     title: Built on your code
-    captions: [ { text: "Showcase Studio makes your product video inside your repository, right next to your code." } ]
+    captions: [ { text: Showcase Studio makes your product video inside your repository. } ]
     media:
       kind: none
     eyebrow: Title
@@ -35,9 +35,9 @@ scenes:
     eyebrow: Point 1
     title: Knows how your app works
     captions:
-      - text: First, it reads your code and docs before it writes anything.
+      - text: First, it reads your code and docs.
       - id: writes
-        text: So the script gets your features right, and you didn't have to explain them.
+        text: So the script gets your features right without you explaining them.
     media:
       kind: graphic
       graphic: reads-code
@@ -47,9 +47,9 @@ scenes:
     eyebrow: Point 2
     title: Keeps up with your app
     captions:
-      - text: Then, when you ship something new, you just ask for a scene about it.
+      - text: Then, when you ship something new, you ask for a scene about it.
       - id: added
-        text: It adds that scene to the video you already have, so you never start over.
+        text: It adds that scene to your video, so you never start over.
     media:
       kind: graphic
       graphic: new-scene
@@ -59,9 +59,9 @@ scenes:
     eyebrow: Point 3
     title: Every version saved
     captions:
-      - text: And it saves every change to git as you go.
+      - text: And it saves every change to git.
       - id: back
-        text: So you can try something different, and still go back to the version you liked.
+        text: So you can always go back to a version you liked.
     media:
       kind: graphic
       graphic: history
@@ -76,4 +76,4 @@ scenes:
       url: https://showcasestudio.dev
       kind: link
     captions:
-      - text: That's Showcase Studio, built on your code. You'll find it at showcasestudio.dev.
+      - text: That's Showcase Studio. You'll find it at showcasestudio.dev.
