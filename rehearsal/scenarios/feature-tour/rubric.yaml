@@ -5,9 +5,11 @@
 # after its first outline. It names no tool and no template.
 #
 # This scenario exercises the feature-tour template and the guide's
-# questions about intent before the outline. The run has two steps: the
-# brief, then a resume that answers whatever the session asked with the
-# real user's answers (see the report). It stops at the outline review.
+# questions about intent before the outline. It stops at the outline
+# review. claude -p has no question tool, so the session can't ask the
+# questions here: it should list the choices it made instead. To test
+# the questions, resume the run with the real user's answers, or run it
+# by hand.
 #
 # The library holds one other showcase, Covers (copied from library/),
 # the video the real user later asked this one to match.
@@ -32,7 +34,6 @@
 tools_used:
   - list_templates # the template list, with feature-tour on it
   - create_showcase # started from a template
-
   - check_titles # the outline's titles read by someone with no context
   - validate
 
