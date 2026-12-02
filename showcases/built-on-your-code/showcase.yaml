@@ -55,9 +55,8 @@ scenes:
       graphic: reads-code
       alt: Two cards, src and README.md, each with an arrow marked reads pointing to a third card, showcase.yaml, the script of the jump gates video.
   - id: outline
-    theme: console
-    eyebrow: Reads your code
-    title: You check the outline first
+    theme: footage
+    eyebrow: "How: the outline"
     captions:
       - text: Before it builds anything, it shows you an outline of the video.
         durationMs: 3916
@@ -83,9 +82,8 @@ scenes:
       graphic: feature-change
       alt: A request saying jump gates cost fuel now and asking for the video to be updated, above the jump gates video's three scenes, with the middle one lit, showing a fuel cost and marked updated.
   - id: only-changed
-    theme: console
-    eyebrow: Updates the video
-    title: Only the changed scene is redone
+    theme: footage
+    eyebrow: "How: what gets redone"
     captions:
       - text: Here, one scene gets a new caption, a new picture and a new voice line.
         durationMs: 4876
@@ -95,7 +93,7 @@ scenes:
     media:
       kind: graphic
       graphic: only-changed
-      alt: The making a jump scene, now showing a fuel cost, beside its caption, picture and voice, each ticked as made again. Under it the title and end scenes are dimmed and marked untouched.
+      alt: The making a jump scene, now showing a fuel cost, above its caption, picture and voice, each ticked as made again. At the bottom the title and end scenes are dimmed and marked untouched.
   - id: history
     theme: console
     eyebrow: Saves to git
@@ -111,9 +109,8 @@ scenes:
       graphic: history
       alt: "A timeline of the changes saved to git for the jump gates video, newest first: jump gates cost fuel by your AI agent, shorter title by you in the studio, first cut by your AI agent."
   - id: go-back
-    theme: console
-    eyebrow: Saves to git
-    title: Ask to go back
+    theme: footage
+    eyebrow: "How: going back"
     captions:
       - text: To go back to a version you liked, you just ask.
         durationMs: 3244

@@ -1,9 +1,13 @@
 /* Point 2, how: the one scene of the jump gates video that changed,
- * close up, with the three parts of it that were made again: its
+ * large, with the three parts of it that were made again under it: its
  * caption (1.2 s), its picture (2.4 s) and its voice line (3.4 s). The
- * other two scenes sit dimmed under it, and get an "untouched" mark when
- * the caption with id "rest" starts. Drawn square (1000x1000). CSS
- * animation only; the resting state is everything marked. */
+ * other two scenes sit dimmed at the bottom, and get an "untouched" mark
+ * when the caption with id "rest" starts. The resting state is
+ * everything marked.
+ * Drawn tall (1080x1920) for a side-by-side scene: in the 4:3 video the
+ * picture fills the tall panel on the right and the spoken line sits
+ * beside it. Everything is between 13% and 78% of the height, clear of
+ * what TikTok's interface covers. CSS animation only. */
 
 const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
 
@@ -87,17 +91,17 @@ function Thumb({
   );
 }
 
-function Pill({ x, y, w, text, cls }: { x: number; y: number; w: number; text: string; cls?: string }) {
+function Pill({ x, y, w, h = 48, text, cls }: { x: number; y: number; w: number; h?: number; text: string; cls?: string }) {
   return (
     <g className={cls}>
-      <rect x={x} y={y} width={w} height={48} rx={24} fill="var(--primary)" />
+      <rect x={x} y={y} width={w} height={h} rx={h / 2} fill="var(--primary)" />
       <text
         x={x + w / 2}
-        y={y + 24}
+        y={y + h / 2}
         textAnchor="middle"
         dominantBaseline="central"
         fill="var(--primary-foreground)"
-        fontSize={27}
+        fontSize={h * 0.56}
         fontWeight={800}
       >
         {text}
@@ -109,20 +113,20 @@ function Pill({ x, y, w, text, cls }: { x: number; y: number; w: number; text: s
 function Part({ y, name, what, cls }: { y: number; name: string; what: string; cls: string }) {
   return (
     <g className={cls}>
-      <rect x={510} y={y} width={420} height={104} rx={20} fill="var(--muted)" stroke="var(--border)" strokeWidth={2} />
-      <circle cx={562} cy={y + 52} r={24} fill="#34d399" fillOpacity={0.18} stroke="#34d399" strokeWidth={3} />
+      <rect x={70} y={y} width={940} height={130} rx={28} fill="var(--muted)" stroke="var(--border)" strokeWidth={3} />
+      <circle cx={140} cy={y + 65} r={32} fill="#34d399" fillOpacity={0.18} stroke="#34d399" strokeWidth={4} />
       <path
-        d={`M550 ${y + 53} l 9 9 l 16 -19`}
+        d={`M124 ${y + 66} l 12 12 l 21 -25`}
         fill="none"
         stroke="#34d399"
-        strokeWidth={5}
+        strokeWidth={7}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <text x={606} y={y + 46} fill="var(--foreground)" fontSize={36} fontWeight={700}>
+      <text x={204} y={y + 65} dominantBaseline="central" fill="var(--foreground)" fontSize={52} fontWeight={700}>
         {name}
       </text>
-      <text x={606} y={y + 84} fill="var(--support)" fontSize={28}>
+      <text x={970} y={y + 65} textAnchor="end" dominantBaseline="central" fill="var(--support)" fontSize={42}>
         {what}
       </text>
     </g>
@@ -144,33 +148,25 @@ export default function OnlyChanged() {
         .boc-rest { animation-delay: var(--caption-rest-start); }
       `}</style>
       <svg
-        viewBox="0 0 1000 1000"
+        viewBox="0 0 1080 1920"
         className="h-full w-full"
         style={{ fontFamily: "var(--font-body)" }}
         preserveAspectRatio="xMidYMid meet"
       >
-        <Thumb x={70} y={96} w={400} kind="jump" fuel />
-        <rect x={70} y={96} width={400} height={248} rx={28} fill="none" stroke="var(--primary)" strokeWidth={7} />
-        <text x={270} y={400} textAnchor="middle" fill="var(--foreground)" fontSize={34} fontWeight={600}>
+        <Thumb x={170} y={250} w={740} kind="jump" fuel />
+        <rect x={170} y={250} width={740} height={458.8} rx={51.8} fill="none" stroke="var(--primary)" strokeWidth={9} />
+        <text x={540} y={790} textAnchor="middle" fill="var(--foreground)" fontSize={52} fontWeight={600}>
           making a jump
         </text>
 
-        <Part y={70} name="caption" what="“…cost fuel.”" cls="boc-p1" />
-        <Part y={192} name="picture" what="shows the cost" cls="boc-p2" />
-        <Part y={314} name="voice" what="this line only" cls="boc-p3" />
+        <Part y={850} name="caption" what="“…cost fuel.”" cls="boc-p1" />
+        <Part y={1000} name="picture" what="shows the cost" cls="boc-p2" />
+        <Part y={1150} name="voice" what="this line only" cls="boc-p3" />
 
-        <line x1={70} y1={490} x2={930} y2={490} stroke="var(--border)" strokeWidth={2} />
-        <Thumb x={70} y={540} w={230} kind="title" dim />
-        <Thumb x={330} y={540} w={230} kind="end" dim />
-        <g fill="var(--support)" fontSize={30} textAnchor="middle">
-          <text x={185} y={728}>
-            title
-          </text>
-          <text x={445} y={728}>
-            end
-          </text>
-        </g>
-        <Pill cls="boc-rest" x={620} y={588} w={220} text="untouched" />
+        <line x1={70} y1={1326} x2={1010} y2={1326} stroke="var(--border)" strokeWidth={3} />
+        <Thumb x={70} y={1362} w={220} kind="title" dim />
+        <Thumb x={320} y={1362} w={220} kind="end" dim />
+        <Pill cls="boc-rest" x={640} y={1394} w={330} h={72} text="untouched" />
       </svg>
     </div>
   );

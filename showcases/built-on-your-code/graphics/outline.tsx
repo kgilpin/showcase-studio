@@ -1,8 +1,12 @@
 /* Point 1, how: before anything is built, the jump gates video is an
  * outline. On top is what was learned from the code. One fact is wrong,
  * and the user fixes it when the caption with id "fix" starts. The
- * scenes under it are dashed boxes: nothing is drawn yet. Drawn square
- * (1000x1000). CSS animation only; the resting state has the fix made. */
+ * scenes under it are dashed boxes: nothing is drawn yet. The resting
+ * state has the fix made.
+ * Drawn tall (1080x1920) for a side-by-side scene: in the 4:3 video the
+ * picture fills the tall panel on the right and the spoken line sits
+ * beside it. Everything is between 13% and 78% of the height, clear of
+ * what TikTok's interface covers. CSS animation only. */
 
 const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
 
@@ -86,17 +90,17 @@ function Thumb({
   );
 }
 
-function Pill({ x, y, w, text, cls }: { x: number; y: number; w: number; text: string; cls?: string }) {
+function Pill({ x, y, w, h = 48, text, cls }: { x: number; y: number; w: number; h?: number; text: string; cls?: string }) {
   return (
     <g className={cls}>
-      <rect x={x} y={y} width={w} height={48} rx={24} fill="var(--primary)" />
+      <rect x={x} y={y} width={w} height={h} rx={h / 2} fill="var(--primary)" />
       <text
         x={x + w / 2}
-        y={y + 24}
+        y={y + h / 2}
         textAnchor="middle"
         dominantBaseline="central"
         fill="var(--primary-foreground)"
-        fontSize={27}
+        fontSize={h * 0.56}
         fontWeight={800}
       >
         {text}
@@ -122,46 +126,49 @@ export default function Outline() {
         .boc-fix { animation: boc-in 0.45s ease-out both; animation-delay: calc(var(--caption-fix-start) + 0.3s); }
       `}</style>
       <svg
-        viewBox="0 0 1000 1000"
+        viewBox="0 0 1080 1920"
         className="h-full w-full"
         style={{ fontFamily: "var(--font-body)" }}
         preserveAspectRatio="xMidYMid meet"
       >
-        <rect x={70} y={60} width={860} height={290} rx={28} fill="var(--muted)" stroke="var(--border)" strokeWidth={2} />
-        <text x={110} y={122} fill="var(--support)" fontSize={30}>
-          what it learned from your code
+        <rect x={70} y={250} width={940} height={500} rx={40} fill="var(--muted)" stroke="var(--border)" strokeWidth={3} />
+        <text x={120} y={336} fill="var(--support)" fontSize={44}>
+          what it learned
         </text>
 
-        <circle cx={128} cy={196} r={16} fill="#34d399" fillOpacity={0.18} stroke="#34d399" strokeWidth={3} />
-        <path d="M120 197 l 6 6 l 11 -13" fill="none" stroke="#34d399" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
-        <g fontSize={32} style={{ fontFamily: MONO }}>
-          <text x={166} y={207} fill="var(--foreground)">
-            Jump gates link two star systems.
+        <circle cx={144} cy={428} r={24} fill="#34d399" fillOpacity={0.18} stroke="#34d399" strokeWidth={4} />
+        <path d="M132 429 l 9 9 l 16 -19" fill="none" stroke="#34d399" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx={144} cy={588} r={24} fill="#f5b942" fillOpacity={0.18} stroke="#f5b942" strokeWidth={4} />
+        <g fontSize={50} style={{ fontFamily: MONO }}>
+          <text x={200} y={445} fill="var(--foreground)">
+            Jump gates link
           </text>
-          <text x={166} y={287} fill="var(--foreground)">
+          <text x={200} y={512} fill="var(--foreground)">
+            two star systems.
+          </text>
+          <text x={200} y={605} fill="var(--foreground)">
             A jump takes
           </text>
-          <text className="boc-old" x={416} y={287} fill="var(--support)">
+          <text className="boc-old" x={200} y={682} fill="var(--support)">
             one turn
           </text>
-          <text className="boc-fix" x={589} y={287} fill="var(--foreground)">
+          <text className="boc-fix" x={470} y={682} fill="var(--foreground)">
             no time.
           </text>
         </g>
-        <circle cx={128} cy={276} r={16} fill="#f5b942" fillOpacity={0.18} stroke="#f5b942" strokeWidth={3} />
-        <rect className="boc-strike" x={410} y={274} width={166} height={4} rx={2} fill="var(--support)" />
-        <Pill cls="boc-fix" x={766} y={252} w={144} text="your fix" />
+        <rect className="boc-strike" x={192} y={663} width={256} height={5} rx={2.5} fill="var(--support)" />
+        <Pill cls="boc-fix" x={740} y={628} w={230} h={72} text="your fix" />
 
-        <text x={70} y={428} fill="var(--support)" fontSize={30}>
+        <text x={70} y={866} fill="var(--support)" fontSize={44}>
           outline · nothing built yet
         </text>
         {["Jump gates", "Making a jump", "Where gates are built"].map((title, i) => (
           <g key={title}>
-            <Thumb x={70} y={456 + i * 106} w={140} kind="empty" dashed />
-            <text x={140} y={456 + i * 106 + 43} textAnchor="middle" dominantBaseline="central" fill="var(--support)" fontSize={34} fontWeight={700}>
+            <Thumb x={70} y={920 + i * 190} w={240} kind="empty" dashed />
+            <text x={190} y={920 + i * 190 + 74} textAnchor="middle" dominantBaseline="central" fill="var(--support)" fontSize={56} fontWeight={700}>
               {i + 1}
             </text>
-            <text x={244} y={456 + i * 106 + 43} dominantBaseline="central" fill="var(--foreground)" fontSize={38} fontWeight={600}>
+            <text x={352} y={920 + i * 190 + 74} dominantBaseline="central" fill="var(--foreground)" fontSize={52} fontWeight={600}>
               {title}
             </text>
           </g>

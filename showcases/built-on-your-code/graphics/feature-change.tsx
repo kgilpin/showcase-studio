@@ -86,17 +86,17 @@ function Thumb({
   );
 }
 
-function Pill({ x, y, w, text, cls }: { x: number; y: number; w: number; text: string; cls?: string }) {
+function Pill({ x, y, w, h = 48, text, cls }: { x: number; y: number; w: number; h?: number; text: string; cls?: string }) {
   return (
     <g className={cls}>
-      <rect x={x} y={y} width={w} height={48} rx={24} fill="var(--primary)" />
+      <rect x={x} y={y} width={w} height={h} rx={h / 2} fill="var(--primary)" />
       <text
         x={x + w / 2}
-        y={y + 24}
+        y={y + h / 2}
         textAnchor="middle"
         dominantBaseline="central"
         fill="var(--primary-foreground)"
-        fontSize={27}
+        fontSize={h * 0.56}
         fontWeight={800}
       >
         {text}

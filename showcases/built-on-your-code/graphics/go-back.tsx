@@ -2,8 +2,11 @@
  * feature-change.tsx. When the caption with id "kept" starts, the first
  * cut comes back as a new change on top of the timeline, with an arrow
  * from the old one. 1.6 s later the newer version under it is marked as
- * still there. Drawn square (1000x1000). CSS animation only; the resting
- * state is the first cut restored. */
+ * still there. The resting state is the first cut restored.
+ * Drawn tall (1080x1920) for a side-by-side scene: in the 4:3 video the
+ * picture fills the tall panel on the right and the spoken line sits
+ * beside it. Everything is between 13% and 78% of the height, clear of
+ * what TikTok's interface covers. CSS animation only. */
 
 const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
 
@@ -87,17 +90,17 @@ function Thumb({
   );
 }
 
-function Pill({ x, y, w, text, cls }: { x: number; y: number; w: number; text: string; cls?: string }) {
+function Pill({ x, y, w, h = 48, text, cls }: { x: number; y: number; w: number; h?: number; text: string; cls?: string }) {
   return (
     <g className={cls}>
-      <rect x={x} y={y} width={w} height={48} rx={24} fill="var(--primary)" />
+      <rect x={x} y={y} width={w} height={h} rx={h / 2} fill="var(--primary)" />
       <text
         x={x + w / 2}
-        y={y + 24}
+        y={y + h / 2}
         textAnchor="middle"
         dominantBaseline="central"
         fill="var(--primary-foreground)"
-        fontSize={27}
+        fontSize={h * 0.56}
         fontWeight={800}
       >
         {text}
@@ -107,29 +110,27 @@ function Pill({ x, y, w, text, cls }: { x: number; y: number; w: number; text: s
 }
 
 /* One saved change on the timeline: a dot, a small picture of the video
- * as it was then, and what changed. */
+ * as it was then, and what changed. `lift` leaves room for a mark under
+ * the title. */
 function Change({
   y,
-  h,
   title,
   kind,
   fuel,
   lift,
 }: {
   y: number;
-  h: number;
   title: string;
   kind: "title" | "jump";
   fuel?: boolean;
   lift?: boolean;
 }) {
-  const tw = h * 1.1;
   return (
     <g>
-      <rect x={170} y={y - h / 2} width={760} height={h} rx={22} fill="var(--muted)" stroke="var(--border)" strokeWidth={2} />
-      <circle cx={110} cy={y} r={17} fill="var(--primary)" stroke="var(--card)" strokeWidth={6} />
-      <Thumb x={190} y={y - (tw * 0.62) / 2} w={tw} kind={kind} fuel={fuel} />
-      <text x={190 + tw + 26} y={lift ? y - 24 : y} dominantBaseline="central" fill="var(--foreground)" fontSize={33} fontWeight={600}>
+      <rect x={200} y={y - 100} width={810} height={200} rx={32} fill="var(--muted)" stroke="var(--border)" strokeWidth={3} />
+      <circle cx={120} cy={y} r={24} fill="var(--primary)" stroke="var(--card)" strokeWidth={8} />
+      <Thumb x={228} y={y - 68} w={220} kind={kind} fuel={fuel} />
+      <text x={478} y={lift ? y - 38 : y} dominantBaseline="central" fill="var(--foreground)" fontSize={46} fontWeight={600}>
         {title}
       </text>
     </g>
@@ -148,7 +149,7 @@ export default function GoBack() {
         .boc-kept { animation: boc-in 0.45s ease-out both; animation-delay: calc(var(--caption-kept-start) + 1.6s); }
       `}</style>
       <svg
-        viewBox="0 0 1000 1000"
+        viewBox="0 0 1080 1920"
         className="h-full w-full"
         style={{ fontFamily: "var(--font-body)" }}
         preserveAspectRatio="xMidYMid meet"
@@ -159,29 +160,29 @@ export default function GoBack() {
           </marker>
         </defs>
 
-        <rect x={330} y={50} width={600} height={120} rx={34} fill="var(--primary)" />
-        <text x={372} y={110} dominantBaseline="central" fill="var(--primary-foreground)" fontSize={42} fontWeight={600}>
+        <rect x={170} y={250} width={840} height={170} rx={48} fill="var(--primary)" />
+        <text x={590} y={335} textAnchor="middle" dominantBaseline="central" fill="var(--primary-foreground)" fontSize={56} fontWeight={600}>
           Go back to the first cut.
         </text>
 
-        <line x1={110} y1={410} x2={110} y2={650} stroke="var(--border)" strokeWidth={5} />
+        <line x1={120} y1={840} x2={120} y2={1320} stroke="var(--border)" strokeWidth={7} />
         <g className="boc-restored">
-          <line x1={110} y1={290} x2={110} y2={410} stroke="var(--border)" strokeWidth={5} />
-          <Change y={290} h={100} title="first cut, restored" kind="jump" />
+          <line x1={120} y1={600} x2={120} y2={840} stroke="var(--border)" strokeWidth={7} />
+          <Change y={600} title="first cut, restored" kind="jump" lift />
           <path
-            d="M86 650 C 14 600, 14 350, 82 300"
+            d="M90 1320 C -6 1200, -6 720, 84 618"
             fill="none"
             stroke="var(--primary)"
-            strokeWidth={6}
+            strokeWidth={9}
             strokeLinecap="round"
             markerEnd="url(#boc-gb-head)"
           />
-          <Pill x={800} y={266} w={110} text="new" />
+          <Pill x={478} y={612} w={150} h={64} text="new" />
         </g>
-        <Change y={410} h={100} title="jump gates cost fuel" kind="jump" fuel />
-        <Change y={530} h={100} title="shorter title" kind="title" />
-        <Change y={650} h={100} title="first cut" kind="jump" />
-        <Pill cls="boc-kept" x={730} y={386} w={180} text="still here" />
+        <Change y={840} title="jump gates cost fuel" kind="jump" fuel lift />
+        <Change y={1080} title="shorter title" kind="title" />
+        <Change y={1320} title="first cut" kind="jump" />
+        <Pill cls="boc-kept" x={478} y={852} w={250} h={64} text="still here" />
       </svg>
     </div>
   );
