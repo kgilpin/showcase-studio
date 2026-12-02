@@ -5,8 +5,8 @@
  * still there. The resting state is the first cut restored.
  * Drawn tall (1080x1920) for a side-by-side scene: in the 4:3 video the
  * picture fills the tall panel on the right and the spoken line sits
- * beside it. Everything is between 13% and 78% of the height, clear of
- * what TikTok's interface covers. CSS animation only. */
+ * beside it, so the drawing is centered in the frame for that video.
+ * CSS animation only. */
 
 const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
 
@@ -154,6 +154,7 @@ export default function GoBack() {
         style={{ fontFamily: "var(--font-body)" }}
         preserveAspectRatio="xMidYMid meet"
       >
+        <g transform="translate(0 125)">
         <defs>
           <marker id="boc-gb-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
             <path d="M0 0 L10 5 L0 10 z" fill="var(--primary)" />
@@ -183,6 +184,7 @@ export default function GoBack() {
         <Change y={1080} title="shorter title" kind="title" />
         <Change y={1320} title="first cut" kind="jump" />
         <Pill cls="boc-kept" x={478} y={852} w={250} h={64} text="still here" />
+        </g>
       </svg>
     </div>
   );

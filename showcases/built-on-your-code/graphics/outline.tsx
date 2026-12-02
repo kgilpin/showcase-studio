@@ -5,8 +5,8 @@
  * state has the fix made.
  * Drawn tall (1080x1920) for a side-by-side scene: in the 4:3 video the
  * picture fills the tall panel on the right and the spoken line sits
- * beside it. Everything is between 13% and 78% of the height, clear of
- * what TikTok's interface covers. CSS animation only. */
+ * beside it, so the drawing is centered in the frame for that video.
+ * CSS animation only. */
 
 const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
 
@@ -131,6 +131,7 @@ export default function Outline() {
         style={{ fontFamily: "var(--font-body)" }}
         preserveAspectRatio="xMidYMid meet"
       >
+        <g transform="translate(0 110)">
         <rect x={70} y={250} width={940} height={500} rx={40} fill="var(--muted)" stroke="var(--border)" strokeWidth={3} />
         <text x={120} y={336} fill="var(--support)" fontSize={44}>
           what it learned
@@ -173,6 +174,7 @@ export default function Outline() {
             </text>
           </g>
         ))}
+        </g>
       </svg>
     </div>
   );

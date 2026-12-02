@@ -10,7 +10,7 @@ meta:
 
     1. Knows how your app works. Showcase Studio reads your code and docs, so the script describes your features correctly. How: before it builds anything, it shows you an outline, with a note of what it learned from the code, and you correct it.
     2. Keeps up with your app. The site says: when you ship something new, ask for a scene about it. The video says it differently (the user's decision, 2 December 2026): a showcase is a video of one feature, so the scene shows that feature changing and the video being updated to match, with no starting over. How: only the scene that changed gets new captions, a new picture and a new voice line. The rest stays as it was.
-    3. Every version saved. Changes are saved to git as you go, each with a note of what changed and who changed it. How you go back: you ask your AI agent, and it restores the version as a new saved change, so nothing is deleted. The viewer never runs git themselves (the user's correction, 2 December 2026: the earlier git log picture made it look as if they did).
+    3. Every version saved. Changes are saved to git as you go, each with a comment on what changed and who changed it. How you go back: you ask your AI agent, and it restores the version as a new saved change, so nothing is deleted. The viewer never runs git themselves (the user's correction, 2 December 2026: the earlier git log picture made it look as if they did).
 
     No problem scene (the user's decision, 2 December 2026): this is not a pitch deck, and it does not explain what the product is for. It says what each feature does. Each point's scene gives the viewer a sense of why that feature matters, in its own captions. For point 1, that is the nearest thing to a problem: the person making a video should not have to work out exactly what a feature is and how it works. The studio investigates that in the code.
 
@@ -18,7 +18,11 @@ meta:
 
     The one example through the whole video: a repository called your-app, with src/ and README.md, and a video about one feature, jump gates, with three scenes: title, making a jump, end. The feature changes (jump gates cost fuel now), the user asks for the video to be updated, and the saved changes show "jump gates cost fuel" above "shorter title" and "first cut". Then the user asks to go back to the first cut.
 
-    Pictures: every scene between the title and the end is a drawn graphic from that example, one idea per slide. No real screenshots of the studio (the user's decision, 2 December 2026: they are too fine to read). The graphics are drawn the way the Covers video's are: square, as pictures and not as terminal text. A scene of the jump gates video is a small card with two stars and the gate between them; an amber "-1 fuel" mark is the change. Length: about 56 seconds, against a 60 second target.
+    Pictures: every scene between the title and the end is a drawn graphic from that example, one idea per slide. No real screenshots of the studio (the user's decision, 2 December 2026: they are too fine to read). The graphics are drawn the way the Covers video's are, as pictures and not as terminal text. A scene of the jump gates video is a small card with two stars and the gate between them; an amber "-1 fuel" mark is the change.
+
+    Layout: two kinds of scene, mixed as in the Covers video (the user's decision, 2 December 2026). The three points are console slides: the site's heading as the title, a square drawing under it, the caption over its bottom. The three "how" scenes (outline, only-changed, go-back) are footage slides, which the 4:3 video draws side by side: the spoken line large on the left, a tall drawing (1080x1920) on the right, no title. Those tall drawings are centered for the 4:3 video; in the TikTok frame the bottom caption covers their lower part, so they would need moving up before this is posted to TikTok.
+
+    Length: about 57 seconds, against a 60 second target.
   view: embed
   voiceover: { polly: { voice: Matthew, engine: generative }, track: voiceover }
   soundtrack: { src: voiceover, volume: 1, sync: true }

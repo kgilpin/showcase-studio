@@ -6,8 +6,8 @@
  * everything marked.
  * Drawn tall (1080x1920) for a side-by-side scene: in the 4:3 video the
  * picture fills the tall panel on the right and the spoken line sits
- * beside it. Everything is between 13% and 78% of the height, clear of
- * what TikTok's interface covers. CSS animation only. */
+ * beside it, so the drawing is centered in the frame for that video.
+ * CSS animation only. */
 
 const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
 
@@ -153,6 +153,7 @@ export default function OnlyChanged() {
         style={{ fontFamily: "var(--font-body)" }}
         preserveAspectRatio="xMidYMid meet"
       >
+        <g transform="translate(0 86)">
         <Thumb x={170} y={250} w={740} kind="jump" fuel />
         <rect x={170} y={250} width={740} height={458.8} rx={51.8} fill="none" stroke="var(--primary)" strokeWidth={9} />
         <text x={540} y={790} textAnchor="middle" fill="var(--foreground)" fontSize={52} fontWeight={600}>
@@ -167,6 +168,7 @@ export default function OnlyChanged() {
         <Thumb x={70} y={1362} w={220} kind="title" dim />
         <Thumb x={320} y={1362} w={220} kind="end" dim />
         <Pill cls="boc-rest" x={640} y={1394} w={330} h={72} text="untouched" />
+        </g>
       </svg>
     </div>
   );
