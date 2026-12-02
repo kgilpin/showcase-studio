@@ -48,11 +48,11 @@
  *                               #   no voice block at all)
  *         voice: Matthew        # a Polly voice id
  *         engine: generative    # generative | neural | standard | long-form
- *         profile: my-profile   # optional: the AWS profile (else the
- *                               #   library's aws_profile, else AWS_PROFILE,
- *                               #   else the default profile)
- *         region: us-east-1     # optional: else the library's aws_region,
- *                               #   else the profile's region, else us-east-1
+ *         profile: my-profile   # optional, and rarely right: a showcase is
+ *                               #   shared. Else AWS_PROFILE, else the aws
+ *                               #   command's default profile
+ *         region: us-east-1     # optional: else AWS_REGION, else the
+ *                               #   profile's region, else us-east-1
  *       track: voiceover-synth   # the asset key (default "voiceover")
  *       say: { GitHub: Git Hub } # optional: how a word is said, on top
  *                                #   of the library's own say list
@@ -104,8 +104,9 @@
  *
  * Which profile and region Polly is called with is resolveAws, in this
  * order: the showcase's meta.voiceover, the library's aws_profile and
- * aws_region (library-config.mjs), the environment, then the aws
- * command's default profile and that profile's region (read through
+ * aws_region (older libraries only; library-config.mjs), the
+ * environment (AWS_PROFILE, AWS_REGION), then the aws command's default
+ * profile and that profile's region (read through
  * `aws configure` by awsConfig, cached for 30 s), and last us-east-1,
  * with a note in the build's result. It is checked before any build,
  * and in the status too. A profile this machine doesn't have, or no
@@ -694,6 +695,23 @@ const NO_AWS =
   "The aws command isn't installed, and the voiceover is made with AWS Polly through it — " +
   "install the AWS CLI (https://aws.amazon.com/cli/), sign in, and build again.";
 
+/** How the user names the AWS profile for the voiceovers: for
+ *  themselves, outside the library. showcase_settings.yaml and
+ *  showcase.yaml are committed and shared, and which account pays is one
+ *  person's choice. AWS_PROFILE is read when the studio starts, and an
+ *  app opened from the Dock, or by Claude, doesn't see a shell profile's
+ *  variables; the default profile in ~/.aws/config works everywhere. */
+const SET_PROFILE =
+  "The user sets it for themselves, outside the library: as the aws command's default " +
+  "profile in ~/.aws/config (works however the studio is started), or as AWS_PROFILE in the " +
+  "environment the studio starts in (then restart it). Never write it into " +
+  `${SETTINGS_FILE} or showcase.yaml: they are shared.`;
+
+/** The command that gives a profile a region; it's the user's to run. */
+function setRegion(profile) {
+  return `aws configure set region <region>${profile ? ` --profile ${profile}` : ""}`;
+}
+
 /** The region Polly is called in when nothing names one: every Polly
  *  voice is there, and the price is the same everywhere. */
 export const DEFAULT_REGION = "us-east-1";
@@ -750,14 +768,16 @@ export function awsConfig({ aws = awsPath(), now = Date.now } = {}) {
 /** The AWS profile and region a showcase's voice is made with, checked
  *  against the aws command's configuration before the first Polly call:
  *  the showcase's own meta.voiceover, else the library's aws_profile and
- *  aws_region (showcase_settings.yaml), else the environment, else the
- *  aws command's default profile and the profile's region. Resolves
+ *  aws_region (showcase_settings.yaml; older libraries only), else the
+ *  environment, else the aws command's default profile and the
+ *  profile's region. Resolves
  *  `{ok: true, profile, region, note}` — `note` when the region had to be
  *  the default — or `{ok: false, problem}`: the profile isn't one this
  *  machine has, or there is no default profile and nothing names one.
  *  The problem names the profiles there are, and what to ask the user,
  *  so a session asks instead of guessing: which AWS account pays for the
- *  voice is the user's choice. */
+ *  voice is the user's choice, and the user sets it for themselves,
+ *  outside the library (SET_PROFILE), never in its committed files. */
 export function resolveAws({ settings, showcasesDir, env = process.env, aws = awsConfig() }) {
   const library = libraryAwsSettings(showcasesDir, env);
   if (library.problem) return { ok: false, problem: library.problem };
@@ -778,7 +798,14 @@ export function resolveAws({ settings, showcasesDir, env = process.env, aws = aw
   if (profile && !profiles.includes(profile)) {
     return {
       ok: false,
-      problem: `No AWS profile named "${profile}" on this machine (${from}). ${listed}`,
+      problem:
+        `No AWS profile named "${profile}" on this machine (${from}). ${listed}` +
+        (profiles.length > 0
+          ? ` Ask the user which one the voiceovers should use — never pick one yourself. ${SET_PROFILE}` +
+            (library.profile != null && settings.profile == null
+              ? ` The library's aws_profile wins over both, so offer to take it out of ${SETTINGS_FILE}.`
+              : "")
+          : ""),
     };
   }
   if (!profile && !profiles.includes("default")) {
@@ -788,9 +815,8 @@ export function resolveAws({ settings, showcasesDir, env = process.env, aws = aw
         "No AWS profile for Polly: this machine has no default profile, and nothing names one. " +
         `${listed}${
           profiles.length > 0
-            ? " Ask the user which one the voiceovers should use — never pick one yourself — " +
-              `and set aws_profile in ${SETTINGS_FILE} at the library root ` +
-              "(${USER} there names the profile called after the login name)."
+            ? " Ask the user which one the voiceovers should use — never pick one yourself. " +
+              SET_PROFILE
             : ""
         }`,
     };
@@ -806,7 +832,8 @@ export function resolveAws({ settings, showcasesDir, env = process.env, aws = aw
     region = DEFAULT_REGION;
     note =
       `The AWS profile${profile ? ` "${profile}"` : ""} has no region set, so Polly was called in ` +
-      `${DEFAULT_REGION} (aws_region in ${SETTINGS_FILE} picks another)`;
+      `${DEFAULT_REGION} (to pick another, the user gives the profile a region: ` +
+      `${setRegion(profile)})`;
   }
   return { ok: true, profile, region, note };
 }
@@ -852,9 +879,9 @@ export function pollySynthesizer({ aws = awsPath() } = {}) {
         if (code === 0) return resolve();
         const said = stderr.trim().slice(-500);
         const fix = /must specify a region/i.test(said)
-          ? ` — set aws_region in ${SETTINGS_FILE} at the library root (or meta.voiceover.polly.region)`
+          ? ` — the user gives the profile a region: ${setRegion(profile)}`
           : /could not be found/i.test(said)
-            ? ` — set aws_profile in ${SETTINGS_FILE} at the library root to a profile this machine has`
+            ? ` — that profile isn't on this machine. Ask the user which profile pays for the voice. ${SET_PROFILE}`
             : /sso|token|credential|expired/i.test(said)
               ? ` — sign in first (e.g. aws sso login${profile ? ` --profile ${profile}` : ""})`
               : "";

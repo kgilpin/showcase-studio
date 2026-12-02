@@ -8,7 +8,14 @@
  * per caption word, evenly spread, and joins "type/showcase" into one
  * token the way the real one does. */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -27,6 +34,7 @@ import {
   migrateLibraryVoiceovers,
   migrateVoiceoverYaml,
   pollyArgs,
+  pollySynthesizer,
   readVoiceoverPlan,
   resolveAws,
   splitHeardWords,
@@ -475,7 +483,12 @@ describe("the AWS setup", () => {
     );
     expect(result.problem).toContain("profiles: personal, work.");
     expect(result.problem).toContain("Ask the user which one");
-    expect(result.problem).toContain("aws_profile in showcase_settings.yaml");
+    /* The user sets it for themselves; nothing says to write it into the
+     * library's shared files. */
+    expect(result.problem).toContain("default profile in ~/.aws/config");
+    expect(result.problem).toContain("AWS_PROFILE");
+    expect(result.problem).toContain("Never write it into showcase_settings.yaml");
+    expect(result.problem).not.toMatch(/set aws_profile|\$\{USER\}/);
     /* The showcase's own, the library's, or the environment's profile
      * settles it. */
     expect(resolve({ profile: "work" }, { aws: NO_DEFAULT })).toMatchObject({ ok: true });
@@ -490,12 +503,17 @@ describe("the AWS setup", () => {
   });
 
   it("refuses a profile the machine doesn't have, saying where it came from", () => {
-    expect(resolve({ profile: "nobody" }).problem).toBe(
-      'No AWS profile named "nobody" on this machine (meta.voiceover.polly.profile). ' +
-        "This machine's profiles: default, work.",
+    const own = resolve({ profile: "nobody" }).problem;
+    expect(own).toMatch(
+      /^No AWS profile named "nobody" on this machine \(meta\.voiceover\.polly\.profile\)\. This machine's profiles: default, work\. Ask the user which one/,
     );
+    expect(own).not.toContain("offer to take it out");
+    /* An older library's aws_profile still works, and wins over the
+     * user's own setting, so the session offers to remove it. */
     librarySettings("aws_profile: nobody\n");
-    expect(resolve({}).problem).toContain("(aws_profile in showcase_settings.yaml)");
+    const library = resolve({}).problem;
+    expect(library).toContain("(aws_profile in showcase_settings.yaml)");
+    expect(library).toContain("offer to take it out of showcase_settings.yaml");
     librarySettings("");
     expect(resolve({}, { env: { AWS_PROFILE: "nobody" } }).problem).toContain(
       "(AWS_PROFILE in the environment)",
@@ -520,7 +538,7 @@ describe("the AWS setup", () => {
       profile: "personal",
       region: DEFAULT_REGION,
       note: expect.stringMatching(
-        /profile "personal" has no region set, so Polly was called in us-east-1/,
+        /profile "personal" has no region set, so Polly was called in us-east-1 .*aws configure set region <region> --profile personal/,
       ),
     });
     librarySettings("aws_region: eu-north-1\n");
@@ -1018,5 +1036,40 @@ describe("the voice block", () => {
     calls = [];
     expect(await build()).toMatchObject({ ok: true, synthesized: 0, reused: 4 });
     expect(migrateLibraryVoiceovers(library, () => writes.push("again"))).toEqual([]);
+  });
+});
+
+/* When Polly fails, the hint says what the user does for themselves,
+ * never to write the profile or region into the library's files. */
+describe.skipIf(process.platform === "win32")("pollySynthesizer's hints", () => {
+  let dir;
+  beforeEach(async () => {
+    dir = await mkdtemp(path.join(os.tmpdir(), "polly-hint-"));
+  });
+  afterEach(() => rm(dir, { recursive: true, force: true }));
+
+  async function failWith(stderr) {
+    const aws = path.join(dir, "aws");
+    writeFileSync(aws, `#!/bin/sh\necho ${JSON.stringify(stderr)} >&2\nexit 255\n`);
+    chmodSync(aws, 0o755);
+    const synthesize = pollySynthesizer({ aws });
+    const clip = { text: "Hi", voice: "Matthew", engine: "neural", profile: "work" };
+    return synthesize({ ...clip, out: path.join(dir, "out.mp3") }).then(
+      () => "",
+      (error) => error.message,
+    );
+  }
+
+  it("points at the profile's own region", async () => {
+    const message = await failWith("You must specify a region.");
+    expect(message).toContain("aws configure set region <region> --profile work");
+    expect(message).not.toMatch(/aws_region|showcase_settings\.yaml at the library root/);
+  });
+
+  it("asks for a profile the user sets for themselves", async () => {
+    const message = await failWith("The config profile (work) could not be found");
+    expect(message).toContain("Ask the user which profile pays for the voice");
+    expect(message).toContain("AWS_PROFILE");
+    expect(message).not.toMatch(/set aws_profile/);
   });
 });
