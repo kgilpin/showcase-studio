@@ -52,7 +52,14 @@ scenes:
     theme: console
     eyebrow: Reads your code
     title: You check the outline first
-    note: 'New. The jump gates video as an outline: one line per scene, and above them a note of what it learned from the code ("jump gates link two star systems"). One line is being corrected by the user. Says: before it builds anything, it shows you what it understood, and you correct it.'
+    captions:
+      - text: Before it builds anything, it shows you an outline of the video.
+      - id: fix
+        text: You can see what it understood, and fix anything it got wrong.
+    media:
+      kind: graphic
+      graphic: outline
+      alt: What was learned from the code about jump gates, with one fact struck out and fixed by the user, above a two-line outline of the jump gates video.
   - id: feature-change
     theme: console
     eyebrow: Updates the video
@@ -71,7 +78,14 @@ scenes:
     theme: console
     eyebrow: Updates the video
     title: Only the changed scene is redone
-    note: "New. The jump gates video's one changed scene, close up: its caption goes from \"Jump gates are free\" to \"Jump gates cost fuel\", and its picture and its voice line are marked as made again. The other scenes are marked as untouched. Says: the rest of the video, voice included, stays as it was."
+    captions:
+      - text: Here, one scene gets a new caption, a new picture and a new voice line.
+      - id: rest
+        text: Everything else in the video stays exactly as it was.
+    media:
+      kind: graphic
+      graphic: only-changed
+      alt: "The making-a-jump scene: its caption changes from jump gates are free to jump gates cost fuel, and its picture and voice line are marked new. The title and end scenes are marked untouched."
   - id: history
     theme: console
     eyebrow: Saves to git
@@ -79,19 +93,25 @@ scenes:
     captions:
       - text: It also saves every change to git as you go.
         durationMs: 3268
-      - id: back
-        text: So you can always go back to a version you liked.
+      - id: who
+        text: Each one says what changed, and who changed it.
         durationMs: 2980
     media:
       kind: graphic
       graphic: history
-      alt: git log showing two commits, jump gates cost fuel above first cut, with the first cut marked as a version to go back to.
-    note: 'To redraw. No terminal and no git log: a list of saved changes kept by the studio, "jump gates cost fuel" above "first cut", each saying what changed and who made it (you in the studio, or your AI agent). The "go back" mark moves to the next scene. New captions: every change is saved to git as you go, with a note of what changed.'
+      alt: "The changes saved to git for the jump gates video, newest first: jump gates cost fuel by your AI agent, shorter title by you in the studio, first cut by your AI agent."
   - id: go-back
     theme: console
     eyebrow: Saves to git
     title: Ask to go back
-    note: 'New. A prompt, drawn like the one in "Keeps up with your app": "Go back to the first cut". Then a new entry lands on top of the list of saved changes: "restored first cut", with "jump gates cost fuel" still under it. Says: you ask, and it restores the version; nothing is deleted.'
+    captions:
+      - text: To go back to a version you liked, you just ask.
+      - id: kept
+        text: It restores that version as a new change, so nothing is ever lost.
+    media:
+      kind: graphic
+      graphic: go-back
+      alt: A prompt asking to go back to the first cut, and the saved changes with a new one on top, restored first cut, above jump gates cost fuel, which is marked still here.
   - id: end
     theme: statement
     eyebrow: End

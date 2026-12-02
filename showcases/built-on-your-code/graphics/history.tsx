@@ -1,6 +1,6 @@
-// Point 3: git log --oneline, with the newest commit on top. The
-// "go back" mark on the first cut appears when the caption with id
-// "back" starts.
+// Point 3: the changes the studio has saved for the jump gates video,
+// newest on top. No terminal: the viewer never runs git. Who made each
+// change appears when the caption with id "who" starts.
 const css = `
 .boc-stage {
   container-type: size;
@@ -46,6 +46,13 @@ const css = `
 }
 .boc-ln { display: flex; align-items: center; }
 .boc-dim { color: #8b8d98; }
+.boc-ask {
+  margin-bottom: 0.9em;
+  padding: 0.35em 0.8em;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 0.5em;
+}
+.boc-ask .boc-caret { color: var(--primary, #f5d547); }
 .boc-tag {
   margin-left: 1.2em;
   padding: 0.15em 0.7em;
@@ -61,10 +68,13 @@ const css = `
   from { opacity: 0; transform: translateX(-0.6em); }
   to { opacity: 1; transform: none; }
 }
-.boc-commit-2 { animation: boc-appear 0.4s ease-out both; animation-delay: 0.9s; }
-.boc-back {
+.boc-key { display: inline-block; width: 5.2em; color: #8b8d98; }
+.boc-who { margin-left: auto; padding-left: 1.2em; color: #8b8d98; font-size: 0.82em; }
+.boc-dot { color: var(--primary, #f5d547); margin-right: 0.7em; }
+.boc-latest { animation: boc-appear 0.4s ease-out both; animation-delay: 0.9s; }
+.boc-who {
   animation: boc-appear 0.4s ease-out both;
-  animation-delay: var(--caption-back-start);
+  animation-delay: var(--caption-who-start);
 }
 `;
 
@@ -80,13 +90,18 @@ export default function History() {
           <span>your-app</span>
         </div>
         <div className="boc-body">
-          <div className="boc-ln boc-dim">$ git log --oneline</div>
-          <div className="boc-ln boc-commit-2">
-            <span className="boc-dim">a41c9e2 </span>jump gates cost fuel
+          <div className="boc-ln boc-dim">showcases/jump-gates · saved to git</div>
+          <div className="boc-ln boc-latest">
+            <span className="boc-dot">●</span>jump gates cost fuel
+            <span className="boc-who">your AI agent</span>
           </div>
           <div className="boc-ln">
-            <span className="boc-dim">7d03b1f </span>first cut
-            <b className="boc-tag boc-back">go back</b>
+            <span className="boc-dot">●</span>shorter title
+            <span className="boc-who">you, in the studio</span>
+          </div>
+          <div className="boc-ln">
+            <span className="boc-dot">●</span>first cut
+            <span className="boc-who">your AI agent</span>
           </div>
         </div>
       </div>
