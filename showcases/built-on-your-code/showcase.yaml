@@ -4,8 +4,8 @@ meta:
   loop: true
   view: embed
   template: feature-explainer
-  targetMs: 45000
-  sceneMaxMs: 10000
+  targetMs: 50000
+  sceneMaxMs: 11000
   notes: |-
     Outline. This video is for the "Built on your code" section of the marketing site (the screenshot the user gave), and its three middle scenes are that section's three points, under the section's own headings:
 
@@ -37,7 +37,7 @@ scenes:
     captions:
       - text: First, it reads your code and docs.
       - id: writes
-        text: That way, the script gets your features right, and you don't have to explain them.
+        text: That way, it gets your features right, and you don't have to explain them.
     media:
       kind: graphic
       graphic: reads-code
@@ -49,7 +49,7 @@ scenes:
     captions:
       - text: When you ship something new, you ask for a scene about it.
       - id: added
-        text: It adds just that scene, so you don't have to redo the whole video.
+        text: It adds just that scene, so you don't redo the whole video.
     media:
       kind: graphic
       graphic: new-scene
