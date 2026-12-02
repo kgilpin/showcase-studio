@@ -25,7 +25,7 @@ scenes:
   - id: title
     theme: statement
     title: Built on your code
-    captions: [ { text: Showcase Studio makes your product video inside your repository. } ]
+    captions: [ { text: "Showcase Studio makes your product video right in your repository, next to your code." } ]
     media:
       kind: none
     eyebrow: Title
@@ -37,7 +37,7 @@ scenes:
     captions:
       - text: First, it reads your code and docs.
       - id: writes
-        text: So the script gets your features right without you explaining them.
+        text: That way, the script gets your features right, and you don't have to explain them.
     media:
       kind: graphic
       graphic: reads-code
@@ -49,7 +49,7 @@ scenes:
     captions:
       - text: When you ship something new, you ask for a scene about it.
       - id: added
-        text: It adds that scene, so you never start over.
+        text: It adds just that scene, so you don't have to redo the whole video.
     media:
       kind: graphic
       graphic: new-scene
@@ -59,9 +59,9 @@ scenes:
     eyebrow: Point 3
     title: Every version saved
     captions:
-      - text: And it saves every change to git.
+      - text: It also saves every change to git as you go.
       - id: back
-        text: So you can always go back to a version you liked.
+        text: That means you can always go back to a version you liked.
     media:
       kind: graphic
       graphic: history
@@ -76,4 +76,4 @@ scenes:
       url: https://showcasestudio.dev
       kind: link
     captions:
-      - text: And that's why Showcase Studio is built on your code.
+      - text: That's what you get when your video lives with your code.
