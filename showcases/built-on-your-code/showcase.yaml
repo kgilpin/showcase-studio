@@ -2,7 +2,6 @@ meta:
   title: Built on your code
   description: Showcase Studio makes product videos from your repository. It reads your code and docs to write the script, updates the video when your feature changes, and saves every version to git.
   loop: true
-  view: embed
   template: feature-explainer
   targetMs: 50000
   sceneMaxMs: 11000
@@ -20,6 +19,7 @@ meta:
     The one example through the whole video: a repository called your-app, with src/, README.md and showcases/jump-gates/showcase.yaml, a video about one feature, jump gates. The feature changes (jump gates cost fuel now), the user asks for the video to be updated, and git log shows "jump gates cost fuel" above "first cut".
 
     Pictures: each of the three points gets a drawn graphic of that file tree and terminal, one point per slide.
+  view: embed
 
 scenes:
   - id: title
