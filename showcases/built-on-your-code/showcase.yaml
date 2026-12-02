@@ -1,0 +1,13 @@
+meta:
+  title: Built on your code
+  description: Describe Built on your code in a sentence.
+  loop: true
+
+scenes:
+  - id: intro
+    theme: statement
+    title: Built on your code
+    captions:
+      - text: Replace this narration with your opening line.
+    media:
+      kind: none
