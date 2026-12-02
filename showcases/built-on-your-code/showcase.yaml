@@ -1,6 +1,6 @@
 meta:
   title: Built on your code
-  description: Showcase Studio keeps your product video in your repository, so it is written from your code and changes when your app does.
+  description: Showcase Studio makes product videos from your repository. Your AI agent writes the script from your code and docs, so showing what you built takes far less work.
   loop: true
   view: embed
   template: feature-explainer
@@ -9,11 +9,13 @@ meta:
   notes: |-
     Outline, from the "Built on your code" section of the marketing site (the screenshot the user gave).
 
-    What exists already: most product videos are made in a video editor, apart from the code. They are written from memory and go out of date when the app changes.
+    The problem (the user's wording, 2 December 2026): a business needs to communicate what its product does, and video is the form people find easiest to take in. But a video normally takes a lot of effort to make. The uses are internal (showing new work to the team, so everyone is aligned) and external (the website, short videos, a YouTube channel). Sales, marketing and alignment matter most.
 
-    What is different here: a showcase is a folder of plain files inside the app's own repository. So your AI agent reads the code and docs before it writes the script, a new feature is one more scene in showcase.yaml, and the studio commits each change to git.
+    Not the subject of this video: showing how an existing feature changed (a pull request or fix video). The studio can do that too, but it matters less to the business. This video shows a person working with their AI agent, not a one-shot automated job such as CI.
 
-    The one example through the whole video: a repository called your-app, with src/, README.md and showcases/launch/showcase.yaml. The app ships a feature called jump gates, the user asks for a scene about it, and git log shows "add jump gates" above "first cut".
+    What is different here: a showcase is a folder of plain files inside the app's own repository. So your AI agent reads the code and docs before it writes the script, which is where the effort goes away. New work gets a scene by asking for one, and the studio commits each change to git.
+
+    The one example through the whole video: a repository called your-app, with src/, README.md and showcases/launch/showcase.yaml. The app ships a new feature called jump gates, the user asks for a scene about it, and git log shows "add jump gates" above "first cut".
 
     Pictures: each middle scene gets a drawn graphic of that file tree and terminal, one point per slide, not the whole site section at once.
 
@@ -30,8 +32,8 @@ scenes:
   - id: problem
     theme: statement
     eyebrow: Problem
-    title: A product video goes out of date when the app changes
-    note: "The problem: a video made in an editor is separate from the code, so it describes the app from memory and falls behind after the next release."
+    title: A video shows what your product does, but takes too much work to make
+    note: "The problem: a video is the easiest way for people to take in what a product does, whether that is teammates seeing new work or customers on a website, a short video or a YouTube channel. But making one takes a lot of effort, so most new work never gets one."
   - id: folder
     theme: console
     eyebrow: Feature
@@ -46,7 +48,7 @@ scenes:
     theme: console
     eyebrow: How
     title: Ask your AI agent for a scene about what you just shipped
-    note: 'Graphic: a plain prompt asking for a scene about jump gates, then "+ scene: jump-gates" appearing under showcase.yaml. Point 2: the video changes to match, with no starting over.'
+    note: 'Graphic: a plain prompt asking for a scene about jump gates, then "+ scene: jump-gates" appearing under showcase.yaml. Point 2: new work gets its scene by asking, with no starting over. Shown as a person working with their agent, not as an automated job.'
   - id: history
     theme: console
     eyebrow: Payoff
@@ -56,7 +58,7 @@ scenes:
     theme: statement
     eyebrow: End
     title: Showcase Studio
-    support: Product videos that live with your code.
+    support: Product videos for your team, your website and your channel.
     cta:
       label: showcasestudio.dev
       url: https://showcasestudio.dev
