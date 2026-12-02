@@ -785,6 +785,24 @@ export function formatClock(ms) {
   return `${minutes}:${String(seconds).padStart(2, "0")}.${tenths % 10}`;
 }
 
+/** The page's half of one showcase's status (src/content/status-rules.mjs
+ *  contentFacts), from a fresh page: its scenes' captions, missing
+ *  pictures and warnings, and its length. Null for a showcase that
+ *  didn't load. */
+export function showcaseContentFacts(renderer, appUrl, showcaseId) {
+  return withTimeout(
+    withPage(renderer, SHOT, async (page) => {
+      await page.goto(`${appUrl}/`);
+      return page.evaluate(`(async () => {
+        while (!window.__showcaseStatusFacts) await new Promise((r) => setTimeout(r, 100));
+        return window.__showcaseStatusFacts(${JSON.stringify(showcaseId)});
+      })()`);
+    }),
+    "The library did not finish loading — is the studio's app page reachable?",
+    { path: "/" },
+  );
+}
+
 /** Loads the library in a fresh page exactly as the app does and reports
  *  what built, what didn't, and the theme linter's warnings. The page
  *  publishes its library as window.__showcaseLibrary

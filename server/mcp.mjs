@@ -91,8 +91,10 @@ import {
   scriptText,
   scriptCheck,
   titleCheck,
+  showcaseContentFacts,
   validateShowcases,
 } from "./exporter.mjs";
+import { showcaseStatus } from "../src/content/status-rules.mjs";
 import { showcaseIndex } from "./showcase-data.mjs";
 import { librarySay } from "./library-config.mjs";
 import { graphicTimingWarnings } from "./graphic-timing.mjs";
@@ -375,7 +377,8 @@ export const TOOLS = [
       "studio's + card: <id>/showcase.yaml and an empty assets/ folder, the id made from " +
       "the name (lower case, dashes). Ask the user for the template first (list_templates). " +
       "With template, the showcase gets that template's settings (meta.targetMs, " +
-      "meta.sceneMaxMs), meta.template naming it, and its starting scenes, and " +
+      "meta.sceneMaxMs; left out for view embed, a regular YouTube video, unless the " +
+      "template is written for 4:3), meta.template naming it, and its starting scenes, and " +
       "the result carries the template's guidance to follow while you write. template: " +
       "view is where the user said the video goes (list_templates' views says how to ask), " +
       "written as meta.view. " +
@@ -638,6 +641,32 @@ export const TOOLS = [
       "read the length warnings before telling the user a showcase is done, and never leave " +
       "a warning unresolved.",
     inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "showcase_status",
+    description:
+      "What's done and what's left for one showcase: the same summary the studio page shows " +
+      "in the marks on its rail, the scene dots and the Checks card, so your answer matches what the " +
+      "user sees. Returns `steps` (script, built — left out when the studio builds nothing " +
+      "for this showcase — cover, for the cover of the showcase's format (optional, never " +
+      "counted as left to do), exported, for the video of the showcase's format, and posted; " +
+      "each state ok, warn, todo or busy, with a few words and a tip naming what's left), " +
+      '`length` {durationMs, targetMs, over}, `checks` (everything left: its scene, or "" ' +
+      "for the whole video; kind captions, picture, faces, warning, build or length; level " +
+      '"warn" for a problem to fix, "todo" for work not done yet, such as a slide with no ' +
+      "captions — a title card, a statement slide with a title and a picture, needs none; " +
+      "the message; where it came from), `toFix` and `toDo` (how many of each), and " +
+      "`scenes` (each scene's state). It reads what is already known — validate's warnings, the build, the " +
+      "export records, the post links, and the last check_framing result while it still fits " +
+      '— and runs nothing. Use it to answer "what\'s left?" and before telling the user a ' +
+      "showcase is ready to post.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        showcaseId: { type: "string", description: "The showcase's folder name" },
+      },
+      required: ["showcaseId"],
+    },
   },
   {
     name: "check_framing",
@@ -1682,6 +1711,13 @@ export async function callTool(context, { name, arguments: args = {} } = {}) {
       path: path.join(showcasesDir, result.id),
       ...(result.template ? { template: templateGuidance(result.template) } : {}),
     });
+  }
+  if (name === "showcase_status") {
+    const showcaseId = String(args.showcaseId ?? "");
+    if (!showcaseId) throw new Error("showcaseId is required");
+    const content = await showcaseContentFacts(context.renderer, context.getUrl(), showcaseId);
+    if (!content) throw new Error(`No showcase "${showcaseId}" loaded — run validate to see why`);
+    return json({ showcaseId, ...showcaseStatus(content, context.statusFacts(showcaseId)) });
   }
   if (name === "check_framing") {
     const showcaseId = String(args.showcaseId ?? "");

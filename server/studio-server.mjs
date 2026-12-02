@@ -127,6 +127,7 @@ import { copyToClipboard, createShare, openInBrowser } from "./share.mjs";
 import { createLicense, LicenseRequired } from "./license.mjs";
 import { createTerminals } from "./terminals.mjs";
 import { createTranscribeJobs } from "./transcribe-jobs.mjs";
+import { serverStatusFacts } from "./showcase-status.mjs";
 import { whisperPath } from "./transcribe.mjs";
 
 const require_ = createRequire(import.meta.url);
@@ -921,7 +922,20 @@ add notes specific to this library below, and the studio won't touch them.
   });
 
   const transcribeJobs = createTranscribeJobs({ getShowcasesDir: () => showcasesDir, changeLog });
+  /** The server's half of a showcase's status (showcase-status.mjs). */
+  const statusFacts = (showcaseId) => {
+    const job = buildJobs.current();
+    return serverStatusFacts({
+      showcasesDir,
+      showcaseId,
+      mediaStatus: (id) => mediaStatus({ showcasesDir, showcaseId: id, aws }),
+      share,
+      exportRecords,
+      building: job?.status === "running" && job.showcaseId === showcaseId,
+    });
+  };
   const mcpContext = {
+    statusFacts,
     info,
     license,
     createShowcase,
@@ -1391,6 +1405,10 @@ add notes specific to this library below, and the studio won't touch them.
       ok: true,
       status: mediaStatus({ showcasesDir, showcaseId: String(showcaseId ?? ""), aws }),
     }),
+    /* The server's half of the showcase status (showcase-status.mjs). */
+    "showcase-status": shareAction(({ showcaseId }) => ({
+      facts: statusFacts(String(showcaseId ?? "")),
+    })),
     export: ({ kind, showcaseId }) => exportJob(String(kind ?? ""), showcaseId),
     "export-status": ({ jobId }) => {
       const job = exportJobs.status(String(jobId ?? ""));

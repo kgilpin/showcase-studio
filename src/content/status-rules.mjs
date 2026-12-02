@@ -1,0 +1,275 @@
+/* What's done and what's left for one showcase: the status summary.
+ *
+ * Two halves go in. The page (or the renderer, for the MCP tool) knows
+ * the loaded showcase: its scenes, captions, warnings and length. The
+ * studio server knows the files beside it: whether the built media is
+ * up to date, the export records, the post links, and the last framing
+ * check (server/showcase-status.mjs). showcaseStatus combines the two
+ * here, in one place, so the page and Claude get the same answer.
+ *
+ *   contentFacts(showcase)  ─┐
+ *                            ├─ showcaseStatus() ─→ { steps, length, checks, toFix, toDo, scenes }
+ *   server facts            ─┘
+ *
+ *   steps   Script, Built, Cover, Exported, Posted: each ok, warn, todo
+ *           or busy, with a few words and a tip saying what's left.
+ *           Built is left out for a showcase that derives nothing (no
+ *           voiceover, no recording). Cover and Exported follow the
+ *           format the showcase is made in (meta.view). A cover is
+ *           optional, so it's never counted as work left to do.
+ *   length  the video's length against the template's target.
+ *   checks  everything left, each tied to a scene (or "" for the whole
+ *           video), with what kind it is, so the page can offer a fix.
+ *           Level "warn" is a problem to fix (a missing picture, a
+ *           validate warning); "todo" is work not done yet (a slide
+ *           with no captions). toFix and toDo count them.
+ *   scenes  each scene's state, for the dots on the scene rail.
+ *
+ * Plain .mjs: the page, the renderer and the server all import it. */
+import { COVER_DESTINATIONS, resolveCover } from "./cover-rules.mjs";
+import { DESTINATIONS } from "./publish-rules.mjs";
+import { showcaseLengthWarning } from "./timing.mjs";
+
+/** The facts a loaded showcase gives the status. `showcase` is the
+ *  loader's Showcase; `warnings` are its whole-video warnings (sceneId
+ *  ""), which live beside it in the loader. The length warning is left
+ *  out: the length is reported on its own. */
+export function contentFacts(showcase, warnings = []) {
+  const durationMs = showcase.scenes.reduce((sum, scene) => sum + scene.durationMs, 0);
+  const lengthWarning = showcaseLengthWarning(showcase.scenes, showcase.targetMs ?? undefined);
+  return {
+    durationMs,
+    targetMs: showcase.targetMs ?? null,
+    lengthWarning: lengthWarning ?? null,
+    warnings: warnings.filter((message) => message !== lengthWarning),
+    view: showcase.view ?? "tiktok",
+    cover: coverFacts(showcase.coverDoc, showcase.view ?? "tiktok"),
+    scenes: showcase.scenes.map((scene, index) => ({
+      id: scene.id,
+      number: index + 1,
+      title: scene.title ?? null,
+      captions: scene.captions.length,
+      titleCard: isTitleCard(scene),
+      warnings: scene.warnings ?? [],
+    })),
+  };
+}
+
+/* The cover the showcase's format is posted with: the regular YouTube
+ * video's 16:9 thumbnail for a 4:3 showcase, else the 9:16 cover TikTok
+ * shows (Instagram and Shorts share its default). It's made once it has
+ * a picture or a headline (cover.yaml, src/content/cover-rules.mjs). */
+function coverFacts(doc, view) {
+  const destination = view === "embed" ? "youtube43" : "tiktok";
+  if (doc === undefined || doc === null) return { destination, made: false };
+  const cover = resolveCover(doc, destination);
+  return { destination, made: Boolean(cover.picture || cover.headline) };
+}
+
+/* A title card says what it has to say in its title: a statement slide
+ * with a title and a picture (a logo, say) needs no captions. A slide
+ * with a title and nothing else is still an outline: an outline scene
+ * has no captions and no media (server/showcase-guide.md). */
+function isTitleCard(scene) {
+  return (
+    scene.theme === "statement" &&
+    Boolean(scene.title) &&
+    scene.media != null &&
+    scene.media.kind !== "none"
+  );
+}
+
+/* The loader draws a missing asset as a stand-in and warns
+ * "Unknown asset …": that warning is a missing picture. */
+const isMissingAssetWarning = (message) => message.startsWith("Unknown asset ");
+
+/** The summary (see the top of this file). `content` is contentFacts;
+ *  `server` is what server/showcase-status.mjs returns. */
+export function showcaseStatus(content, server = {}) {
+  const checks = [];
+  const scenes = {};
+
+  for (const scene of content.scenes) {
+    const own = [];
+    if (needsCaptions(scene)) {
+      own.push({
+        kind: "captions",
+        level: "todo",
+        message: `Slide ${scene.number} has no captions yet.`,
+        source: "the script",
+      });
+    }
+    for (const message of scene.warnings) {
+      own.push({
+        kind: isMissingAssetWarning(message) ? "picture" : "warning",
+        level: "warn",
+        message,
+        source: "validate",
+      });
+    }
+    for (const overlap of server.faces?.overlaps ?? []) {
+      if (overlap.sceneId !== scene.id) continue;
+      own.push({
+        kind: "faces",
+        level: "warn",
+        message: overlap.message,
+        source: "the framing check",
+      });
+    }
+    scenes[scene.id] = own.some((check) => check.level === "warn")
+      ? "warn"
+      : own.length > 0
+        ? "todo"
+        : "ok";
+    checks.push(...own.map((check) => ({ sceneId: scene.id, ...check })));
+  }
+
+  for (const message of content.warnings) {
+    checks.push({ sceneId: "", kind: "warning", level: "warn", message, source: "validate" });
+  }
+
+  const media = server.media ?? null;
+  if (media && !server.building) {
+    if (!media.ok) {
+      checks.push({
+        sceneId: "",
+        kind: "build",
+        level: "warn",
+        message: media.problem,
+        source: "the build",
+      });
+    } else if (!media.upToDate) {
+      checks.push({
+        sceneId: "",
+        kind: "build",
+        level: "warn",
+        message: "The voiceover and timings are older than the script.",
+        source: "the build",
+      });
+    }
+  }
+
+  const { durationMs, targetMs } = content;
+  const over = targetMs != null && durationMs > targetMs;
+  if (over && content.lengthWarning) {
+    checks.push({
+      sceneId: "",
+      kind: "length",
+      level: "warn",
+      message: `The video ${content.lengthWarning}.`,
+      source: "the length target",
+    });
+  }
+
+  const steps = [
+    scriptStep(content.scenes),
+    ...(media ? [builtStep(media, server.building)] : []),
+    coverStep(content.cover),
+    exportedStep(server.exports ?? {}, content.view),
+    postedStep(server.posts ?? []),
+  ];
+
+  return {
+    steps,
+    length: { durationMs, targetMs, over },
+    checks,
+    toFix: checks.filter((check) => check.level === "warn").length,
+    toDo: checks.filter((check) => check.level === "todo").length,
+    scenes,
+  };
+}
+
+/** Where you'd deal with a check: a slide's captions on the Script
+ *  page, anything else about one scene on the Video page. A check about
+ *  the whole video (the build, the length) has no one place: null. */
+export function checkHome(check) {
+  if (!check.sceneId) return null;
+  return { page: check.kind === "captions" ? "script" : "video", sceneId: check.sceneId };
+}
+
+const needsCaptions = (scene) => scene.captions === 0 && !scene.titleCard;
+
+/* Done when every slide that needs captions has them. The tip names the
+ * slides still without, so hovering says what's left. */
+function scriptStep(scenes) {
+  const step = { key: "script", label: "Script" };
+  const unwritten = scenes.filter(needsCaptions);
+  if (unwritten.length === 0) {
+    return { ...step, state: "ok", text: "", tip: "Every slide has its captions" };
+  }
+  const named = unwritten.slice(0, 3).map((scene) => `slide ${scene.number}`);
+  const more = unwritten.length > 3 ? ` and ${unwritten.length - 3} more` : "";
+  const list = named.length > 1 ? `${named.slice(0, -1).join(", ")} and ${named.at(-1)}` : named[0];
+  return {
+    ...step,
+    state: "todo",
+    text: `${unwritten.length} to write`,
+    tip: `No captions yet on ${list}${more}`,
+  };
+}
+
+function builtStep(media, building) {
+  const step = { key: "built", label: "Built", tip: "The voiceover and timings match the script" };
+  if (building) return { ...step, state: "busy", text: "building…" };
+  if (!media.ok) return { ...step, state: "warn", text: "won't build" };
+  return media.upToDate
+    ? { ...step, state: "ok", text: "" }
+    : { ...step, state: "warn", text: "older than the script" };
+}
+
+/* The video the format you work in makes, as the Share page shows it:
+ * 4:3 (view: embed) exports the 4:3 video; TikTok and App Screens the
+ * 9:16 one. */
+function exportKinds(view) {
+  return view === "embed"
+    ? { full: "video-43", draft: "video-43-draft", name: "the 4:3 video" }
+    : { full: "video", draft: "video-draft", name: "the 9:16 video" };
+}
+
+/* The cover for the format's destination. Optional: without one, the
+ * platform picks a frame of the video, so "not yet" is never a check. */
+function coverStep(cover) {
+  const name = COVER_DESTINATIONS[cover?.destination ?? "tiktok"]?.label ?? "TikTok";
+  const step = {
+    key: "cover",
+    label: "Cover",
+    tip:
+      cover?.destination === "youtube43"
+        ? "The YouTube video's thumbnail is made"
+        : `The cover ${name} shows is made`,
+  };
+  return cover?.made
+    ? { ...step, state: "ok", text: "" }
+    : {
+        ...step,
+        state: "todo",
+        text: "not yet",
+        tip: `No cover yet, so ${cover?.destination === "youtube43" ? "YouTube" : name} picks a frame of the video`,
+      };
+}
+
+function exportedStep(exports, view) {
+  const { full, draft, name } = exportKinds(view);
+  const step = {
+    key: "exported",
+    label: "Exported",
+    tip: `${name[0].toUpperCase()}${name.slice(1)}, in full quality, matches your latest edits`,
+  };
+  if (exports[full]?.current) return { ...step, state: "ok", text: "" };
+  if (exports[draft]?.current) return { ...step, state: "todo", text: "draft only" };
+  if (exports[full]?.latest || exports[draft]?.latest) {
+    return { ...step, state: "todo", text: "older than your edits" };
+  }
+  return { ...step, state: "todo", text: "not yet" };
+}
+
+function postedStep(posts) {
+  const step = { key: "posted", label: "Posted", tip: "A post's link is saved with the showcase" };
+  const places = [...new Set(posts.filter((post) => post.postUrl).map((post) => post.destination))];
+  if (places.length === 0) return { ...step, state: "todo", text: "" };
+  return {
+    ...step,
+    state: "ok",
+    text: places.map((id) => DESTINATIONS[id]?.label ?? id).join(", "),
+  };
+}

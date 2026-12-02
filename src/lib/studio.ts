@@ -10,6 +10,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 import type { DestinationId, PostedText, PublishField } from "@/content/publish-rules.mjs";
 import type { CoverDestination, CoverField } from "@/content/cover-rules.mjs";
+import type { ServerStatusFacts } from "@/content/status-rules.mjs";
 import type { PlayerView } from "./export-kinds.mjs";
 import { isCapturePage, type WindowLock } from "./window-lock.mjs";
 
@@ -747,6 +748,34 @@ function createBuilds(): StudioBuilds {
     start: (showcaseId, options) => post("build", { showcaseId, ...options }),
     cancel: (jobId) => post("build-cancel", { jobId }),
   };
+}
+
+/* ---------- the showcase status (src/lib/showcase-status.ts) ---------- */
+
+/** The server's half of a showcase's status (server/showcase-status.mjs);
+ *  null without a studio or when the studio can't answer. */
+export async function fetchStatusFacts(showcaseId: string): Promise<ServerStatusFacts | null> {
+  if (!client) return null;
+  const result = await post<{ ok: boolean; facts?: ServerStatusFacts }>("showcase-status", {
+    showcaseId,
+  });
+  return result.ok ? (result.facts ?? null) : null;
+}
+
+/** Hears anything that may change a showcase's status on the server:
+ *  its files, a build, an export, a reconnect, or the page saying so
+ *  itself (statusMayHaveChanged) after an action that sends no event,
+ *  such as saving a post's link. */
+export function onStatusMayChange(listener: () => void): () => void {
+  const offs = ["showcase-changed", "build", "export", "info", "status-nudge"].map((event) =>
+    on(event, listener),
+  );
+  return () => offs.forEach((off) => off());
+}
+
+/** Tells the status to look again (see onStatusMayChange). */
+export function statusMayHaveChanged(): void {
+  dispatch("status-nudge", null);
 }
 
 /** The newest media build (running, or the last to finish). */

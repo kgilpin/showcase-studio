@@ -258,6 +258,14 @@ export function starterShowcaseYaml(title, { template, purpose, view } = {}) {
   }
   const chosen = playerView(view);
   if (chosen) meta.view = chosen;
+  /* A regular YouTube video (4:3) runs as long as its content needs, so
+   * it gets no length limits from a template written for short videos.
+   * A template written for 4:3 itself (its own meta.view is embed)
+   * keeps them: its author chose them for that. */
+  if (meta.view === "embed" && template?.meta?.view !== "embed") {
+    delete meta.targetMs;
+    delete meta.sceneMaxMs;
+  }
   const why = String(purpose ?? "").trim();
   if (why) meta.notes = `What this video is for: ${why}`;
   return stringify({ meta, scenes }, { lineWidth: 0 }).replace(/\nscenes:/, "\n\nscenes:");

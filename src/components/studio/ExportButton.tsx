@@ -1,4 +1,4 @@
-/* The Export menu in the player's top bar: every file the player can
+/* The Export menu in the top bar, on every page: every file the player can
  * make from what the current view previews.
  *
  *   view          menu                          makes
@@ -87,17 +87,18 @@ async function saveFrame(
 export function ExportButton({
   showcaseId,
   view,
-  atMs = 0,
+  atMs,
   safeArea = false,
   side = "top",
 }: {
   showcaseId: string;
   view: PlayerView;
   /** The scrubber's moment, in ms from the start of the showcase (for
-   *  This frame as PNG; the App Screens page has no frame item). */
-  atMs?: number;
+   *  This frame as PNG; the App Screens page has no frame item). Left
+   *  out off the Video page: there is no frame to save there. */
+  atMs?: number | undefined;
   /** The TikTok safe area is shaded, so the frame shades it too. */
-  safeArea?: boolean;
+  safeArea?: boolean | undefined;
   /** Where the menu opens: above a button low on the page, below one in
    *  the top bar ("bottom"), where a narrow frame shows only its icon. */
   side?: "top" | "bottom";
@@ -176,19 +177,27 @@ export function ExportButton({
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
+                disabled={atMs == null}
                 className="flex-col items-start gap-0.5"
-                onSelect={() =>
+                onSelect={() => {
+                  if (atMs == null) return;
                   void saveFrame(showcaseId, {
                     atMs,
                     view: view === "embed" ? "43" : "tiktok",
-                    safeArea: view === "tiktok" && safeArea,
-                  })
-                }
+                    safeArea: view === "tiktok" && Boolean(safeArea),
+                  });
+                }}
               >
                 <span>This frame as PNG</span>
                 <span className="text-xs text-muted-foreground">
-                  At {clock(atMs)}
-                  {view === "tiktok" && safeArea ? ", with the safe area shaded" : ""}
+                  {atMs == null ? (
+                    "On the Video page"
+                  ) : (
+                    <>
+                      At {clock(atMs)}
+                      {view === "tiktok" && safeArea ? ", with the safe area shaded" : ""}
+                    </>
+                  )}
                 </span>
               </DropdownMenuItem>
             </>

@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { ImagePlus, Play, Plus, Trash2, X } from "lucide-react";
 import {
   captionTimeline,
@@ -14,6 +14,9 @@ import { MediaPicker } from "@/components/studio/MediaPicker";
 import { SharePrompter } from "@/components/studio/SharePrompter";
 import { DiagnosticsTray } from "@/components/showcase/DiagnosticsTray";
 import { ShowcaseFrame } from "@/components/showcase/ShowcaseFrame";
+import { StateIcon } from "@/components/showcase/StateIcon";
+import { slideAnchor, useShowcaseStatus } from "@/lib/showcase-status";
+import type { ShowcaseStatus } from "@/content/status-rules.mjs";
 import { GraphicThumb } from "@/components/script/GraphicThumb";
 import { MediaThumb } from "@/components/script/MediaThumb";
 import { ScriptPlayer } from "@/components/script/ScriptPlayer";
@@ -44,6 +47,51 @@ export const Route = createFileRoute("/showcase/$showcaseId/script")({
 
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
 
+/** What's left on the slides: problems first, then work not done yet,
+ *  each linking to its slide. */
+function LeftToDo({ status, scenes }: { status: ShowcaseStatus; scenes: readonly Scene[] }) {
+  const number = new Map(scenes.map((scene, i) => [scene.id, i + 1]));
+  const items = status.checks
+    .filter((check) => check.sceneId)
+    .sort((a, b) => (a.level === b.level ? 0 : a.level === "warn" ? -1 : 1));
+  if (items.length === 0) return null;
+  return (
+    <section
+      aria-label="Left to do"
+      className="mt-6 rounded-xl border border-border bg-card/40 px-4 py-3 text-sm"
+    >
+      <p className="text-xs uppercase tracking-[0.2em] text-support">Left to do</p>
+      <ul className="mt-2 space-y-1.5">
+        {items.map((check, i) => (
+          <li key={i} className="flex items-start gap-2.5">
+            <span className="mt-0.5">
+              <StateIcon state={check.level} />
+            </span>
+            <a
+              href={`#${slideAnchor(check.sceneId)}`}
+              className="min-w-0 text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <span className="text-foreground">Slide {number.get(check.sceneId)}</span>
+              {check.kind === "captions" ? ": no captions yet" : `: ${check.message}`}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Scrolls to the slide the URL names (#slide-<id>) once it's drawn: the
+ *  Script item on the rail links the first slide left to write this way,
+ *  from this page too, so it follows the hash, not just the first load. */
+function useScrollToSlide(ready: boolean) {
+  const hash = useLocation({ select: (location) => location.hash });
+  useEffect(() => {
+    if (!ready || !hash) return;
+    document.getElementById(hash.replace(/^#/, ""))?.scrollIntoView({ block: "start" });
+  }, [ready, hash]);
+}
+
 function ScriptScreen() {
   const { showcaseId } = Route.useParams();
   const { record } = Route.useSearch();
@@ -59,6 +107,8 @@ function ScriptScreen() {
   /* One picker for the whole page: the scene whose media is being
    * chosen from the assets library. */
   const [pickerScene, setPickerScene] = useState<Scene | null>(null);
+  const status = useShowcaseStatus(showcase);
+  useScrollToSlide(Boolean(showcase));
   if (!showcase) return null; // the layout route renders the not-found message
 
   const scenes = showcase.scenes;
@@ -97,6 +147,7 @@ function ScriptScreen() {
       title={showcase.title}
       current="script"
       className="pb-14"
+      status={status}
     >
       <div className="mx-auto box-content max-w-4xl px-6 sm:px-10">
         <header className="mt-8 border-b border-border pb-8">
@@ -146,6 +197,10 @@ function ScriptScreen() {
               </p>
             </div>
           )}
+          {/* What's left on the slides, from the showcase status: each
+           * item links to its slide below. An outline is all left to
+           * write, and says so above instead. */}
+          {status && !isOutline(scenes) && <LeftToDo status={status} scenes={scenes} />}
         </header>
 
         <ol className="mt-10 space-y-8">
@@ -156,12 +211,17 @@ function ScriptScreen() {
             const media = scene.media;
 
             return (
-              <li key={scene.id} className="rounded-2xl border border-border bg-card/40 p-6 sm:p-8">
+              <li
+                key={scene.id}
+                id={slideAnchor(scene.id)}
+                className="scroll-mt-32 rounded-2xl border border-border bg-card/40 p-6 sm:p-8"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p
-                    className="text-xs uppercase tracking-[0.32em] text-support"
+                    className="flex items-center gap-2 text-xs uppercase tracking-[0.32em] text-support"
                     title={`${scene.id} in showcase.yaml`}
                   >
+                    {status && <StateIcon state={status.scenes[scene.id] ?? "ok"} />}
                     Slide {i + 1}
                   </p>
                   <div className="flex items-center gap-3">
@@ -289,13 +349,45 @@ function ScriptScreen() {
                         {scene.note}
                       </p>
                     )}
-                    {scene.warnings && (
-                      <ul className="mt-3 space-y-1 text-xs leading-relaxed text-amber-400/90">
-                        {scene.warnings.map((warning, wi) => (
-                          <li key={wi}>⚠ {warning}</li>
-                        ))}
-                      </ul>
-                    )}
+                    {/* The slide's problems, from the showcase status:
+                     * validate's warnings and the framing check's, each
+                     * with its fix where the page has one. */}
+                    {status
+                      ? (() => {
+                          const problems = status.checks.filter(
+                            (check) => check.sceneId === scene.id && check.level === "warn",
+                          );
+                          return (
+                            problems.length > 0 && (
+                              <ul className="mt-3 space-y-1.5">
+                                {problems.map((check, ci) => (
+                                  <li
+                                    key={ci}
+                                    className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs leading-relaxed text-amber-100/90"
+                                  >
+                                    <span className="min-w-0 flex-1">⚠ {check.message}</span>
+                                    {check.kind === "picture" && canEdit && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setPickerScene(scene)}
+                                        className="rounded-full border border-border px-2.5 py-1 text-[11px] text-foreground/80 transition-colors hover:text-foreground"
+                                      >
+                                        Change picture…
+                                      </button>
+                                    )}
+                                  </li>
+                                ))}
+                              </ul>
+                            )
+                          );
+                        })()
+                      : scene.warnings && (
+                          <ul className="mt-3 space-y-1 text-xs leading-relaxed text-amber-400/90">
+                            {scene.warnings.map((warning, wi) => (
+                              <li key={wi}>⚠ {warning}</li>
+                            ))}
+                          </ul>
+                        )}
 
                     {timeline.length > 0 && (
                       <ul className="mt-5 space-y-3">

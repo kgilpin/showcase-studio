@@ -17,7 +17,8 @@ export function NewShowcaseForm() {
     }
     // Reopen the agent (terminal) after the folder watcher reloads the app.
     sessionStorage.setItem("studio-open-agent", "1");
-    window.location.href = `/showcase/${result.id}`;
+    // A new showcase has nothing to watch yet: it opens on its script.
+    window.location.href = `/showcase/${result.id}/script`;
   };
 
   return (

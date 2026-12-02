@@ -66,29 +66,78 @@ pane in 4:3 view, the stage may cut off the scene label.
 
 ## Phase II: Show what's done
 
-This phase builds the status that Phases IV and V read.
+This phase builds the status that Phases IV and V read. Branch
+`feature/ui-phase-2`, on top of Phase I.
 
-- **One status summary on the server.** For each showcase it combines
-  the build status, export records, `validate`, and the framing and
-  title checks: the overall steps, plus each scene's checks. The page
-  shows it, and an MCP tool returns the same thing, so Claude sees
-  exactly what the user sees.
-- **A readiness line**: Script, Media, Built, Reviewed, Posted. The
-  video's total length against the template's target goes in it too.
-  The top bar now holds the format and Export menus, so the line fits
-  beside them or gets a thin strip of its own under the bar.
-- **Status dots on the scene rail**, and a Checks card beside the
-  video with a button to fix each problem.
-- **Problems shown on the Script page**, on the slide they belong to.
+```
+the loaded showcase ── contentFacts ─┐
+  (page, or the renderer for MCP)    ├─ showcaseStatus ─→ rail marks, dots,
+the studio's files ── server facts ──┘   (status-rules.mjs)  Checks card, Script page,
+  (server/showcase-status.mjs)                                 showcase_status tool
+```
+
+- **One status summary.** The rules are one shared file,
+  `src/content/status-rules.mjs`, because half the facts (captions,
+  warnings, length) are worked out by the page's loader and half (the
+  build, export records, post links, the last framing check) by the
+  studio server. The page and the `showcase_status` MCP tool both feed
+  it, so Claude sees exactly what the user sees.
+- **The status is on the places rail.** A first version had a
+  readiness line under the top bar that listed the steps again. Now the
+  rail itself is the steps, in order, each with a mark:
+
+  ```
+  Script     2      slides with no captions yet (a title card needs none)
+  Video      1      problems to fix (a voice build that's out of date counts here)
+  Cover      ✓      the cover for the format's destination
+  ─────
+  Share      ○      exported and posted
+  ```
+
+  Clicking Script or Video while something is left opens the first
+  slide to write or scene to fix. Assets moved to a button in the top
+  bar: it's where pictures are kept, not a step. The length moved to
+  the end of the Video page's scene rail; its hover names the template
+  the target came from. The library opens a showcase on the page it
+  was last on, or on Script while slides are left to write. Reviewed
+  joins the rail in Phase IV, with the review notes it counts.
+
+- **The same top bar on every page.** The format menu and Export no
+  longer disappear off the Video page. A format picked on Cover or
+  Share moves that page to the format's destination. Off the Video
+  page, Export's "This frame as PNG" is greyed out.
+- **Share's step 1 is two cards again**, Full quality and Draft, each
+  with its own state and button. Full is picked unless you pick the
+  draft; the page never switches on its own.
+
+- **Status dots on the scene rail**, only on a scene with something left, and a Checks card beside the
+  video. A missing picture's check opens the picture picker; a scene
+  with no captions opens the Script page at that slide.
+- **The Script page** lists what's left at the top, and shows each
+  problem on its slide.
+
+Not done yet:
+
+- The title check (`check_titles`) isn't in the summary: Claude runs it
+  and nothing saves its result.
+- The 4:3 view has no side column, so no Checks card; its strip still
+  lists the scene's warnings.
+- No voiceover on the rail. A Voiceover item was tried and taken out:
+  the studio has no way yet to add a voice, or to keep a voice
+  recorded by hand in step with the captions. For now you ask Claude.
+  Both need the studio to know which captions a voice was made from;
+  that's where a later Voiceover page would start.
+- Cover's mark only says whether the format's cover is made; nothing checks how it looks.
 
 ## Phase III: Three places
 
-- The places rail becomes **Script → Video → Publish** (the `PLACES`
-  list in `ShowcaseFrame.tsx`).
+- Phase II already reordered the rail (Script, Video, Cover, Share) and moved Assets to the top bar. What's left: Cover and Share
+  become one **Publish** place (the `PLACES` list in
+  `ShowcaseFrame.tsx`).
 - Cover becomes a step in Publish: a preview, a few layouts, and the
   full editor behind "More cover settings…". The `/cover` route stays,
   for the full editor and the still capture.
-- Assets becomes a drawer, opened from Script and from the picture
+- Assets, now a top-bar button, may become a drawer, opened from Script and from the picture
   picker.
 - A template label beside the title opens that template's guidance.
 - "Share prompter" and "Play script" move into one "Record narration"
@@ -111,7 +160,7 @@ agent, which is why it comes after the status work.
 
 - A Start screen: a prompt, attached files, and the suggested template.
 - "Make it" runs the template from start to finish: script, pictures,
-  build, checks, draft export. Progress shows in the readiness line.
+  build, checks, draft export. Progress shows in the rail's marks.
 - Three proposed covers to pick from in Publish.
 - A rehearsal (the `rehearsal` skill) to measure how often one prompt
   gives a usable first cut.

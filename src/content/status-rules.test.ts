@@ -1,0 +1,229 @@
+import { describe, expect, it } from "vitest";
+import { checkHome, contentFacts, showcaseStatus } from "./status-rules.mjs";
+import { showcaseLengthWarning } from "./timing.mjs";
+
+const scene = (id: string, over: Record<string, unknown> = {}) => ({
+  id,
+  title: id,
+  theme: "feature",
+  durationMs: 5000,
+  captions: [{ text: "A line." }],
+  media: { kind: "image", file: `${id}.png` },
+  ...over,
+});
+
+const showcase = (
+  scenes: ReturnType<typeof scene>[],
+  targetMs?: number,
+  view?: "tiktok" | "screens" | "embed",
+  coverDoc?: unknown,
+) => ({ scenes, targetMs, view, coverDoc });
+
+const done = {
+  media: { ok: true, upToDate: true, stale: [] },
+  exports: { video: { current: true, latest: true } },
+  posts: [{ destination: "tiktok", postUrl: "https://example.com/p/1", postedAt: null }],
+  faces: null,
+};
+
+const stateOf = (status: ReturnType<typeof showcaseStatus>, key: string) =>
+  status.steps.find((step) => step.key === key);
+
+describe("showcaseStatus", () => {
+  it("is all done for a finished, exported and posted showcase", () => {
+    const status = showcaseStatus(
+      contentFacts(
+        showcase([scene("a"), scene("b")], 20000, undefined, { picture: "a", headline: "A" }),
+      ),
+      done,
+    );
+    expect(status.steps.map((step) => [step.key, step.state, step.text])).toEqual([
+      ["script", "ok", ""],
+      ["built", "ok", ""],
+      ["cover", "ok", ""],
+      ["exported", "ok", ""],
+      ["posted", "ok", "TikTok"],
+    ]);
+    expect(status.checks).toEqual([]);
+    expect(status).toMatchObject({ toFix: 0, toDo: 0 });
+    expect(status.scenes).toEqual({ a: "ok", b: "ok" });
+    expect(status.length).toEqual({ durationMs: 10000, targetMs: 20000, over: false });
+  });
+
+  it("counts a slide without captions as work to do, and names it", () => {
+    const status = showcaseStatus(
+      contentFacts(showcase([scene("a"), scene("b", { captions: [] })])),
+      done,
+    );
+    expect(stateOf(status, "script")).toEqual(
+      expect.objectContaining({
+        state: "todo",
+        text: "1 to write",
+        tip: "No captions yet on slide 2",
+      }),
+    );
+    expect(status.scenes["b"]).toBe("todo");
+    expect(status).toMatchObject({ toFix: 0, toDo: 1 });
+    expect(status.checks).toEqual([
+      expect.objectContaining({
+        sceneId: "b",
+        kind: "captions",
+        level: "todo",
+        message: "Slide 2 has no captions yet.",
+      }),
+    ]);
+  });
+
+  it("needs no captions on a title card: a statement slide with a title and a picture", () => {
+    const titleCard = scene("title", { theme: "statement", captions: [] });
+    const outline = scene("outline", { theme: "statement", captions: [], media: { kind: "none" } });
+    const status = showcaseStatus(contentFacts(showcase([titleCard, outline, scene("c")])), done);
+    expect(status.scenes).toEqual({ title: "ok", outline: "todo", c: "ok" });
+    expect(stateOf(status, "script")?.tip).toBe("No captions yet on slide 2");
+  });
+
+  it("names up to three slides left to write", () => {
+    const empty = (id: string) => scene(id, { captions: [] });
+    const status = showcaseStatus(
+      contentFacts(showcase(["a", "b", "c", "d", "e"].map(empty))),
+      done,
+    );
+    expect(stateOf(status, "script")).toMatchObject({
+      text: "5 to write",
+      tip: "No captions yet on slide 1, slide 2 and slide 3 and 2 more",
+    });
+  });
+
+  it("calls a missing asset a picture to fix", () => {
+    const missing = scene("b", {
+      media: { kind: "image", file: "shot-recall (missing)" },
+      warnings: ['Unknown asset "shot-recall" in showcase "x" — expected a file'],
+    });
+    const status = showcaseStatus(contentFacts(showcase([scene("a"), missing])), done);
+    expect(status.scenes["b"]).toBe("warn");
+    expect(status).toMatchObject({ toFix: 1, toDo: 0 });
+    expect(status.checks[0]).toMatchObject({ sceneId: "b", kind: "picture", source: "validate" });
+  });
+
+  it("reports the length over the target once, as its own check", () => {
+    const scenes = [scene("a"), scene("b")];
+    const facts = contentFacts(showcase(scenes, 8000), [
+      showcaseLengthWarning(scenes, 8000) as string,
+      "meta.theme is old",
+    ]);
+    const status = showcaseStatus(facts, done);
+    expect(status.length.over).toBe(true);
+    expect(status.checks.map((check) => check.kind)).toEqual(["warning", "length"]);
+  });
+
+  it("leaves Built out for a showcase that derives nothing", () => {
+    const status = showcaseStatus(contentFacts(showcase([scene("a")])), { ...done, media: null });
+    expect(status.steps.map((step) => step.key)).toEqual(["script", "cover", "exported", "posted"]);
+  });
+
+  it("says when the build is out of date, failing or running", () => {
+    const content = contentFacts(showcase([scene("a")]));
+    const stale = showcaseStatus(content, { ...done, media: { ok: true, upToDate: false } });
+    expect(stateOf(stale, "built")).toMatchObject({ state: "warn", text: "older than the script" });
+    expect(stale.checks).toEqual([expect.objectContaining({ sceneId: "", kind: "build" })]);
+
+    const broken = showcaseStatus(content, {
+      ...done,
+      media: { ok: false, upToDate: false, problem: "No take" },
+    });
+    expect(stateOf(broken, "built")).toMatchObject({ state: "warn", text: "won't build" });
+    expect(broken.checks[0]?.message).toBe("No take");
+
+    const running = showcaseStatus(content, {
+      ...done,
+      media: { ok: true, upToDate: false },
+      building: true,
+    });
+    expect(stateOf(running, "built")?.state).toBe("busy");
+    expect(running.checks).toEqual([]);
+  });
+
+  it("tells a stale export, a draft and no export apart", () => {
+    const content = contentFacts(showcase([scene("a")]));
+    const exported = (exports: Record<string, { current: boolean; latest: boolean }>) =>
+      stateOf(showcaseStatus(content, { ...done, exports }), "exported");
+    expect(exported({ video: { current: false, latest: true } })).toMatchObject({
+      state: "todo",
+      text: "older than your edits",
+    });
+    expect(exported({ "video-draft": { current: true, latest: true } })?.text).toBe("draft only");
+    expect(exported({})?.text).toBe("not yet");
+  });
+
+  it("looks only at the video of the format the showcase is made in", () => {
+    const exports = {
+      video: { current: false, latest: true },
+      "video-43": { current: false, latest: false },
+    };
+    const in43 = showcaseStatus(contentFacts(showcase([scene("a")], undefined, "embed")), {
+      ...done,
+      exports,
+    });
+    expect(stateOf(in43, "exported")).toMatchObject({ text: "not yet" });
+    expect(stateOf(in43, "exported")?.tip).toMatch(/^The 4:3 video/);
+
+    const inTikTok = showcaseStatus(contentFacts(showcase([scene("a")])), { ...done, exports });
+    expect(stateOf(inTikTok, "exported")).toMatchObject({ text: "older than your edits" });
+  });
+
+  it("puts a framing check's overlaps on their scene", () => {
+    const status = showcaseStatus(contentFacts(showcase([scene("a"), scene("b")])), {
+      ...done,
+      faces: { overlaps: [{ sceneId: "b", message: "The caption covers a face." }] },
+    });
+    expect(status.scenes).toEqual({ a: "ok", b: "warn" });
+    expect(status.checks[0]).toMatchObject({ sceneId: "b", kind: "faces" });
+  });
+});
+
+describe("checkHome", () => {
+  const check = (kind: string, sceneId = "s") =>
+    ({ sceneId, kind, level: "warn", message: "", source: "" }) as Parameters<typeof checkHome>[0];
+
+  it("opens a slide's captions on the Script page and other scene problems on Video", () => {
+    expect(checkHome(check("captions"))).toEqual({ page: "script", sceneId: "s" });
+    expect(checkHome(check("picture"))).toEqual({ page: "video", sceneId: "s" });
+    expect(checkHome(check("faces"))).toEqual({ page: "video", sceneId: "s" });
+  });
+
+  it("has no one place for the whole video", () => {
+    expect(checkHome(check("length", ""))).toBeNull();
+  });
+});
+
+describe("the Cover step", () => {
+  const cover = (view?: "tiktok" | "embed", doc?: unknown) =>
+    stateOf(showcaseStatus(contentFacts(showcase([scene("a")], undefined, view, doc))), "cover");
+
+  it("is not made before the showcase has a cover, and never counts as left to do", () => {
+    expect(cover()).toMatchObject({
+      state: "todo",
+      text: "not yet",
+      tip: "No cover yet, so TikTok picks a frame of the video",
+    });
+    expect(showcaseStatus(contentFacts(showcase([scene("a")]))).toDo).toBe(0);
+  });
+
+  it("is made once the format's cover has a picture or a headline", () => {
+    expect(cover("tiktok", { headline: "Jump gates" })).toMatchObject({ state: "ok" });
+    expect(cover("embed", { picture: "shot" })).toMatchObject({
+      state: "ok",
+      tip: "The YouTube video's thumbnail is made",
+    });
+  });
+
+  it("reads the YouTube thumbnail for a 4:3 showcase, with the default under it", () => {
+    expect(cover("embed", { tiktok: { headline: "Only TikTok" } })).toMatchObject({
+      state: "todo",
+      tip: "No cover yet, so YouTube picks a frame of the video",
+    });
+    expect(cover("embed", { youtube43: { headline: "Jump gates" } })).toMatchObject({
+      state: "ok",
+    });
+  });
+});

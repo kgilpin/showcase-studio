@@ -22,7 +22,8 @@ export const RUNTIME_DEPS = [
  * exporter.mjs), what counts as media (asset-files.mjs), the brand mark's
  * rules, where captions may sit and what a TikTok fit may say
  * (edit-yaml.mjs), what a theme may hold (edit-theme.mjs), the text a
- * post uses and where it can go (edit-yaml.mjs, share.mjs), the lock rule
+ * post uses and where it can go (edit-yaml.mjs, share.mjs), what's done
+ * and what's left for a showcase (the showcase_status tool), the lock rule
  * (server/app-studio.mjs, electron/main.mjs), the last page error
  * (server/mcp.mjs, exporter.mjs), and export names (the export
  * notification in electron/main.mjs). scripts/package-desktop.test.mjs
@@ -34,6 +35,7 @@ export const SHARED_SRC = [
   "content/cover-rules.mjs",
   "content/publish-rules.mjs",
   "content/showcase-schema.mjs",
+  "content/status-rules.mjs",
   "content/theme-rules.mjs",
   "content/tiktok-fit-rules.mjs",
   "content/timing.mjs",
