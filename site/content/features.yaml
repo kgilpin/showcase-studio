@@ -54,22 +54,8 @@ stages:
       - feature: Every version saved.
         text: Changes are saved to git as you go, so you can go back to any version.
     art:
-      type: window
-      title: your-app
-      label: >-
-        Your app's repository: its code and docs, the video's script with a
-        new scene added, and the git history of the video
-      text: |-
-        <dir>your-app/</dir>
-        ├── <dir>src/</dir>                  <pin>1</pin>
-        ├── README.md
-        └── <dir>showcases/launch/</dir>
-            └── showcase.yaml     <pin>2</pin>
-                <note>+ scene: jump-gates</note>
-
-        <note>$ git log --oneline</note>
-        <sha>a41c9e2</sha> add jump gates    <pin>3</pin>
-        <sha>7d03b1f</sha> first cut
+      type: video
+      video: built-on-your-code
 
   - id: screens
     title: Your real app on screen

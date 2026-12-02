@@ -34,6 +34,15 @@ lede: Each of these was made with Showcase Studio, from a showcase in its own re
 #   date      the day it went up on YouTube, as YYYY-MM-DD: its date in
 #             the feed and on the page
 videos:
+  - id: built-on-your-code
+    youtube: 5XDIViSceUM
+    title: Built on your code
+    text: >-
+      Showcase Studio makes your product video in your repository. It reads
+      your code to get your features right, updates only the scenes that
+      change, and saves every version to git.
+    length: "0:57"
+    date: 2026-12-02
   - id: covers
     youtube: ePFLpARajfE
     title: Covers
