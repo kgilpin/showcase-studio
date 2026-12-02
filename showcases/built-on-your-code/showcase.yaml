@@ -22,6 +22,7 @@ meta:
   view: embed
   voiceover: { polly: { voice: Matthew, engine: generative }, track: voiceover }
   soundtrack: { src: voiceover, volume: 1, sync: true }
+  embedCaptions: true
 
 scenes:
   - id: title
