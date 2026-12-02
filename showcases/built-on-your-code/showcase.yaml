@@ -49,7 +49,7 @@ scenes:
     captions:
       - text: Then, when you ship something new, you ask for a scene about it.
       - id: added
-        text: It adds that scene to your video, so you never start over.
+        text: It adds that scene, so you never start over.
     media:
       kind: graphic
       graphic: new-scene
