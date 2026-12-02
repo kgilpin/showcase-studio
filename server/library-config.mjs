@@ -8,22 +8,24 @@
  *                            ~/Downloads/showcase-exports: a folder path,
  *                            relative to the library root or absolute
  *                            (<export_dir>/<showcase id>/ per showcase)
- *   aws_profile: ${USER}     the AWS profile the synthesized voiceovers
- *                            (Polly, voiceover.mjs) are made with, when a
- *                            showcase's own meta.voiceover names none
- *   aws_region: us-east-1    and the region, when the profile has none
  *   say: {GitHub: Git Hub}   how words are said in every synthesized
  *                            voiceover (voiceover-say.mjs); a showcase's
  *                            meta.voiceover.say wins
  *
  * A setting's text may name an environment variable as ${NAME}, which is
  * replaced when the file is read: a committed file can say
- * `aws_profile: ${USER}` for a team whose profiles are named after their
- * login names. A variable that isn't set is reported, not guessed
+ * `export_dir: ${HOME}/exports` and work for everyone. A variable that isn't set is reported, not guessed
  * (readLibraryConfig's `problems`); the setting keeps its unexpanded
  * text. Unknown keys are ignored. expandVariables does the replacing.
- * libraryAwsSettings reads the two AWS settings, and leaves out one
- * with a problem: it is never used as written. librarySay reads the
+ *
+ * Older libraries may also have aws_profile and aws_region: the AWS
+ * profile and region the synthesized voiceovers (Polly, voiceover.mjs)
+ * are made with. Which account pays is one person's choice, and this
+ * file is committed and shared, so new libraries don't offer them and
+ * sessions don't add them; the user sets AWS_PROFILE or the aws
+ * command's default profile instead. They are still read, so those
+ * libraries keep working: libraryAwsSettings reads the two, and leaves
+ * out one with a problem: it is never used as written. librarySay reads the
  * say list, leaving out each entry that doesn't read, with a warning.
  *
  * A new setting gets a commented line in SETTINGS_TEMPLATE, which new
@@ -119,10 +121,6 @@ export const SETTINGS_TEMPLATE = `# Showcase Studio library settings.
 # show_in_recent: false   # keep this folder out of File > Open Recent
 # export_dir: exports      # put exports in this folder (relative to the
 #                          # library, or absolute) instead of ~/Downloads
-# aws_profile: \${USER}     # the AWS profile that makes the synthesized
-#                          # voiceovers (Polly). \${NAME} is an environment
-#                          # variable: \${USER} is the login name.
-# aws_region: us-east-1    # the region, when the profile has none set
 # say:                     # how words are said in every synthesized
 #   GitHub: Git Hub        # voiceover; the captions keep their spelling
 `;

@@ -193,9 +193,8 @@ describe("libraryAwsSettings", () => {
     });
   });
 
-  it("is in the template, commented out, with the variable left unexpanded", () => {
-    expect(SETTINGS_TEMPLATE).toContain("# aws_profile: ${USER}");
-    expect(SETTINGS_TEMPLATE).toContain("# aws_region: us-east-1");
+  it("is not in the template: the AWS profile is one person's, and the file is shared", () => {
+    expect(SETTINGS_TEMPLATE).not.toMatch(/aws_profile|aws_region/);
   });
 });
 

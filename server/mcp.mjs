@@ -821,8 +821,8 @@ export const TOOLS = [
       "the running build of the showcase when there is one, else starts one.\n" +
       "The settings live in showcase.yaml's meta.voiceover: one voice block, which says who " +
       "makes the voice and holds only its settings — polly {voice (default Matthew), engine " +
-      "(generative | neural | standard | long-form; default generative), profile and region " +
-      "(optional: else the user's AWS defaults)} or elevenlabs {voice (an ElevenLabs voice " +
+      "(generative | neural | standard | long-form; default generative); no profile or region: " +
+      "the user sets AWS_PROFILE or the aws command's default profile for themselves} or elevenlabs {voice (an ElevenLabs voice " +
       "id, required), model (default eleven_multilingual_v2)}; with neither, Polly's " +
       "defaults — then track (the asset key, default voiceover), say " +
       '(how a word is spoken, with the caption left as written: {GitHub: "Git Hub", records: ' +

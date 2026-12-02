@@ -15,7 +15,7 @@ showcase.yaml (the fields, their types and where each goes are in .studio/showca
 
 theme.yaml (optional; its keys and what each holds are in .studio/theme.schema.json, a JSON Schema the studio writes beside this guide. A key that isn't in it, a value of the wrong kind, or an extends naming no showcase is left out with a validate warning — the showcase still shows, with the rest of its theme): whitelisted styling — colors, fonts {display, body, load: [stylesheet urls]}, shape {radius}, atmosphere {gradient-stage, gradient-accent, shadow-device}; extends: <other-showcase-id> inherits another showcase's theme. Change it with the edit_theme tool ({showcaseId, edits: [{key: "colors.primary", value: "#4ade80"}], ifVersion}), not by hand: the tool checks each key and value, quotes what needs quoting, keeps the file's comments, and the studio logs and commits the write. If you do edit theme.yaml by hand, put quotes around any value that contains a # (a hex color, a gradient): in YAML a space followed by # starts a comment, so an unquoted "linear-gradient(100deg, #34e7d6, #0a8f95)" is cut to "linear-gradient(100deg,". The studio warns about a value cut like this and leaves it out.
 
-showcase_settings.yaml (in the library root, beside the showcase folders): settings for the whole library, not for one showcase. It also marks the folder as a library; the studio writes it, all comments, when it opens a library that has none. Its settings: show_in_recent: false keeps the folder out of File > Open Recent in the desktop app; export_dir: <folder> puts the library's exports there (relative to the library root, or absolute; one subfolder per showcase) instead of ~/Downloads/showcase-exports; aws_profile: <name> is the AWS profile the synthesized voiceovers are made with, and aws_region its region when the profile has none; say: {GitHub: Git Hub} says how words are spoken in all of them (see "Synthesized voiceovers"). A setting may name an environment variable as ${NAME}, replaced when the file is read: a committed aws_profile: ${USER} works for everyone whose profile is named after their login. Don't delete it, and don't put a showcase.yaml in the library root — that name belongs to each showcase's script. (Older libraries kept these settings in a root showcase.yaml; the studio renames it when it opens the library.)
+showcase_settings.yaml (in the library root, beside the showcase folders): settings for the whole library, not for one showcase. It also marks the folder as a library; the studio writes it, all comments, when it opens a library that has none. Its settings: show_in_recent: false keeps the folder out of File > Open Recent in the desktop app; export_dir: <folder> puts the library's exports there (relative to the library root, or absolute; one subfolder per showcase) instead of ~/Downloads/showcase-exports; say: {GitHub: Git Hub} says how words are spoken in every synthesized voiceover (see "Synthesized voiceovers"). A setting may name an environment variable as ${NAME}, replaced when the file is read. Older libraries may also have aws_profile and aws_region, the AWS profile and region for the voiceovers. The studio still reads them, but never add them: the file is committed and shared, and the AWS account is one person's choice (see "Synthesized voiceovers"). Don't delete the file, and don't put a showcase.yaml in the library root — that name belongs to each showcase's script. (Older libraries kept these settings in a root showcase.yaml; the studio renames it when it opens the library.)
 
 ## Brand mark (the corner "bug")
 meta.watermark draws a small logo in one corner of every slide, the way a TV network's bug sits in the corner of a broadcast — for branded editorial cuts (an interview, a founder clip) where the viewer should see whose work it is throughout.
@@ -129,8 +129,7 @@ A showcase with no recording can be read aloud by a synthesized voice: AWS Polly
         polly:
           voice: Matthew            # a Polly voice id (default Matthew)
           engine: generative        # generative | neural | standard | long-form
-          profile: my-aws-profile   # optional — else the library's aws_profile (see below)
-          region: us-east-1         # optional — else the library's aws_region, else the profile's, else us-east-1
+          # no profile or region here: the user sets those for themselves (see below)
         track: voiceover          # the asset key (default voiceover)
         say:                      # optional — how a word is spoken
           GitHub: Git Hub                  # a respelling
@@ -155,7 +154,30 @@ A showcase is either voiced (meta.voiceover) or cut from a recording (meta.sourc
 
 To voice some scenes and not others — a voice tried on one scene before the whole script, or one spoken scene among slides that time themselves — list them in meta.voiceover.scenes: [open, outro], or call build_voiceover {showcaseId, only: [sceneId, …]}, which writes that list for you. The voice reads only those scenes; every other scene keeps its own timing (its pins, or the reading model) and is silence on the track for as long as it shows, so the track and the pins still add up. Leave the list out to voice every scene. A scene with no captions is silence either way.
 
-Which AWS account pays for the voice is the user's choice, never yours. Polly is called through the aws command with the showcase's profile, else the library's aws_profile in showcase_settings.yaml, else AWS_PROFILE, else the aws command's default profile — and a machine with named profiles only has no default. Before voicing the first showcase in a library, ask the user which AWS profile to use and put it in showcase_settings.yaml at the library root as aws_profile (${USER} there names the profile called after the login name, so the committed file works for a team; aws_region sets the region when the profile has none, else the build uses us-east-1 and says so in its notes). The studio checks the setup before any build: when nothing names a profile this machine has, the media status in studio_info and validate, and the Actions list, say so and list the machine's profiles — ask the user, don't pick one. Keep profile and region out of the showcase itself unless the user wants that one showcase on another account: a showcase ships to other people. If the build says the aws command isn't signed in, tell the user the command it names (e.g. aws sso login --profile <name>) — it's theirs to run.
+Which AWS account pays for the voice is the user's choice, never yours, and it is set for the user alone, outside the library. Polly is called through the aws command with AWS_PROFILE when the studio's environment has it, else the aws command's default profile. A machine with named profiles only has no default. The region is AWS_REGION, else the profile's own, else us-east-1 (the build says so in its notes).
+
+The studio checks the setup before any build. When no profile is named, or the named one isn't on this machine, the media status in studio_info and validate, and the Actions list, say so and list the machine's profiles. Then:
+
+1. Ask the user which profile pays for the voices. Never pick one yourself.
+2. Tell them how to set it for themselves. They run these, not you:
+
+   | Way | How | Reaches |
+   | --- | --- | --- |
+   | The aws command's default profile | copy that profile's lines under [default] in ~/.aws/config (and in ~/.aws/credentials, for a profile with access keys) | every studio, however it was started |
+   | AWS_PROFILE | export AWS_PROFILE=<name> in the shell profile (~/.zshrc), then restart the studio | only a studio started from a terminal: npm run dev, or Claude Code started in a terminal |
+
+   ~/.aws/config has no setting that points at another profile as the default. The [default] section must be a real profile with its own lines: for an SSO profile, the same sso_session, sso_account_id, sso_role_name and region lines as the named one. For example:
+
+       [default]
+       sso_session = my-sso
+       sso_account_id = 123456789012
+       sso_role_name = PowerUser
+       region = us-east-1
+
+   An app opened from the Dock or Finder, and a studio started by the Claude desktop app, don't see variables set in a shell profile. So when the user works in either, the default profile is the way. To give the profile a region: aws configure set region <region> --profile <name>.
+3. Never write the profile or region into the library: no aws_profile or aws_region in showcase_settings.yaml, no profile or region in meta.voiceover. Both files are committed and shared.
+
+An older library may already have aws_profile in showcase_settings.yaml. It still works, and it wins over AWS_PROFILE and the default profile. Offer to take it out; the user then sets their own profile as above. If the build says the aws command isn't signed in, tell the user the command it names (e.g. aws sso login --profile <name>). It's theirs to run.
 
 ### ElevenLabs
 Choose ElevenLabs when the machine has no AWS sign-in (a cloud session, say), or when the user wants an ElevenLabs voice:

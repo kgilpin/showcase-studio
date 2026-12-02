@@ -371,9 +371,10 @@ const META = object(
           voice: string("The Polly voice id (default Matthew)."),
           engine: oneOf(VOICEOVER_ENGINES, "The Polly engine (default generative)."),
           profile: string(
-            "The AWS profile, when not the library's aws_profile in showcase_settings.yaml.",
+            "The AWS profile. Rarely right: a showcase is shared, so the user sets AWS_PROFILE " +
+              "or the aws command's default profile instead.",
           ),
-          region: string("The AWS region, when not the library's aws_region or the profile's own."),
+          region: string("The AWS region, when not AWS_REGION or the profile's own."),
         }),
         elevenlabs: object(
           "voiceover.elevenlabs",
