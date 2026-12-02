@@ -91,7 +91,7 @@ export default function ReadsCode() {
             <b className="boc-tag boc-reads-2">reads</b>
           </div>
           <div className="boc-ln">
-            <span className="boc-dim">└── </span>showcases/launch/
+            <span className="boc-dim">└── </span>showcases/jump-gates/
           </div>
           <div className="boc-ln">
             <span className="boc-dim">{"    └── "}</span>showcase.yaml

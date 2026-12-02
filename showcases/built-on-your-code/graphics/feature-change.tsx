@@ -1,6 +1,7 @@
-// Point 2: a plain prompt asking for a scene about jump gates, and the
-// scenes in showcase.yaml. The new scene's line appears when the caption
-// with id "added" starts.
+// Point 2: the jump gates feature has changed, and a plain prompt asks
+// for the video to be updated. The scenes of the jump gates video are
+// listed; the one scene that had to change gets an "updated" mark when
+// the caption with id "updated" starts.
 const css = `
 .boc-stage {
   container-type: size;
@@ -53,18 +54,28 @@ const css = `
   border-radius: 0.5em;
 }
 .boc-ask .boc-caret { color: var(--primary, #f5d547); }
-.boc-new { color: #7ee787; }
+.boc-tag {
+  margin-left: 1.2em;
+  padding: 0.15em 0.7em;
+  border-radius: 1em;
+  background: var(--primary, #f5d547);
+  color: var(--primary-foreground, #14151a);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.72em;
+  font-weight: 700;
+  line-height: 1.5;
+}
 @keyframes boc-appear {
   from { opacity: 0; transform: translateX(-0.6em); }
   to { opacity: 1; transform: none; }
 }
-.boc-added {
+.boc-updated {
   animation: boc-appear 0.4s ease-out both;
-  animation-delay: var(--caption-added-start);
+  animation-delay: var(--caption-updated-start);
 }
 `;
 
-export default function NewScene() {
+export default function FeatureChange() {
   return (
     <div className="boc-stage">
       <style>{css}</style>
@@ -77,13 +88,15 @@ export default function NewScene() {
         </div>
         <div className="boc-body">
           <div className="boc-ln boc-ask">
-            <span className="boc-caret">{"> "}</span>Add a scene about jump gates
+            <span className="boc-caret">{"> "}</span>Jump gates cost fuel now. Update the video.
           </div>
-          <div className="boc-ln boc-dim">showcases/launch/showcase.yaml</div>
-          <div className="boc-ln">{"    scene: intro"}</div>
-          <div className="boc-ln">{"    scene: fleets"}</div>
-          <div className="boc-ln">{"    scene: trade"}</div>
-          <div className="boc-ln boc-new boc-added">{"  + scene: jump-gates"}</div>
+          <div className="boc-ln boc-dim">showcases/jump-gates/showcase.yaml</div>
+          <div className="boc-ln">{"    scene: title"}</div>
+          <div className="boc-ln">
+            {"    scene: making-a-jump"}
+            <b className="boc-tag boc-updated">updated</b>
+          </div>
+          <div className="boc-ln">{"    scene: end"}</div>
         </div>
       </div>
     </div>

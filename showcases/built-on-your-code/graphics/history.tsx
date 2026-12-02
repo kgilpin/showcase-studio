@@ -82,7 +82,7 @@ export default function History() {
         <div className="boc-body">
           <div className="boc-ln boc-dim">$ git log --oneline</div>
           <div className="boc-ln boc-commit-2">
-            <span className="boc-dim">a41c9e2 </span>add jump gates
+            <span className="boc-dim">a41c9e2 </span>jump gates cost fuel
           </div>
           <div className="boc-ln">
             <span className="boc-dim">7d03b1f </span>first cut

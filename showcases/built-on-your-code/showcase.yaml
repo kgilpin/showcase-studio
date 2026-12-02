@@ -1,25 +1,25 @@
 meta:
   title: Built on your code
-  description: Showcase Studio makes product videos from your repository. It reads your code and docs to write the script, adds a scene when you ship something new, and saves every version to git.
+  description: Showcase Studio makes product videos from your repository. It reads your code and docs to write the script, updates the video when your feature changes, and saves every version to git.
   loop: true
   view: embed
   template: feature-explainer
   targetMs: 50000
   sceneMaxMs: 11000
   notes: |-
-    Outline. This video is for the "Built on your code" section of the marketing site (the screenshot the user gave), and its three middle scenes are that section's three points, under the section's own headings:
+    This video is for the "Built on your code" section of the marketing site, and its three middle scenes are that section's three points, under the section's own headings:
 
     1. Knows how your app works. Showcase Studio reads your code and docs, so the script describes your features correctly.
-    2. Keeps up with your app. When you ship something new, ask for a scene about it, and the video changes to match. No starting over.
+    2. Keeps up with your app. The site says: when you ship something new, ask for a scene about it. The video says it differently (the user's decision, 2 December 2026): a showcase is a video of one feature, so the scene shows that feature changing and the video being updated to match, with no starting over.
     3. Every version saved. Changes are saved to git as you go, so you can go back to any version.
 
     No problem scene (the user's decision, 2 December 2026): this is not a pitch deck, and it does not explain what the product is for. It says what each feature does. Each point's scene gives the viewer a sense of why that feature matters, in its own captions. For point 1, that is the nearest thing to a problem: the person making a video should not have to work out exactly what a feature is and how it works. The studio investigates that in the code.
 
-    Not the subject of this video: showing how an existing feature changed (a pull request or fix video). This video shows a person working with their AI agent, not a one-shot automated job such as CI.
+    This video shows a person working with their AI agent, not a one-shot automated job such as CI.
 
-    The one example through the whole video, taken from the section's picture: a repository called your-app, with src/, README.md and showcases/launch/showcase.yaml. The app ships a new feature called jump gates, the user asks for a scene about it, and git log shows "add jump gates" above "first cut".
+    The one example through the whole video: a repository called your-app, with src/, README.md and showcases/jump-gates/showcase.yaml, a video about one feature, jump gates. The feature changes (jump gates cost fuel now), the user asks for the video to be updated, and git log shows "jump gates cost fuel" above "first cut".
 
-    Pictures: each of the three points gets a drawn graphic of that file tree and terminal, one point per slide, not the whole site section at once.
+    Pictures: each of the three points gets a drawn graphic of that file tree and terminal, one point per slide.
 
 scenes:
   - id: title
@@ -32,7 +32,7 @@ scenes:
     support: A feature of Showcase Studio
   - id: reads-code
     theme: console
-    eyebrow: Point 1
+    eyebrow: Reads your code
     title: Knows how your app works
     captions:
       - text: First, it reads your code and docs.
@@ -41,22 +41,22 @@ scenes:
     media:
       kind: graphic
       graphic: reads-code
-      alt: "The your-app file tree: src and README.md are marked as read, and showcase.yaml as where the script is written."
-  - id: new-scene
+      alt: "The your-app file tree: src and README.md are marked as read, and the jump gates video's showcase.yaml as where the script is written."
+  - id: feature-change
     theme: console
-    eyebrow: Point 2
+    eyebrow: Updates the video
     title: Keeps up with your app
     captions:
-      - text: When you ship something new, you ask for a scene about it.
-      - id: added
-        text: It adds just that scene, so you don't redo the whole video.
+      - text: When your feature changes, you just ask for the video to be updated.
+      - id: updated
+        text: It changes only the scenes that need it, so you never start over.
     media:
       kind: graphic
-      graphic: new-scene
-      alt: A prompt asking for a scene about jump gates, and showcase.yaml gaining a jump-gates scene under its three existing scenes.
+      graphic: feature-change
+      alt: A prompt saying jump gates cost fuel now and asking for the video to be updated, and the jump gates video's three scenes, with one marked as updated.
   - id: history
     theme: console
-    eyebrow: Point 3
+    eyebrow: Saves to git
     title: Every version saved
     captions:
       - text: It also saves every change to git as you go.
@@ -65,7 +65,7 @@ scenes:
     media:
       kind: graphic
       graphic: history
-      alt: git log showing two commits, add jump gates above first cut, with the first cut marked as a version to go back to.
+      alt: git log showing two commits, jump gates cost fuel above first cut, with the first cut marked as a version to go back to.
   - id: end
     theme: statement
     eyebrow: End
