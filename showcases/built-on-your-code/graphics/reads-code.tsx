@@ -1,104 +1,208 @@
-// Point 1: the your-app file tree. The code and docs are marked as what
-// gets read; showcase.yaml is marked as what gets written, when the
-// caption with id "writes" starts.
-const css = `
-.boc-stage {
-  container-type: size;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-bottom: 20cqh;
-  box-sizing: border-box;
+/* Point 1: the code and the docs on the left are read, and the script
+ * of the jump gates video is written from them. Drawn square
+ * (1000x1000). The two "reads" arrows come in at 0.9 s and 1.3 s; the
+ * script appears when the caption with id "writes" starts. CSS animation
+ * only; the resting state is the whole picture. */
+
+const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
+
+/* One scene of the jump gates video, as a small picture: its title card,
+ * the jump itself (two stars and the gate between them), or its end card. */
+function Thumb({
+  x,
+  y,
+  w,
+  kind,
+  fuel,
+  fuelCls,
+  dashed,
+  dim,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  kind: "title" | "jump" | "end" | "empty";
+  fuel?: boolean;
+  fuelCls?: string;
+  dashed?: boolean;
+  dim?: boolean;
+}) {
+  const h = w * 0.62;
+  return (
+    <g transform={`translate(${x} ${y})`} opacity={dim ? 0.5 : 1}>
+      <rect
+        width={w}
+        height={h}
+        rx={w * 0.07}
+        fill="#0b1020"
+        stroke="var(--border)"
+        strokeWidth={2}
+        strokeDasharray={dashed ? "10 8" : undefined}
+      />
+      {kind === "title" && (
+        <g>
+          <rect x={w * 0.25} y={h * 0.36} width={w * 0.5} height={h * 0.12} rx={h * 0.06} fill="#e8e8ea" />
+          <rect x={w * 0.33} y={h * 0.58} width={w * 0.34} height={h * 0.07} rx={h * 0.035} fill="#8b8d98" />
+        </g>
+      )}
+      {kind === "end" && (
+        <g>
+          <rect x={w * 0.3} y={h * 0.3} width={w * 0.4} height={h * 0.1} rx={h * 0.05} fill="#e8e8ea" />
+          <rect x={w * 0.34} y={h * 0.54} width={w * 0.32} height={h * 0.18} rx={h * 0.09} fill="var(--primary)" />
+        </g>
+      )}
+      {kind === "jump" && (
+        <g>
+          <path
+            d={`M${w * 0.24} ${h * 0.64} Q ${w * 0.5} ${h * 0.02} ${w * 0.76} ${h * 0.4}`}
+            fill="none"
+            stroke="var(--primary)"
+            strokeWidth={Math.max(3, w * 0.018)}
+            strokeDasharray={`${w * 0.045} ${w * 0.035}`}
+            strokeLinecap="round"
+          />
+          <circle cx={w * 0.24} cy={h * 0.64} r={h * 0.1} fill="#ffe9a8" />
+          <circle cx={w * 0.76} cy={h * 0.4} r={h * 0.1} fill="#9ad0ff" />
+        </g>
+      )}
+      {fuel && w >= 200 && (
+        <g className={fuelCls}>
+          <rect x={w * 0.52} y={h * 0.68} width={w * 0.42} height={h * 0.22} rx={h * 0.11} fill="#f5b942" />
+          <text
+            x={w * 0.73}
+            y={h * 0.79}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill="#14151a"
+            fontSize={h * 0.15}
+            fontWeight={800}
+          >
+            −1 fuel
+          </text>
+        </g>
+      )}
+      {fuel && w < 200 && <circle className={fuelCls} cx={w * 0.8} cy={h * 0.78} r={h * 0.11} fill="#f5b942" />}
+    </g>
+  );
 }
-.boc-win {
-  width: 92cqw;
-  background: #14151a;
-  border-radius: 2.2cqw;
-  box-shadow: 0 2cqw 6cqw rgba(0, 0, 0, 0.35);
-  font-size: min(3.5cqw, 5.2cqh);
-  overflow: hidden;
+
+function Pill({ x, y, w, text, cls }: { x: number; y: number; w: number; text: string; cls?: string }) {
+  return (
+    <g className={cls}>
+      <rect x={x} y={y} width={w} height={48} rx={24} fill="var(--primary)" />
+      <text
+        x={x + w / 2}
+        y={y + 24}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fill="var(--primary-foreground)"
+        fontSize={27}
+        fontWeight={800}
+      >
+        {text}
+      </text>
+    </g>
+  );
 }
-.boc-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  padding: 0.7em 1em;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  color: #8b8d98;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.8em;
+
+function FileCard({ y, name, bars }: { y: number; name: string; bars: [number, number, string][] }) {
+  return (
+    <g>
+      <rect x={70} y={y} width={360} height={250} rx={24} fill="var(--muted)" stroke="var(--border)" strokeWidth={2} />
+      <text x={104} y={y + 62} fill="var(--foreground)" fontSize={38} fontWeight={700} style={{ fontFamily: MONO }}>
+        {name}
+      </text>
+      {bars.map(([dx, w, fill], i) => (
+        <rect key={i} x={104 + dx} y={y + 100 + i * 34} width={w} height={14} rx={7} fill={fill} />
+      ))}
+    </g>
+  );
 }
-.boc-bar i {
-  width: 0.7em;
-  height: 0.7em;
-  border-radius: 50%;
-  background: #3a3c46;
+
+function Arrow({ d, cls }: { d: string; cls: string }) {
+  return (
+    <path
+      className={cls}
+      d={d}
+      fill="none"
+      stroke="var(--primary)"
+      strokeWidth={6}
+      strokeLinecap="round"
+      markerEnd="url(#boc-rc-head)"
+    />
+  );
 }
-.boc-bar span { margin-left: 0.6em; }
-.boc-body {
-  padding: 1em 1.3em 1.2em;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: #e8e8ea;
-  line-height: 1.75;
-  white-space: pre;
-}
-.boc-ln { display: flex; align-items: center; }
-.boc-dim { color: #8b8d98; }
-.boc-tag {
-  margin-left: 1.2em;
-  padding: 0.15em 0.7em;
-  border-radius: 1em;
-  background: var(--primary, #f5d547);
-  color: var(--primary-foreground, #14151a);
-  font-family: ui-sans-serif, system-ui, sans-serif;
-  font-size: 0.72em;
-  font-weight: 700;
-  line-height: 1.5;
-}
-@keyframes boc-appear {
-  from { opacity: 0; transform: translateX(-0.6em); }
-  to { opacity: 1; transform: none; }
-}
-.boc-reads { animation: boc-appear 0.4s ease-out both; animation-delay: 0.9s; }
-.boc-reads-2 { animation: boc-appear 0.4s ease-out both; animation-delay: 1.3s; }
-.boc-writes {
-  animation: boc-appear 0.4s ease-out both;
-  animation-delay: var(--caption-writes-start);
-}
-`;
 
 export default function ReadsCode() {
   return (
-    <div className="boc-stage">
-      <style>{css}</style>
-      <div className="boc-win">
-        <div className="boc-bar">
-          <i />
-          <i />
-          <i />
-          <span>your-app</span>
-        </div>
-        <div className="boc-body">
-          <div className="boc-ln">your-app/</div>
-          <div className="boc-ln">
-            <span className="boc-dim">├── </span>src/
-            <b className="boc-tag boc-reads">reads</b>
-          </div>
-          <div className="boc-ln">
-            <span className="boc-dim">├── </span>README.md
-            <b className="boc-tag boc-reads-2">reads</b>
-          </div>
-          <div className="boc-ln">
-            <span className="boc-dim">└── </span>showcases/jump-gates/
-          </div>
-          <div className="boc-ln">
-            <span className="boc-dim">{"    └── "}</span>showcase.yaml
-            <b className="boc-tag boc-writes">writes the script</b>
-          </div>
-        </div>
-      </div>
+    <div className="h-full w-full" style={{ background: "var(--card)" }}>
+      <style>{`
+        @keyframes boc-in {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        .boc-r1, .boc-r2, .boc-w { animation: boc-in 0.45s ease-out both; }
+        .boc-r1 { animation-delay: 0.9s; }
+        .boc-r2 { animation-delay: 1.3s; }
+        .boc-w { animation-delay: var(--caption-writes-start); }
+      `}</style>
+      <svg
+        viewBox="0 0 1000 1000"
+        className="h-full w-full"
+        style={{ fontFamily: "var(--font-body)" }}
+        preserveAspectRatio="xMidYMid meet"
+      >
+        <defs>
+          <marker id="boc-rc-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--primary)" />
+          </marker>
+        </defs>
+
+        <FileCard
+          y={90}
+          name="src/"
+          bars={[
+            [0, 150, "#7aa2f7"],
+            [30, 220, "#8b8d98"],
+            [30, 170, "#8b8d98"],
+            [0, 110, "#34d399"],
+          ]}
+        />
+        <FileCard
+          y={410}
+          name="README.md"
+          bars={[
+            [0, 250, "#e8e8ea"],
+            [0, 290, "#8b8d98"],
+            [0, 270, "#8b8d98"],
+            [0, 180, "#8b8d98"],
+          ]}
+        />
+
+        <g className="boc-r1">
+          <Arrow cls="" d="M440 215 C 520 215, 520 330, 590 345" />
+          <Pill x={452} y={150} w={120} text="reads" />
+        </g>
+        <g className="boc-r2">
+          <Arrow cls="" d="M440 535 C 520 535, 520 420, 590 405" />
+          <Pill x={452} y={552} w={120} text="reads" />
+        </g>
+
+        {/* the script it writes */}
+        <g className="boc-w">
+          <rect x={604} y={150} width={326} height={450} rx={24} fill="var(--muted)" stroke="var(--primary)" strokeWidth={4} />
+          <text x={632} y={210} fill="var(--foreground)" fontSize={32} fontWeight={700} style={{ fontFamily: MONO }}>
+            showcase.yaml
+          </text>
+          <Thumb x={632} y={240} w={270} kind="jump" />
+          <rect x={632} y={440} width={230} height={14} rx={7} fill="#e8e8ea" />
+          <rect x={632} y={474} width={270} height={14} rx={7} fill="#8b8d98" />
+          <rect x={632} y={508} width={190} height={14} rx={7} fill="#8b8d98" />
+          <text x={767} y={660} textAnchor="middle" fill="var(--support)" fontSize={34}>
+            the script
+          </text>
+        </g>
+      </svg>
     </div>
   );
 }

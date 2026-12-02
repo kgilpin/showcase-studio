@@ -1,107 +1,156 @@
-// Point 2: the jump gates feature has changed, and a plain prompt asks
-// for the video to be updated. The scenes of the jump gates video are
-// listed; the one scene that had to change gets an "updated" mark when
-// the caption with id "updated" starts.
-const css = `
-.boc-stage {
-  container-type: size;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-bottom: 20cqh;
-  box-sizing: border-box;
+/* Point 2: the jump gates feature has changed, and a plain request asks
+ * for the video to be updated. Under it are the video's three scenes.
+ * The one that had to change is lit, gets its fuel cost and an "updated"
+ * mark when the caption with id "updated" starts. Drawn square
+ * (1000x1000). CSS animation only; the resting state is the update made. */
+
+const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
+
+/* One scene of the jump gates video, as a small picture: its title card,
+ * the jump itself (two stars and the gate between them), or its end card. */
+function Thumb({
+  x,
+  y,
+  w,
+  kind,
+  fuel,
+  fuelCls,
+  dashed,
+  dim,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  kind: "title" | "jump" | "end" | "empty";
+  fuel?: boolean;
+  fuelCls?: string;
+  dashed?: boolean;
+  dim?: boolean;
+}) {
+  const h = w * 0.62;
+  return (
+    <g transform={`translate(${x} ${y})`} opacity={dim ? 0.5 : 1}>
+      <rect
+        width={w}
+        height={h}
+        rx={w * 0.07}
+        fill="#0b1020"
+        stroke="var(--border)"
+        strokeWidth={2}
+        strokeDasharray={dashed ? "10 8" : undefined}
+      />
+      {kind === "title" && (
+        <g>
+          <rect x={w * 0.25} y={h * 0.36} width={w * 0.5} height={h * 0.12} rx={h * 0.06} fill="#e8e8ea" />
+          <rect x={w * 0.33} y={h * 0.58} width={w * 0.34} height={h * 0.07} rx={h * 0.035} fill="#8b8d98" />
+        </g>
+      )}
+      {kind === "end" && (
+        <g>
+          <rect x={w * 0.3} y={h * 0.3} width={w * 0.4} height={h * 0.1} rx={h * 0.05} fill="#e8e8ea" />
+          <rect x={w * 0.34} y={h * 0.54} width={w * 0.32} height={h * 0.18} rx={h * 0.09} fill="var(--primary)" />
+        </g>
+      )}
+      {kind === "jump" && (
+        <g>
+          <path
+            d={`M${w * 0.24} ${h * 0.64} Q ${w * 0.5} ${h * 0.02} ${w * 0.76} ${h * 0.4}`}
+            fill="none"
+            stroke="var(--primary)"
+            strokeWidth={Math.max(3, w * 0.018)}
+            strokeDasharray={`${w * 0.045} ${w * 0.035}`}
+            strokeLinecap="round"
+          />
+          <circle cx={w * 0.24} cy={h * 0.64} r={h * 0.1} fill="#ffe9a8" />
+          <circle cx={w * 0.76} cy={h * 0.4} r={h * 0.1} fill="#9ad0ff" />
+        </g>
+      )}
+      {fuel && w >= 200 && (
+        <g className={fuelCls}>
+          <rect x={w * 0.52} y={h * 0.68} width={w * 0.42} height={h * 0.22} rx={h * 0.11} fill="#f5b942" />
+          <text
+            x={w * 0.73}
+            y={h * 0.79}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill="#14151a"
+            fontSize={h * 0.15}
+            fontWeight={800}
+          >
+            −1 fuel
+          </text>
+        </g>
+      )}
+      {fuel && w < 200 && <circle className={fuelCls} cx={w * 0.8} cy={h * 0.78} r={h * 0.11} fill="#f5b942" />}
+    </g>
+  );
 }
-.boc-win {
-  width: 92cqw;
-  background: #14151a;
-  border-radius: 2.2cqw;
-  box-shadow: 0 2cqw 6cqw rgba(0, 0, 0, 0.35);
-  font-size: min(3.5cqw, 5.2cqh);
-  overflow: hidden;
+
+function Pill({ x, y, w, text, cls }: { x: number; y: number; w: number; text: string; cls?: string }) {
+  return (
+    <g className={cls}>
+      <rect x={x} y={y} width={w} height={48} rx={24} fill="var(--primary)" />
+      <text
+        x={x + w / 2}
+        y={y + 24}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fill="var(--primary-foreground)"
+        fontSize={27}
+        fontWeight={800}
+      >
+        {text}
+      </text>
+    </g>
+  );
 }
-.boc-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  padding: 0.7em 1em;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  color: #8b8d98;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.8em;
-}
-.boc-bar i {
-  width: 0.7em;
-  height: 0.7em;
-  border-radius: 50%;
-  background: #3a3c46;
-}
-.boc-bar span { margin-left: 0.6em; }
-.boc-body {
-  padding: 1em 1.3em 1.2em;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: #e8e8ea;
-  line-height: 1.75;
-  white-space: pre;
-}
-.boc-ln { display: flex; align-items: center; }
-.boc-dim { color: #8b8d98; }
-.boc-ask {
-  margin-bottom: 0.9em;
-  padding: 0.35em 0.8em;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 0.5em;
-}
-.boc-ask .boc-caret { color: var(--primary, #f5d547); }
-.boc-tag {
-  margin-left: 1.2em;
-  padding: 0.15em 0.7em;
-  border-radius: 1em;
-  background: var(--primary, #f5d547);
-  color: var(--primary-foreground, #14151a);
-  font-family: ui-sans-serif, system-ui, sans-serif;
-  font-size: 0.72em;
-  font-weight: 700;
-  line-height: 1.5;
-}
-@keyframes boc-appear {
-  from { opacity: 0; transform: translateX(-0.6em); }
-  to { opacity: 1; transform: none; }
-}
-.boc-updated {
-  animation: boc-appear 0.4s ease-out both;
-  animation-delay: var(--caption-updated-start);
-}
-`;
 
 export default function FeatureChange() {
   return (
-    <div className="boc-stage">
-      <style>{css}</style>
-      <div className="boc-win">
-        <div className="boc-bar">
-          <i />
-          <i />
-          <i />
-          <span>your-app</span>
-        </div>
-        <div className="boc-body">
-          <div className="boc-ask">
-            <div className="boc-ln">
-              <span className="boc-caret">{"> "}</span>Jump gates cost fuel now.
-            </div>
-            <div className="boc-ln">{"  Update the video."}</div>
-          </div>
-          <div className="boc-ln boc-dim">showcases/jump-gates/showcase.yaml</div>
-          <div className="boc-ln">{"    scene: title"}</div>
-          <div className="boc-ln">
-            {"    scene: making-a-jump"}
-            <b className="boc-tag boc-updated">updated</b>
-          </div>
-          <div className="boc-ln">{"    scene: end"}</div>
-        </div>
-      </div>
+    <div className="h-full w-full" style={{ background: "var(--card)" }}>
+      <style>{`
+        @keyframes boc-in {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        .boc-upd { animation: boc-in 0.45s ease-out both; animation-delay: var(--caption-updated-start); }
+      `}</style>
+      <svg
+        viewBox="0 0 1000 1000"
+        className="h-full w-full"
+        style={{ fontFamily: "var(--font-body)" }}
+        preserveAspectRatio="xMidYMid meet"
+      >
+        <rect x={250} y={60} width={680} height={190} rx={34} fill="var(--primary)" />
+        <g fill="var(--primary-foreground)" fontSize={42} fontWeight={600}>
+          <text x={292} y={136}>
+            Jump gates cost fuel now.
+          </text>
+          <text x={292} y={192}>
+            Update the video.
+          </text>
+        </g>
+
+        <text x={70} y={388} fill="var(--support)" fontSize={30}>
+          the jump gates video
+        </text>
+        <Thumb x={70} y={420} w={270} kind="title" />
+        <Thumb x={365} y={420} w={270} kind="jump" fuel fuelCls="boc-upd" />
+        <Thumb x={660} y={420} w={270} kind="end" />
+        <rect className="boc-upd" x={365} y={420} width={270} height={167.4} rx={18.9} fill="none" stroke="var(--primary)" strokeWidth={7} />
+        <g fill="var(--support)" fontSize={30} textAnchor="middle">
+          <text x={205} y={636}>
+            title
+          </text>
+          <text x={500} y={636} fill="var(--foreground)">
+            making a jump
+          </text>
+          <text x={795} y={636}>
+            end
+          </text>
+        </g>
+        <Pill cls="boc-upd" x={420} y={668} w={160} text="updated" />
+      </svg>
     </div>
   );
 }
