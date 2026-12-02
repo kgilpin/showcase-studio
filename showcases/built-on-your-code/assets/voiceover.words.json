@@ -199,331 +199,331 @@
   },
   {
    "text": "When your feature changes, you ask it to update the video.",
-   "startMs": 12420,
-   "endMs": 16096,
+   "startMs": 15920,
+   "endMs": 19596,
    "words": [
     {
      "text": "When",
-     "startMs": 12767,
-     "endMs": 12893
+     "startMs": 16267,
+     "endMs": 16393
     },
     {
      "text": "your",
-     "startMs": 12893,
-     "endMs": 13010
+     "startMs": 16393,
+     "endMs": 16510
     },
     {
      "text": "feature",
-     "startMs": 13126,
-     "endMs": 13485
+     "startMs": 16626,
+     "endMs": 16985
     },
     {
      "text": "changes",
-     "startMs": 13485,
-     "endMs": 14000
+     "startMs": 16985,
+     "endMs": 17500
     },
     {
      "text": "you",
-     "startMs": 14106,
-     "endMs": 14194
+     "startMs": 17606,
+     "endMs": 17694
     },
     {
      "text": "ask",
-     "startMs": 14194,
-     "endMs": 14388
+     "startMs": 17694,
+     "endMs": 17888
     },
     {
      "text": "it",
-     "startMs": 14388,
-     "endMs": 14504
+     "startMs": 17888,
+     "endMs": 18004
     },
     {
      "text": "to",
-     "startMs": 14514,
-     "endMs": 14630
+     "startMs": 18014,
+     "endMs": 18130
     },
     {
      "text": "update",
-     "startMs": 14689,
-     "endMs": 14999
+     "startMs": 18189,
+     "endMs": 18499
     },
     {
      "text": "the",
-     "startMs": 15057,
-     "endMs": 15222
+     "startMs": 18557,
+     "endMs": 18722
     },
     {
      "text": "video",
-     "startMs": 15222,
-     "endMs": 15562
+     "startMs": 18722,
+     "endMs": 19062
     }
    ]
   },
   {
    "text": "It changes only the scenes that need it, so you never start over.",
-   "startMs": 16096,
-   "endMs": 20204,
+   "startMs": 19596,
+   "endMs": 23704,
    "words": [
     {
      "text": "It",
-     "startMs": 16442,
-     "endMs": 16472
+     "startMs": 19942,
+     "endMs": 19972
     },
     {
      "text": "changes",
-     "startMs": 16472,
-     "endMs": 16930
+     "startMs": 19972,
+     "endMs": 20430
     },
     {
      "text": "only",
-     "startMs": 16930,
-     "endMs": 17194
+     "startMs": 20430,
+     "endMs": 20694
     },
     {
      "text": "the",
-     "startMs": 17194,
-     "endMs": 17387
+     "startMs": 20694,
+     "endMs": 20887
     },
     {
      "text": "scenes",
-     "startMs": 17387,
-     "endMs": 17783
+     "startMs": 20887,
+     "endMs": 21283
     },
     {
      "text": "that",
-     "startMs": 17783,
-     "endMs": 18047
+     "startMs": 21283,
+     "endMs": 21547
     },
     {
      "text": "need",
-     "startMs": 18047,
-     "endMs": 18250
+     "startMs": 21547,
+     "endMs": 21750
     },
     {
      "text": "it",
-     "startMs": 18341,
-     "endMs": 18575
+     "startMs": 21841,
+     "endMs": 22075
     },
     {
      "text": "so",
-     "startMs": 18616,
-     "endMs": 18677
+     "startMs": 22116,
+     "endMs": 22177
     },
     {
      "text": "you",
-     "startMs": 18687,
-     "endMs": 18829
+     "startMs": 22187,
+     "endMs": 22329
     },
     {
      "text": "never",
-     "startMs": 18829,
-     "endMs": 19083
+     "startMs": 22329,
+     "endMs": 22583
     },
     {
      "text": "start",
-     "startMs": 19093,
-     "endMs": 19357
+     "startMs": 22593,
+     "endMs": 22857
     },
     {
      "text": "over",
-     "startMs": 19357,
-     "endMs": 19611
+     "startMs": 22857,
+     "endMs": 23111
     }
    ]
   },
   {
    "text": "It also saves every change to git as you go.",
-   "startMs": 20204,
-   "endMs": 23472,
+   "startMs": 27204,
+   "endMs": 30472,
    "words": [
     {
      "text": "It",
-     "startMs": 20552,
-     "endMs": 20609
+     "startMs": 27552,
+     "endMs": 27609
     },
     {
      "text": "also",
-     "startMs": 20609,
-     "endMs": 20896
+     "startMs": 27609,
+     "endMs": 27896
     },
     {
      "text": "saves",
-     "startMs": 20896,
-     "endMs": 21230
+     "startMs": 27896,
+     "endMs": 28230
     },
     {
      "text": "every",
-     "startMs": 21325,
-     "endMs": 21602
+     "startMs": 28325,
+     "endMs": 28602
     },
     {
      "text": "change",
-     "startMs": 21602,
-     "endMs": 22013
+     "startMs": 28602,
+     "endMs": 29013
     },
     {
      "text": "to",
-     "startMs": 22070,
-     "endMs": 22175
+     "startMs": 29070,
+     "endMs": 29175
     },
     {
      "text": "git",
-     "startMs": 22175,
-     "endMs": 22385
+     "startMs": 29175,
+     "endMs": 29385
     },
     {
      "text": "as",
-     "startMs": 22385,
-     "endMs": 22528
+     "startMs": 29385,
+     "endMs": 29528
     },
     {
      "text": "you",
-     "startMs": 22528,
-     "endMs": 22729
+     "startMs": 29528,
+     "endMs": 29729
     },
     {
      "text": "go",
-     "startMs": 22738,
-     "endMs": 22910
+     "startMs": 29738,
+     "endMs": 29910
     }
    ]
   },
   {
    "text": "So you can always go back to a version you liked.",
-   "startMs": 23472,
-   "endMs": 26452,
+   "startMs": 30472,
+   "endMs": 33452,
    "words": [
     {
      "text": "So",
-     "startMs": 23818,
-     "endMs": 23857
+     "startMs": 30818,
+     "endMs": 30857
     },
     {
      "text": "you",
-     "startMs": 23857,
-     "endMs": 24025
+     "startMs": 30857,
+     "endMs": 31025
     },
     {
      "text": "can",
-     "startMs": 24094,
-     "endMs": 24330
+     "startMs": 31094,
+     "endMs": 31330
     },
     {
      "text": "always",
-     "startMs": 24330,
-     "endMs": 24793
+     "startMs": 31330,
+     "endMs": 31793
     },
     {
      "text": "go",
-     "startMs": 24793,
-     "endMs": 24950
+     "startMs": 31793,
+     "endMs": 31950
     },
     {
      "text": "back",
-     "startMs": 24950,
-     "endMs": 25256
+     "startMs": 31950,
+     "endMs": 32256
     },
     {
      "text": "to",
-     "startMs": 25256,
-     "endMs": 25413
+     "startMs": 32256,
+     "endMs": 32413
     },
     {
      "text": "a",
-     "startMs": 25413,
-     "endMs": 25492
+     "startMs": 32413,
+     "endMs": 32492
     },
     {
      "text": "version",
-     "startMs": 25492,
-     "endMs": 25728
+     "startMs": 32492,
+     "endMs": 32728
     },
     {
      "text": "you",
-     "startMs": 25935,
-     "endMs": 25935
+     "startMs": 32935,
+     "endMs": 32935
     },
     {
      "text": "liked",
-     "startMs": 25935,
-     "endMs": 25935
+     "startMs": 32935,
+     "endMs": 32935
     }
    ]
   },
   {
    "text": "Your video stays next to your code, and stays up to date with it.",
-   "startMs": 26452,
-   "endMs": 31820,
+   "startMs": 36952,
+   "endMs": 42320,
    "words": [
     {
      "text": "Your",
-     "startMs": 26802,
-     "endMs": 26958
+     "startMs": 37302,
+     "endMs": 37458
     },
     {
      "text": "video",
-     "startMs": 26987,
-     "endMs": 27300
+     "startMs": 37487,
+     "endMs": 37800
     },
     {
      "text": "stays",
-     "startMs": 27300,
-     "endMs": 27632
+     "startMs": 37800,
+     "endMs": 38132
     },
     {
      "text": "next",
-     "startMs": 27632,
-     "endMs": 27895
+     "startMs": 38132,
+     "endMs": 38395
     },
     {
      "text": "to",
-     "startMs": 27895,
-     "endMs": 28022
+     "startMs": 38395,
+     "endMs": 38522
     },
     {
      "text": "your",
-     "startMs": 28022,
-     "endMs": 28276
+     "startMs": 38522,
+     "endMs": 38776
     },
     {
      "text": "code",
-     "startMs": 28276,
-     "endMs": 28676
+     "startMs": 38776,
+     "endMs": 39176
     },
     {
      "text": "and",
-     "startMs": 28676,
-     "endMs": 28823
+     "startMs": 39176,
+     "endMs": 39323
     },
     {
      "text": "stays",
-     "startMs": 28881,
-     "endMs": 29086
+     "startMs": 39381,
+     "endMs": 39586
     },
     {
      "text": "up",
-     "startMs": 29086,
-     "endMs": 29125
+     "startMs": 39586,
+     "endMs": 39625
     },
     {
      "text": "to",
-     "startMs": 29223,
-     "endMs": 29281
+     "startMs": 39723,
+     "endMs": 39781
     },
     {
      "text": "date",
-     "startMs": 29281,
-     "endMs": 29447
+     "startMs": 39781,
+     "endMs": 39947
     },
     {
      "text": "with",
-     "startMs": 29486,
-     "endMs": 29682
+     "startMs": 39986,
+     "endMs": 40182
     },
     {
      "text": "it",
-     "startMs": 29691,
-     "endMs": 29789
+     "startMs": 40191,
+     "endMs": 40289
     }
    ]
   }

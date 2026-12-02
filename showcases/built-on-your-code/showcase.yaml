@@ -3,22 +3,22 @@ meta:
   description: Showcase Studio makes product videos from your repository. It reads your code and docs to write the script, updates the video when your feature changes, and saves every version to git.
   loop: true
   template: feature-explainer
-  targetMs: 50000
+  targetMs: 60000
   sceneMaxMs: 11000
   notes: |-
-    This video is for the "Built on your code" section of the marketing site, and its three middle scenes are that section's three points, under the section's own headings:
+    This video is for the "Built on your code" section of the marketing site. It makes that section's three points, under the section's own headings, and follows each with a scene on how it works (the user's decision, 2 December 2026: make the video more informational, the way the Covers video is):
 
-    1. Knows how your app works. Showcase Studio reads your code and docs, so the script describes your features correctly.
-    2. Keeps up with your app. The site says: when you ship something new, ask for a scene about it. The video says it differently (the user's decision, 2 December 2026): a showcase is a video of one feature, so the scene shows that feature changing and the video being updated to match, with no starting over.
-    3. Every version saved. Changes are saved to git as you go, so you can go back to any version.
+    1. Knows how your app works. Showcase Studio reads your code and docs, so the script describes your features correctly. How: before it builds anything, it shows you an outline, with a note of what it learned from the code, and you correct it.
+    2. Keeps up with your app. The site says: when you ship something new, ask for a scene about it. The video says it differently (the user's decision, 2 December 2026): a showcase is a video of one feature, so the scene shows that feature changing and the video being updated to match, with no starting over. How: only the scene that changed gets new captions, a new picture and a new voice line. The rest stays as it was.
+    3. Every version saved. Changes are saved to git as you go, each with a note of what changed and who changed it. How you go back: you ask your AI agent, and it restores the version as a new saved change, so nothing is deleted. The viewer never runs git themselves (the user's correction, 2 December 2026: the earlier git log picture made it look as if they did).
 
     No problem scene (the user's decision, 2 December 2026): this is not a pitch deck, and it does not explain what the product is for. It says what each feature does. Each point's scene gives the viewer a sense of why that feature matters, in its own captions. For point 1, that is the nearest thing to a problem: the person making a video should not have to work out exactly what a feature is and how it works. The studio investigates that in the code.
 
     This video shows a person working with their AI agent, not a one-shot automated job such as CI.
 
-    The one example through the whole video: a repository called your-app, with src/, README.md and showcases/jump-gates/showcase.yaml, a video about one feature, jump gates. The feature changes (jump gates cost fuel now), the user asks for the video to be updated, and git log shows "jump gates cost fuel" above "first cut".
+    The one example through the whole video: a repository called your-app, with src/, README.md and showcases/jump-gates/showcase.yaml, a video about one feature, jump gates. The feature changes (jump gates cost fuel now), the user asks for the video to be updated, and the saved changes show "jump gates cost fuel" above "first cut". Then the user asks to go back to the first cut.
 
-    Pictures: each of the three points gets a drawn graphic of that file tree and terminal, one point per slide.
+    Pictures: every scene between the title and the end gets a drawn graphic from that example, one idea per slide. Length: about 55 seconds, against a 60 second target.
   view: embed
   voiceover: { polly: { voice: Matthew, engine: generative }, track: voiceover }
   soundtrack: { src: voiceover, volume: 1, sync: true }
@@ -48,6 +48,11 @@ scenes:
       kind: graphic
       graphic: reads-code
       alt: "The your-app file tree: src and README.md are marked as read, and the jump gates video's showcase.yaml as where the script is written."
+  - id: outline
+    theme: console
+    eyebrow: Reads your code
+    title: You check the outline first
+    note: 'New. The jump gates video as an outline: one line per scene, and above them a note of what it learned from the code ("jump gates link two star systems"). One line is being corrected by the user. Says: before it builds anything, it shows you what it understood, and you correct it.'
   - id: feature-change
     theme: console
     eyebrow: Updates the video
@@ -62,6 +67,11 @@ scenes:
       kind: graphic
       graphic: feature-change
       alt: A prompt saying jump gates cost fuel now and asking for the video to be updated, and the jump gates video's three scenes, with one marked as updated.
+  - id: only-changed
+    theme: console
+    eyebrow: Updates the video
+    title: Only the changed scene is redone
+    note: "New. The jump gates video's one changed scene, close up: its caption goes from \"Jump gates are free\" to \"Jump gates cost fuel\", and its picture and its voice line are marked as made again. The other scenes are marked as untouched. Says: the rest of the video, voice included, stays as it was."
   - id: history
     theme: console
     eyebrow: Saves to git
@@ -76,6 +86,12 @@ scenes:
       kind: graphic
       graphic: history
       alt: git log showing two commits, jump gates cost fuel above first cut, with the first cut marked as a version to go back to.
+    note: 'To redraw. No terminal and no git log: a list of saved changes kept by the studio, "jump gates cost fuel" above "first cut", each saying what changed and who made it (you in the studio, or your AI agent). The "go back" mark moves to the next scene. New captions: every change is saved to git as you go, with a note of what changed.'
+  - id: go-back
+    theme: console
+    eyebrow: Saves to git
+    title: Ask to go back
+    note: 'New. A prompt, drawn like the one in "Keeps up with your app": "Go back to the first cut". Then a new entry lands on top of the list of saved changes: "restored first cut", with "jump gates cost fuel" still under it. Says: you ask, and it restores the version; nothing is deleted.'
   - id: end
     theme: statement
     eyebrow: End
