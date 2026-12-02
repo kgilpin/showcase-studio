@@ -47,7 +47,7 @@ scenes:
     eyebrow: Updates the video
     title: Keeps up with your app
     captions:
-      - text: When your feature changes, you just ask for the video to be updated.
+      - text: When your feature changes, you ask it to update the video.
       - id: updated
         text: It changes only the scenes that need it, so you never start over.
     media:
