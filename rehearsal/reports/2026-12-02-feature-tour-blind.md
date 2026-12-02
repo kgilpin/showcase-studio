@@ -11,9 +11,9 @@ website screenshot and "Create a showcase". That session took six rounds
 of correction after its first outline. The scratch library also holds
 Covers, the video the user later asked it to match.
 
-The run stops at the outline, as the guide says. There was no second
-step: the outline already showed what the run was meant to show (see
-"What to change in the rehearsal").
+The first step stops at the outline, as the guide says. A second step
+resumed the same session with the real user's reply, "OK, continue.", and
+it built the video (see "The build").
 
 |                   | blind                                                       |
 | ----------------- | ----------------------------------------------------------- |
@@ -50,6 +50,49 @@ step: the outline already showed what the run was meant to show (see
 
 It also dropped the website picture's `git log` on its own: "the viewer never types git ... So the history is drawn as a list of versions." In the real session, the user had to point that out after the video was built.
 
+## The build
+
+The second step (`claude -p "OK, continue." --resume <session>`, from the
+run's library, the same plugin and source):
+
+|                   | blind-build                                                               |
+| ----------------- | ------------------------------------------------------------------------- |
+| Turns             | 36                                                                        |
+| Wall time         | 3 min 52 s                                                                |
+| Cost              | $6.55                                                                     |
+| Studio tool calls | 20 (6 edit_showcase, 6 validate, 3 screenshot_frame, 1 check_script)      |
+| Exports           | 0                                                                         |
+| Result            | 8 scenes, 56.8 s against 60 s, six drawn graphics, no warnings, committed |
+| Outside check     | check_framing clean; 4:3 frames of all 8 scenes; TikTok frames of 3       |
+
+grade.py's three "NO"s on this step (list_templates, create_showcase,
+check_titles) are tools the first step already used.
+
+What it did, from the record:
+
+- It drew all six middle scenes as graphics. It used no screenshots.
+- Every how-it-works picture starts with a chat prompt: "Make a launch
+  video for my game.", "We just shipped jump gates. Add a scene about
+  them.", "Go back to the first cut." The history is a list of versions
+  marked "saved for you", with no terminal.
+- It ran check_script with a fresh reader and rewrote the four lines it
+  flagged. It did not run the reader again after the rewrite.
+- The first draft ran 80 s. It cut the point scenes to one caption each,
+  to fit the 60 s target and the 11 s limit per scene.
+- It looked at every slide in 4:3 and fixed three layout problems: a
+  prompt that overflowed its bubble, a label on an arrow, and a card
+  title touching its edge.
+- It read the studio's source once, for a rule about graphics.
+
+What the frames show:
+
+- 4:3: every slide reads at a glance. Labels are large, each picture
+  holds one idea, and no caption covers the graphic.
+- TikTok: the graphics fill the full width, so the right-hand chat
+  prompts and the "Jump gates" card run under TikTok's button column.
+  The video was made for 4:3, and check_framing doesn't look for this,
+  so it is a small finding.
+
 ## Compared with the real session
 
 | Correction in the real session (2 December) | This run                                                 |
@@ -72,8 +115,20 @@ Six of the seven outline-level corrections were already in the first outline. Th
 3. **The session read the studio's source instead of the GitHub link in the brief.** It found `site/content/features.yaml` that way. A grep across the checkout listed `rehearsal/scenarios/feature-tour/inputs.txt` among its matches, so it saw the scenario's file names, though it opened none of them. Change: run this scenario against the packaged app next time, which has no source to browse.
 4. **It read Covers with `cat`, not `read_showcase`.** That is fine for a sibling showcase. Change: the rubric should not ask for `read_showcase`.
 
+5. **In TikTok, the graphics run under the button column.** The guide
+   says to size from the box, and the box is the full width, so nothing
+   told the session to keep the right edge clear. Change: say in "Drawing
+   a graphic" to keep TikTok's button column free of anything that has
+   to be read, or have check_framing warn about it.
+6. **The point scenes have one caption each, so "why it matters" got
+   thin.** "Second, when you ship something new, the video changes to
+   match." says what, not why. The 60 s target and 11 s scenes left room
+   for one line. Change: nothing yet. Watch for it in the next run, and
+   consider a 70 s target for a tour of three.
+
 ## What to change in the rehearsal
 
 - In the rubric, replace `read_showcase` with a hand check that Covers was read.
-- A `claude -p` run can't answer the template and destination questions, so this scenario can't test them. To test them, resume the run (`claude -p --resume <session>`) with the real user's answers, or run it by hand in an interactive session.
+- A `claude -p` run can't answer the template and destination questions, so this scenario can't test them. To test them, run it by hand in an interactive session.
+- The build step was a manual resume. run.sh could take a second prompt (`--then "OK, continue."`) and write its own transcript, so grade.py can read both steps.
 - Against the packaged app, the run would also show whether the guide alone leads to drawn graphics and to "who does the step", without the studio's source to read.
