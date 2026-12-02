@@ -35,17 +35,17 @@ scenes:
   - id: folder
     theme: console
     eyebrow: Feature
-    title: A showcase is a folder in your repository
+    title: Your product video is a folder in your repository
     note: "Graphic: the your-app file tree, with showcases/launch/showcase.yaml beside src/ and README.md. Shows that the video is plain files next to the code."
   - id: reads-code
     theme: console
     eyebrow: Feature
-    title: The script is written from your code and docs
+    title: Your AI agent writes the script from your code and docs
     note: "Graphic: the same tree, with src/ and README.md marked as what gets read, and lines of the script coming out. Point 1 of the site section: the script describes the features correctly."
   - id: new-scene
     theme: console
     eyebrow: How
-    title: Ask for a scene about what you just shipped
+    title: Ask your AI agent for a scene about what you just shipped
     note: 'Graphic: a plain prompt asking for a scene about jump gates, then "+ scene: jump-gates" appearing under showcase.yaml. Point 2: the video changes to match, with no starting over.'
   - id: history
     theme: console
