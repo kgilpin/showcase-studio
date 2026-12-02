@@ -68,7 +68,7 @@ const css = `
   from { opacity: 0; transform: translateX(-0.6em); }
   to { opacity: 1; transform: none; }
 }
-.boc-key { display: inline-block; width: 5.2em; color: #8b8d98; }
+.boc-key { display: inline-block; width: 11ch; color: #8b8d98; }
 .boc-who { margin-left: auto; padding-left: 1.2em; color: #8b8d98; font-size: 0.82em; }
 .boc-dot { color: var(--primary, #f5d547); margin-right: 0.7em; }
 .boc-old {

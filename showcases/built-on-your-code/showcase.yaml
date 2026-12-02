@@ -98,8 +98,8 @@ scenes:
       - text: It also saves every change to git as you go.
         durationMs: 3268
       - id: who
-        text: Each one says what changed, and who changed it.
-        durationMs: 3436
+        text: Each save notes what changed, and who changed it.
+        durationMs: 3316
     media:
       kind: graphic
       graphic: history
@@ -112,8 +112,8 @@ scenes:
       - text: To go back to a version you liked, you just ask.
         durationMs: 3244
       - id: kept
-        text: It restores that version as a new change, so nothing is ever lost.
-        durationMs: 4468
+        text: It brings that version back as a new change, so you never lose anything.
+        durationMs: 4420
     media:
       kind: graphic
       graphic: go-back
