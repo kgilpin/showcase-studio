@@ -115,6 +115,27 @@ export function overlapMessage({ caption, atMs, face, box, covered, lifted = 0 }
   );
 }
 
+/** The last check's result while it still fits the showcase as it is
+ *  (the same fingerprint and check revision), or null. It only reads
+ *  the cache, so the showcase status (showcase-status.mjs) can report
+ *  it without rendering anything. */
+export function cachedFaceCheck(cacheFile, fingerprint) {
+  if (!existsSync(cacheFile)) return null;
+  try {
+    const cached = JSON.parse(readFileSync(cacheFile, "utf8"));
+    if (
+      cached?.fingerprint === fingerprint &&
+      cached.revision === CHECK_REVISION &&
+      Array.isArray(cached.checked)
+    ) {
+      return { checked: cached.checked, overlaps: cached.overlaps ?? [], fromCache: true };
+    }
+  } catch {
+    /* an unreadable cache is re-made */
+  }
+  return null;
+}
+
 /** Checks one showcase. Returns {checked: [{sceneId, captionIndex,
  *  atMs}], overlaps: [{sceneId, captionIndex, atMs, face, box, covered,
  *  message}], fromCache}. Boxes are in percent of the frame. `finder` is
@@ -132,20 +153,8 @@ export async function checkCaptionsOverFaces({
   const fingerprint = cacheFile
     ? exportFingerprint(showcasesDir, showcaseId, { appVersion })
     : null;
-  if (cacheFile && existsSync(cacheFile)) {
-    try {
-      const cached = JSON.parse(readFileSync(cacheFile, "utf8"));
-      if (
-        cached?.fingerprint === fingerprint &&
-        cached.revision === CHECK_REVISION &&
-        Array.isArray(cached.checked)
-      ) {
-        return { checked: cached.checked, overlaps: cached.overlaps ?? [], fromCache: true };
-      }
-    } catch {
-      /* an unreadable cache is re-made */
-    }
-  }
+  const cached = cacheFile ? cachedFaceCheck(cacheFile, fingerprint) : null;
+  if (cached) return cached;
   const doc = parse(readFileSync(path.join(showcasesDir, showcaseId, "showcase.yaml"), "utf8"));
   const moments = captionMoments(doc ?? {});
   const liftedBy = new Map(

@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import type { Scene } from "@/content/showcases";
+import type { SceneState } from "@/content/status-rules.mjs";
 import { captionCopySummary, formatSeconds } from "@/content/timing.mjs";
 
 /** What the rail reads from each scene: its length, its length limit, and
@@ -20,6 +21,8 @@ export function ProgressRail({
   index,
   progress,
   targetMs,
+  targetWhy,
+  states,
   onSelect,
 }: {
   scenes: RailScene[];
@@ -27,6 +30,13 @@ export function ProgressRail({
   progress: number;
   /** meta.targetMs — the total is shown against it when set. */
   targetMs?: number | undefined;
+  /** Where the target came from, for the length's hover: "It came with
+   *  the feature-explainer template". */
+  targetWhy?: string | undefined;
+  /** Each scene's state from the showcase status, drawn as a dot above
+   *  its bar: amber, a problem; hollow, not done yet; none when the
+   *  scene is fine. Each entry's `why` is the dot's tooltip. */
+  states?: { state: SceneState; why: string }[] | undefined;
   onSelect: (i: number) => void;
 }) {
   const totalMs = scenes.reduce((sum, scene) => sum + scene.durationMs, 0);
@@ -50,8 +60,12 @@ export function ProgressRail({
               e.stopPropagation();
               onSelect(i);
             }}
-            className="group flex h-10 flex-1 flex-col items-center justify-start gap-1"
+            className={cn(
+              "group flex flex-1 flex-col items-center justify-start gap-1",
+              states ? "h-12" : "h-10",
+            )}
           >
+            {states?.[i] && <SceneDot {...states[i]} />}
             <span
               className={cn(
                 "block h-2 w-full overflow-hidden rounded-full transition-colors",
@@ -81,21 +95,45 @@ export function ProgressRail({
           </button>
         );
       })}
-      {targetMs != null && (
-        <span
-          title={
-            overTarget
-              ? `Runs ${formatSeconds(totalMs)}, ${formatSeconds(totalMs - targetMs)} over the ${formatSeconds(targetMs)} target`
-              : `Runs ${formatSeconds(totalMs)} of the ${formatSeconds(targetMs)} target`
-          }
-          className={cn(
-            "shrink-0 self-start pt-3 text-[0.65rem] tabular-nums leading-none",
-            overTarget ? "text-amber-400/90" : "text-muted-foreground/60",
-          )}
-        >
-          {formatSeconds(totalMs)} / {formatSeconds(targetMs)}
-        </span>
-      )}
+      {/* The whole video's length, against its target when it has one.
+       * The hover says where the target came from. */}
+      <span
+        title={[
+          targetMs == null
+            ? `The video runs ${formatSeconds(totalMs)}`
+            : overTarget
+              ? `The video runs ${formatSeconds(totalMs)}, ${formatSeconds(totalMs - targetMs)} over its ${formatSeconds(targetMs)} target`
+              : `The video runs ${formatSeconds(totalMs)} of its ${formatSeconds(targetMs)} target`,
+          targetMs != null && targetWhy,
+        ]
+          .filter(Boolean)
+          .join(". ")}
+        className={cn(
+          "shrink-0 self-start pt-3 text-[0.65rem] tabular-nums leading-none",
+          overTarget ? "text-amber-400/90" : "text-muted-foreground/60",
+        )}
+      >
+        {formatSeconds(totalMs)}
+        {targetMs != null && ` / ${formatSeconds(targetMs)}`}
+      </span>
     </div>
+  );
+}
+
+/* A dot only for a scene with something left; a scene that's fine keeps
+ * the dot's room empty, so the bars stay in line. */
+function SceneDot({ state, why }: { state: SceneState; why: string }) {
+  if (state === "ok") return <span aria-hidden className="block size-2 shrink-0" />;
+  return (
+    <span
+      role="img"
+      aria-label={why}
+      title={why}
+      className={cn(
+        "block size-2 shrink-0 rounded-full",
+        state === "warn" && "bg-amber-400",
+        state === "todo" && "border-[1.5px] border-support",
+      )}
+    />
   );
 }

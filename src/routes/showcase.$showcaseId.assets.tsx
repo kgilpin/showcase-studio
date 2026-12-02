@@ -4,6 +4,7 @@ import { FileQuestion, Music, Plus, Trash2, TriangleAlert, Upload, X } from "luc
 import { showcaseAssets, useShowcase, type AssetInfo } from "@/content/showcases";
 import { DiagnosticsTray } from "@/components/showcase/DiagnosticsTray";
 import { ShowcaseFrame } from "@/components/showcase/ShowcaseFrame";
+import { useShowcaseStatus } from "@/lib/showcase-status";
 import { studio } from "@/lib/studio";
 import { isGenericClipboardName, pastedAssetName } from "@/lib/pasted-asset-name";
 import { isTypingTarget } from "@/lib/typing-target";
@@ -62,6 +63,7 @@ function AssetsScreen() {
    * reaches the studio, which names the showcase as changed, and the
    * showcase is re-read in place — this inventory must follow. */
   const showcase = useShowcase(showcaseId);
+  const status = useShowcaseStatus(showcase);
   const [selectedName, setSelectedName] = useState<string | null>(() =>
     typeof window === "undefined" ? null : sessionStorage.getItem(`assets-selected:${showcaseId}`),
   );
@@ -138,6 +140,7 @@ function AssetsScreen() {
       title={showcase.title}
       current="assets"
       className="@container pb-14"
+      status={status}
     >
       <div className="mx-auto box-content max-w-6xl px-6 sm:px-10">
         <header className="mt-8 border-b border-border pb-8">

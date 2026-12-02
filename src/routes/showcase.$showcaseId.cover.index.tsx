@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Download, ImagePlus, Plus, Trash2 } from "lucide-react";
 import {
   coverFor,
@@ -32,6 +32,7 @@ import { CoverPicturePicker } from "@/components/cover/CoverPicturePicker";
 import { useCover } from "@/components/cover/use-cover";
 import { DiagnosticsTray } from "@/components/showcase/DiagnosticsTray";
 import { ShowcaseFrame } from "@/components/showcase/ShowcaseFrame";
+import { useShowcaseStatus } from "@/lib/showcase-status";
 
 /* The Cover page: the showcase's cover image (cover.yaml, see
  * src/content/cover-rules.mjs), with a switch for which destination's
@@ -86,15 +87,35 @@ function CoverScreen() {
   const showcase = useShowcase(showcaseId);
   const canEdit = useCanEditScenes();
   useEditShortcuts(showcaseId);
-  const [choice, setChoice] = useState<Choice>("all");
+  /* It opens on the cover the showcase's format is posted with: a 4:3
+   * showcase (meta.view embed) on the regular YouTube video's 16:9
+   * cover; a 9:16 one on "All", whose default is the 9:16 cover. */
+  const [choice, setChoice] = useState<Choice>(() =>
+    showcase?.view === "embed" ? "youtube43" : "all",
+  );
+  /* A new format from the top bar's menu moves it to that destination. */
+  const format = showcase?.view;
+  const firstFormat = useRef(format);
+  useEffect(() => {
+    if (format === firstFormat.current) return;
+    firstFormat.current = format;
+    setChoice(format === "embed" ? "youtube43" : "all");
+  }, [format]);
   const [marks, setMarks] = useState(true);
   const [picking, setPicking] = useState(false);
   const destination = choice === "all" ? undefined : choice;
   const { cover, pictureRatio } = useCover(showcase, destination);
+  const status = useShowcaseStatus(showcase);
   if (!showcase) return null; // the layout route renders the not-found message
 
   return (
-    <ShowcaseFrame showcaseId={showcaseId} title={showcase.title} current="cover" fill>
+    <ShowcaseFrame
+      showcaseId={showcaseId}
+      title={showcase.title}
+      current="cover"
+      fill
+      status={status}
+    >
       {/* The bottom padding clears the diagnostics strip along the
        * window's bottom edge, so the row under the cover stays in view. */}
       <div className="flex h-full min-h-0 flex-col gap-6 overflow-y-auto p-6 pb-12 @4xl/frame:flex-row @4xl/frame:overflow-hidden">

@@ -1,4 +1,4 @@
-/* The player's format menu, in the top bar: which of the three formats
+/* The format menu, in the top bar on every page: which of the three formats
  * you're working on.
  *
  *   [4:3 ▾]
@@ -10,7 +10,7 @@
  *
  * Only the formats: it's picked once per showcase and then left alone,
  * so it stays small. The pick is saved as meta.view, so the showcase
- * reopens in it (ShowcasePlayer's pickView writes it). The TikTok safe
+ * reopens in it, and Cover and Share follow it (src/lib/format.ts). The TikTok safe
  * area is a button on the stage itself; files are the Export menu. */
 import { ChevronDown } from "lucide-react";
 import {

@@ -1,18 +1,21 @@
-/* The Share page's hand-off: the steps from "the video is ready" to "it's
- * posted", for one destination, as a checklist that ticks off as you go.
- * Step 3 asks how you'll post it, and the steps after it follow the
- * answer. The page remembers the answer for each destination, so it is
- * already chosen next time — but it stays a step you can see and change.
+/* The Share page's hand-off: the whole page, as one column of steps from
+ * "export the video" to "it's posted", for one destination — a checklist
+ * that ticks off as you go. Step 4 asks how you'll post it, and the steps
+ * after it follow the answer. The page remembers the answer for each
+ * destination, so it is already chosen next time — but it stays a step
+ * you can see and change.
  *
- *   1 ✓ Export the video          (ShareVideoExport: its state and button)
- *   2 ✓ Write and copy the caption
- *   3 ✓ How will you post it?   [ From this computer ]  [ From your phone ]
+ *   1 ✓ Export the video          (ShareVideoExport: its state and button,
+ *                                  then ShareVideo: the export, to play)
+ *   2   Cover                     (ShareCover: save it, or make one)
+ *   3 ✓ Write and copy the caption
+ *   4 ✓ How will you post it?   [ From this computer ]  [ From your phone ]
  *
  *   From this computer                  From your phone (a Mac: AirDrop)
- *   4 ✓ Show the video in Finder        4 → AirDrop the video
- *   5 → Open the upload page            5   Open the app, pick it, paste, post
- *   6   Drag the video in, paste, post  6   Paste the post link
- *   7   Paste the post link
+ *   5 ✓ Show the video in Finder        5 → AirDrop the video
+ *   6 → Open the upload page            6   Open the app, pick it, paste, post
+ *   7   Drag the video in, paste, post  7   Paste the post link
+ *   8   Paste the post link
  *
  * Finder comes first, so the video is already on screen when the upload
  * page opens. The file manager, the upload page and AirDrop are opened by
@@ -66,6 +69,8 @@ export function ShareHandoff({
   canAirDrop,
   canDrag,
   exportControl,
+  preview,
+  cover,
   text,
   copied,
   pending,
@@ -78,7 +83,7 @@ export function ShareHandoff({
   destination: ShareDestination;
   /** The current full-quality export, or null when there is none. */
   video: ShareExport | null;
-  /** Which export this post uses (the Video card's choice). */
+  /** Which export this post uses: full quality, or the draft (step 1). */
   quality: "full" | "draft";
   /** How the user will post, or null until they choose. */
   method: HandoffMethod | null;
@@ -88,6 +93,10 @@ export function ShareHandoff({
   copied: boolean;
   /** The export control (ShareVideoExport), shown in step 1. */
   exportControl: React.ReactNode;
+  /** The exported video to play (ShareVideo), under the export control. */
+  preview: React.ReactNode;
+  /** The cover step's content (ShareCover). */
+  cover: React.ReactNode;
   /** The text editor (ShareText), shown in the "copy the caption" step. */
   text: React.ReactNode;
   /** The newest hand-off to this destination still waiting for its link. */
@@ -131,9 +140,15 @@ export function ShareHandoff({
             {quality === "draft" ? "draft" : "video"}
           </p>
           {exportControl}
+          {preview}
         </Step>
 
-        <Step n={2} done={copied}>
+        <Step n={2} done={false}>
+          <p>Cover</p>
+          {cover}
+        </Step>
+
+        <Step n={3} done={copied}>
           <p>
             Write the {destination.captionName === "description" ? "title, description" : "caption"}{" "}
             and hashtags, then copy them.
@@ -147,7 +162,7 @@ export function ShareHandoff({
           )}
         </Step>
 
-        <Step n={3} done={method != null}>
+        <Step n={4} done={method != null}>
           <p>How will you post it?</p>
           <div role="radiogroup" aria-label="How to post" className="grid gap-2 @md:grid-cols-2">
             {(
@@ -195,7 +210,7 @@ export function ShareHandoff({
 
         {method === "computer" ? (
           <>
-            <Step n={4} done={revealed}>
+            <Step n={5} done={revealed}>
               <p>Show the video in {manager === "folder" ? "its folder" : manager}.</p>
               <Button
                 size="sm"
@@ -210,7 +225,7 @@ export function ShareHandoff({
                 <FolderOpen /> Show in {manager}
               </Button>
             </Step>
-            <Step n={5} done={handedOff}>
+            <Step n={6} done={handedOff}>
               <p>Open {destination.uploadHint}.</p>
               <Button
                 size="sm"
@@ -222,7 +237,7 @@ export function ShareHandoff({
               </Button>
               <p className="text-xs text-support">It opens in your web browser.</p>
             </Step>
-            <Step n={6} done={false}>
+            <Step n={7} done={false}>
               <p>
                 Drag the video from {manager === "folder" ? "the folder" : manager} onto the upload
                 page, paste the caption, and post.
@@ -245,7 +260,7 @@ export function ShareHandoff({
           </>
         ) : method === "phone" ? (
           <>
-            <Step n={4} done={handedOff}>
+            <Step n={5} done={handedOff}>
               {canAirDrop ? (
                 <>
                   <p>AirDrop the video to your phone. It saves to Photos.</p>
@@ -267,14 +282,14 @@ export function ShareHandoff({
                 </>
               )}
             </Step>
-            <Step n={5} done={false}>
+            <Step n={6} done={false}>
               <p>On the phone, open {appName}, pick the video, paste the caption, and post.</p>
             </Step>
           </>
         ) : null}
 
         {method != null && (
-          <Step n={method === "computer" ? 7 : 6} done={false}>
+          <Step n={method === "computer" ? 8 : 7} done={false}>
             <p>Paste the post&apos;s link to keep it with this showcase (optional).</p>
             <form
               className="flex gap-2"

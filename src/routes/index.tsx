@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
-import { coverFor, coverUrl, themeVars, useLibrary } from "@/content/showcases";
+import { coverFor, coverUrl, themeVars, useLibrary, type Showcase } from "@/content/showcases";
+import { contentFacts } from "@/content/status-rules.mjs";
+import { PAGE_PATHS, useOpeningPage } from "@/lib/last-page";
 import { CoverView } from "@/components/cover/CoverView";
 import { DiagnosticsTray } from "@/components/showcase/DiagnosticsTray";
 import { HomeBackNav } from "@/components/showcase/HomeBackNav";
@@ -25,6 +27,29 @@ export const Route = createFileRoute("/")({
 });
 
 const totalSeconds = (ms: number) => `${Math.round(ms / 1000)}s`;
+
+/* A card opens its showcase where you left it, or on Script while
+ * slides still need writing (src/lib/last-page.ts). */
+function ShowcaseCardLink({
+  showcase,
+  className,
+  children,
+}: {
+  showcase: Showcase;
+  className: string;
+  children: ReactNode;
+}) {
+  const toWrite = useMemo(
+    () => contentFacts(showcase).scenes.some((scene) => scene.captions === 0 && !scene.titleCard),
+    [showcase],
+  );
+  const page = useOpeningPage(showcase.id, toWrite);
+  return (
+    <Link to={PAGE_PATHS[page]} params={{ showcaseId: showcase.id }} className={className}>
+      {children}
+    </Link>
+  );
+}
 
 /* Studio only: scaffolds a new showcase folder and opens straight into
  * its Claude Code terminal. Renders nothing in a plain browser. */
@@ -83,10 +108,9 @@ function HomeScreen() {
             const cover = coverImage ? undefined : coverUrl(showcase);
             const runtime = showcase.scenes.reduce((sum, s) => sum + s.durationMs, 0);
             return (
-              <Link
+              <ShowcaseCardLink
                 key={showcase.id}
-                to="/showcase/$showcaseId"
-                params={{ showcaseId: showcase.id }}
+                showcase={showcase}
                 className="group rounded-2xl border border-border bg-card/40 p-7 transition-colors hover:border-primary hover:bg-card/70"
               >
                 {coverImage && (
@@ -118,7 +142,7 @@ function HomeScreen() {
                   {showcase.scenes.length} slides · {totalSeconds(runtime)} ·{" "}
                   {showcase.loop ? "loops" : "plays once"}
                 </p>
-              </Link>
+              </ShowcaseCardLink>
             );
           })}
           {showcaseErrors.map((error) => (

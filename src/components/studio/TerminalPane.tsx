@@ -34,6 +34,11 @@ export function TerminalPane({
         fontSize: 12,
         fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
         cursorBlink: true,
+        /* Text in a color too close to its background is lightened until
+         * it reads. A program that assumes a light terminal writes plain
+         * ANSI black (Claude Code's question headings, for one), which
+         * is this theme's background color. */
+        minimumContrastRatio: 4.5,
         /* A complete dark theme, not just a background: with only
          * `background` set, everything else keeps xterm defaults tuned
          * for pure white foreground — inverse-video blocks (Claude

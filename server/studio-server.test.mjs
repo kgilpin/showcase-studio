@@ -798,7 +798,8 @@ scenes:
     expect(made.template.guidance).toContain("proof-1");
     const yaml = readFileSync(path.join(library, "tally", "showcase.yaml"), "utf8");
     expect(yaml).toContain("template: product-launch");
-    expect(yaml).toContain("targetMs: 60000");
+    /* A 4:3 video gets no length target from a short-video template. */
+    expect(yaml).not.toContain("targetMs");
     expect(yaml).toContain("view: embed");
     expect(list.views.ask).toContain("view");
     await expect(

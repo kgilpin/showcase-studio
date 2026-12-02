@@ -159,21 +159,42 @@ The marketing site (`site/`) is its own npm package:
   of buttons at the bottom. Each control goes where its kind does:
 
   ```
-  Top bar    title                       [Format ▾] [Export ▾]  ⟲  ⚙
-  Stage      the slide                                   [⌗] Safe area (TikTok)
+  Top bar    title             ⟲  [Format ▾] [Export ▾]  ▣ Assets  ⚙   (⟲, the activity slot, first: it changes width)
+  Stage      the slide                    [⌗] Safe area (TikTok)   Checks card
   Row        ⏮ ▶ ⏭  0:00.0 ━━━●━━━━━━━━ 0:03.5  ♪  [✎ ▾]
-  Rail       3.5s 7.2s 8.9s …
+  Rail       3.5s  ● 7.2s  ○ 8.9s …  31.0 s / 30 s   (a dot only on a scene with something left, then the length)
   ```
+
+  Down the left of every page (`ShowcaseFrame.tsx`) is the frame's own
+  rail, the work in the order it's done: Script, Video, Cover, then
+  Share.
+  Each item carries a mark for how that part stands. Assets is a button
+  in the top bar: it's a place to look things up, not a step.
 
   | Kind                         | Goes in                                                      | Today                                                                                                                                                                         |
   | ---------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
   | Changes the video            | the edit menu (✎ ▾), while paused; play closes what it opens | Change picture…. Picture fit (`PictureFitPanel.tsx`, TikTok view only): fill or fit, focus, bands. Style (`StylePanel.tsx`): caption style, captions in the 4:3 video, colors |
-  | Picks the format             | the top bar's format menu (`FormatMenu.tsx`)                 | TikTok / App Screens / 4:3, saved as `meta.view` so the showcase reopens in it                                                                                                |
+  | Picks the format             | the top bar's format menu (`FormatMenu.tsx`), every page     | TikTok / App Screens / 4:3, saved as `meta.view` so the showcase reopens in it                                                                                                |
   | Draws a guide on the picture | a small button on the stage                                  | TikTok safe area (TikTok view only)                                                                                                                                           |
-  | Makes a file                 | the top bar's Export menu (`ExportButton.tsx`)               | Draft, Full quality, App Store screenshots, This frame as PNG                                                                                                                 |
+  | Makes a file                 | the top bar's Export menu (`ExportButton.tsx`), every page   | Draft, Full quality, App Store screenshots, This frame as PNG                                                                                                                 |
   | Playback                     | the row under the stage, left of the scrubber                | Previous, play, next, the soundtrack                                                                                                                                          |
 
   A new control joins one of these. It doesn't get a button of its own.
+
+- What's done and what's left is one summary per showcase, worked out
+  in `src/content/status-rules.mjs` from two halves: the loaded
+  showcase (captions, missing pictures, warnings, length) and the
+  server's files (`server/showcase-status.mjs`: the build, export
+  records, post links, the last framing check). The page draws it as
+  the marks on the frame's rail (`src/lib/rail-marks.ts` says which
+  item each check belongs to), the scene rail's dots, the Checks card
+  and the Script page's problems (`src/lib/showcase-status.ts`); the
+  `showcase_status` MCP tool returns the same thing. A new check goes in
+  the rules file, so both see it.
+
+- The library opens a showcase on the page it was last on, kept in
+  localStorage (`src/lib/last-page.ts`), or on Script while it still
+  has slides to write. Never in showcase.yaml: it would make a commit.
 
 - The TikTok view and the `video` / `video-draft` exports are 9:16
   (1080×1920). App Screens and the screenshot export stay 1320×2868 (App

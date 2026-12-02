@@ -46,6 +46,9 @@ import { readWatermark, resolveWatermark, type Watermark, type WatermarkSpec } f
 import { PLAYER_VIEWS, playerView, type PlayerView } from "@/lib/export-kinds.mjs";
 import { readTikTokFit, resolveTikTokFit, type TikTokFit, type TikTokFitSpec } from "./tiktok-fit";
 import { checkShowcase } from "./showcase-schema.mjs";
+import { contentFacts } from "./status-rules.mjs";
+
+type ContentFacts = ReturnType<typeof contentFacts>;
 import {
   COVER_DESTINATIONS,
   checkCover,
@@ -326,6 +329,9 @@ export type Showcase = {
    *  author set one: the scene rail shows the total against it, and the
    *  linter warns when the showcase runs over. */
   targetMs?: number | undefined;
+  /** The video template the showcase was made from (meta.template), when
+   *  it was: its target length comes from there. */
+  template?: string | undefined;
 };
 
 type RawMedia =
@@ -1342,6 +1348,7 @@ declare global {
       errors: ShowcaseError[];
       warnings: ShowcaseWarning[];
     }>;
+    __showcaseStatusFacts?: (showcaseId: string) => Promise<ContentFacts | null>;
   }
 }
 if (typeof window !== "undefined") {
@@ -1349,6 +1356,21 @@ if (typeof window !== "undefined") {
     await showcasesReady;
     return { showcases, errors: showcaseErrors, warnings: showcaseWarnings };
   };
+  /* The page's half of a showcase's status (status-rules.mjs), for the
+   * showcase_status tool: the renderer calls it the way validate calls
+   * __showcaseLibrary. */
+  window.__showcaseStatusFacts = async (showcaseId: string) => {
+    await showcasesReady;
+    const showcase = getShowcase(showcaseId);
+    return showcase ? contentFacts(showcase, showcaseLevelWarnings(showcaseId)) : null;
+  };
+}
+
+/** A showcase's warnings that aren't about one scene. */
+export function showcaseLevelWarnings(showcaseId: string): string[] {
+  return showcaseWarnings
+    .filter((warning) => warning.showcaseId === showcaseId && warning.sceneId === "")
+    .map((warning) => warning.message);
 }
 
 export function getShowcase(id: string): Showcase | undefined {

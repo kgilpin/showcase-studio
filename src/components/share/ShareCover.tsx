@@ -11,11 +11,11 @@ import { CoverView } from "@/components/cover/CoverView";
 import { useCover } from "@/components/cover/use-cover";
 import { cn } from "@/lib/utils";
 
-/* The Share page's cover card: the cover this destination gets — the
- * regular YouTube video's is its 16:9 thumbnail — with a button to save
- * it as an image for the platform's upload page, and a link to the Cover
- * page. No cover yet: the platform picks a frame of the video, and the
- * card says so. */
+/* The Share page's cover step (step 2 of the hand-off, ShareHandoff): the
+ * cover this destination gets — the regular YouTube video's is its 16:9
+ * thumbnail — with a button to save it as an image for the platform's
+ * upload page, and a link to the Cover page. No cover yet: the platform
+ * picks a frame of the video, and the step says so. */
 export function ShareCover({
   showcase,
   destination,
@@ -33,7 +33,7 @@ export function ShareCover({
   );
   const thumbnail = isLandscapeCover(coverDestination);
   return (
-    <section className="rounded-2xl border border-border bg-card/40 p-5">
+    <div aria-label="Cover">
       <div className="flex items-start gap-4">
         {cover && (
           <CoverView
@@ -42,7 +42,6 @@ export function ShareCover({
           />
         )}
         <div className="flex min-w-0 flex-col gap-3">
-          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Cover</p>
           <p className="text-sm leading-relaxed text-foreground/80">
             {!coverDestination
               ? `${label} picks a frame of the video.`
@@ -76,6 +75,6 @@ export function ShareCover({
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

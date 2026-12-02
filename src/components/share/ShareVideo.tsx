@@ -1,17 +1,22 @@
-/* The Share page's video, in two parts.
+/* The Share page's video, in two parts, both in step 1 of the hand-off
+ * (ShareHandoff).
  *
- * ShareVideo, the card on the left, is what you'll post: a preview that
- * plays the chosen export's own file (so what you check is what you
- * post), with its length, size and when it was made.
+ * ShareVideoExport is the two exports a post can use, each a card you
+ * can pick and export from, with the full-quality one picked unless you
+ * pick the draft:
  *
- * ShareVideoExport is step 1 of the hand-off (ShareHandoff): one sentence
- * about the chosen export, and the button that makes it.
+ *   ◉ Full quality   1080×1920 · 30 fps          Not exported
+ *     Takes about 5 minutes.                          [Export]
+ *   ○ Draft          540×960 · 12 fps            Out of date
+ *     Takes about a minute — good for trying…   [Export again]
  *
- *   ✓ Ready to post. It matches your latest edits.
- *   The full-quality video is older than your latest edits.   [Export again]
- *   The full-quality video isn't exported yet.                [Export]
- *   ⟳ Exporting the full-quality video · 42%  ━━━━━──────      [Cancel]
- *     Takes about 4 min.            Post a quick draft instead (540×960)
+ * One export runs at a time, so while one runs the other card's button
+ * says Waiting.
+ *
+ * ShareVideo, under it, is what you'll post: a preview that plays the
+ * picked export's own file (so what you check is what you post), with
+ * its length, size and when it was made. Before the first export it
+ * shows nothing: the cards already say there's no video.
  *
  * The full-quality video (9:16 for TikTok, Instagram and YouTube Shorts;
  * 4:3 for a regular YouTube upload) is the one to post. The draft renders
@@ -54,58 +59,40 @@ export function ShareVideo({
   quality: Quality;
 }) {
   const shown = shownExport(quality === "draft" ? draft : full);
+  if (!shown) return null;
   /* The preview box has the video's own shape: a tall phone frame, or
    * the 4:3 embed. */
   const { width, height } = VIDEO_FORMATS[kind];
 
   return (
-    <section
-      aria-label="Video"
-      className="@container rounded-2xl border border-border bg-card/40 p-5"
-    >
-      <p className="text-xs uppercase tracking-[0.3em] text-support">Video</p>
-      <div className="mt-4 flex flex-col gap-5 @md:flex-row @md:items-center">
+    <div aria-label="The exported video" className="@container">
+      <div className="flex flex-col gap-4 @md:flex-row @md:items-center">
         <div
           className={cn(
-            "mx-auto shrink-0 overflow-hidden rounded-xl bg-background/60 @md:mx-0",
-            width > height ? "w-56" : "w-40",
+            "shrink-0 overflow-hidden rounded-xl bg-background/60",
+            width > height ? "w-56" : "w-36",
           )}
           style={{ aspectRatio: `${width} / ${height}` }}
         >
-          {shown ? (
-            <video
-              key={shown.id}
-              src={videoUrl(shown.id)}
-              controls
-              playsInline
-              preload="metadata"
-              className="h-full w-full object-contain"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center p-4 text-center text-xs text-support">
-              No video yet
-            </div>
-          )}
+          <video
+            key={shown.id}
+            src={videoUrl(shown.id)}
+            controls
+            playsInline
+            preload="metadata"
+            className="h-full w-full object-contain"
+          />
         </div>
         <p className="min-w-0 flex-1 text-xs leading-relaxed text-support">
-          {shown ? (
-            <>
-              {quality === "draft" ? "The draft" : "The full-quality video"} ·{" "}
-              {formatDuration(shown.durationMs)} · {formatBytes(shown.bytes)}
-              <br />
-              Exported {formatWhen(shown.createdAt)}. It plays here so you can check it before
-              posting.
-              <br />
-              <span className="break-all font-mono text-[0.7rem] text-support/80">
-                {shown.file}
-              </span>
-            </>
-          ) : (
-            "Export it in step 1, and it plays here so you can check it before posting."
-          )}
+          {quality === "draft" ? "The draft" : "The full-quality video"} ·{" "}
+          {formatDuration(shown.durationMs)} · {formatBytes(shown.bytes)}
+          <br />
+          Exported {formatWhen(shown.createdAt)}. Play it here to check it before posting.
+          <br />
+          <span className="break-all font-mono text-[0.7rem] text-support/80">{shown.file}</span>
         </p>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -129,23 +116,106 @@ export function ShareVideoExport({
   onExport(kind: VideoKind): void;
   onCancel(jobId: string): void;
 }) {
-  const exportKind: VideoKind = quality === "draft" ? `${kind}-draft` : kind;
-  const exports = quality === "draft" ? draft : full;
-  const name = quality === "draft" ? "draft" : "full-quality video";
-  const mine = job?.kind === exportKind ? job : null;
-  const percent = mine ? exportPercent(mine) : null;
-  const otherKind: VideoKind = quality === "draft" ? kind : `${kind}-draft`;
-  const other = VIDEO_FORMATS[otherKind];
-
+  const rows: { quality: Quality; kind: VideoKind; label: string }[] = [
+    { quality: "full", kind, label: "Full quality" },
+    { quality: "draft", kind: `${kind}-draft`, label: "Draft" },
+  ];
   return (
-    <div className="space-y-2 rounded-xl border border-border p-3">
-      {mine ? (
-        <div className="space-y-2">
-          <p className="flex items-center gap-1.5">
-            <Loader2 className="size-3.5 animate-spin text-primary" aria-hidden="true" />
-            Exporting the {name}
-            {percent == null ? "…" : ` · ${percent}%`}
-          </p>
+    <div className="space-y-2">
+      <div role="radiogroup" aria-label="Which video to post" className="space-y-2">
+        {rows.map((row) => (
+          <ExportRow
+            key={row.kind}
+            label={row.label}
+            kind={row.kind}
+            exports={row.quality === "draft" ? draft : full}
+            job={job?.kind === row.kind ? job : null}
+            chosen={quality === row.quality}
+            busy={job != null && job.kind !== row.kind}
+            onChoose={() => onQuality(row.quality)}
+            onExport={() => onExport(row.kind)}
+            onCancel={onCancel}
+          />
+        ))}
+      </div>
+      {quality === "draft" && (
+        <p className="text-xs text-amber-400/90">
+          Posting the draft: it&apos;s half size and less smooth. Use it to try the steps, then post
+          the full-quality video.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/* One of the two exports a post can use: pick it to post it, and export
+ * it when it isn't up to date. */
+function ExportRow({
+  label,
+  kind,
+  exports,
+  job,
+  chosen,
+  busy,
+  onChoose,
+  onExport,
+  onCancel,
+}: {
+  label: string;
+  kind: VideoKind;
+  exports: ShareExports;
+  job: StudioExportJob | null;
+  chosen: boolean;
+  /** Another export is running, so this one can't start. */
+  busy: boolean;
+  onChoose(): void;
+  onExport(): void;
+  onCancel(jobId: string): void;
+}) {
+  const { width, height, fps } = VIDEO_FORMATS[kind];
+  const percent = job ? exportPercent(job) : null;
+  return (
+    <div
+      className={cn(
+        "rounded-xl border p-3 transition-colors",
+        chosen ? "border-primary/70 bg-primary/5" : "border-border",
+      )}
+    >
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+          <input
+            type="radio"
+            name="share-quality"
+            checked={chosen}
+            onChange={onChoose}
+            aria-label={`Post the ${label.toLowerCase()} video`}
+            className="accent-primary"
+          />
+          {label}
+        </label>
+        <span className="text-xs text-support">
+          {width}×{height} · {fps} fps
+        </span>
+        <span className="ml-auto text-xs">
+          {job ? (
+            <span className="flex items-center gap-1.5 text-foreground">
+              <Loader2 className="size-3.5 animate-spin text-primary" aria-hidden="true" />
+              Exporting{percent == null ? "…" : ` · ${percent}%`}
+            </span>
+          ) : exports.current ? (
+            <span className="flex items-center gap-1.5 text-foreground">
+              <CheckCircle2 className="size-3.5 text-emerald-400" aria-hidden="true" />
+              Up to date
+            </span>
+          ) : exports.latest ? (
+            <span className="text-amber-400/90">Out of date</span>
+          ) : (
+            <span className="text-support">Not exported</span>
+          )}
+        </span>
+      </div>
+      {job ? (
+        <div className="mt-2 space-y-2">
           <div className="h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden="true">
             <div
               className="h-full rounded-full bg-primary transition-[width] duration-500"
@@ -153,48 +223,33 @@ export function ShareVideoExport({
             />
           </div>
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs text-support">{mine.progress}</p>
-            <Button variant="outline" size="sm" onClick={() => onCancel(mine.jobId)}>
+            <p className="text-xs text-support">{job.progress}</p>
+            <Button variant="outline" size="sm" onClick={() => onCancel(job.jobId)}>
               <X /> Cancel
             </Button>
           </div>
         </div>
-      ) : exports.current ? (
-        <p className="flex items-center gap-1.5">
-          <CheckCircle2 className="size-3.5 text-emerald-400" aria-hidden="true" />
-          Ready to post. It matches your latest edits.
-        </p>
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <div className="min-w-0">
-            <p>
-              {exports.latest
-                ? `The ${name} is older than your latest edits.`
-                : `The ${name} isn't exported yet.`}
+        !exports.current && (
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <p className="min-w-0 text-xs text-support">
+              Takes {formatEstimate(exports.estimateMs)}
+              {kind.endsWith("-draft") ? " — good for trying the steps out" : ""}.
             </p>
-            <p className="text-xs text-support">Takes {formatEstimate(exports.estimateMs)}.</p>
+            <Button
+              size="sm"
+              variant={chosen ? "default" : "outline"}
+              disabled={busy}
+              title={busy ? "Another export is running; one runs at a time" : undefined}
+              onClick={onExport}
+              className="shrink-0"
+              aria-label={`Export the ${label.toLowerCase()} video`}
+            >
+              {busy ? "Waiting" : exports.latest ? "Export again" : "Export"}
+            </Button>
           </div>
-          <Button
-            size="sm"
-            disabled={job != null}
-            title={job != null ? "Another export is running; one runs at a time" : undefined}
-            onClick={() => onExport(exportKind)}
-            className="shrink-0"
-            aria-label={`Export the ${name}`}
-          >
-            {exports.latest ? "Export again" : "Export"}
-          </Button>
-        </div>
+        )
       )}
-      <button
-        type="button"
-        onClick={() => onQuality(quality === "draft" ? "full" : "draft")}
-        className="text-xs text-primary/80 transition-colors hover:text-primary"
-      >
-        {quality === "draft"
-          ? `Posting the draft, which is half size and less smooth. Post the full-quality video (${other.width}×${other.height}) instead`
-          : `Post a quick draft instead (${other.width}×${other.height}, ${other.fps} fps), to try the steps`}
-      </button>
     </div>
   );
 }

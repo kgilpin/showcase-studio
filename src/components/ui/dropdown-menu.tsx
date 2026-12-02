@@ -73,6 +73,13 @@ const DropdownMenuContent = React.forwardRef<
 ));
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 
+/* Grey text inside a highlighted entry (a note under its label, an icon)
+ * takes the label's own color, a little fainter, or it fades into the
+ * highlight. The label's color, not a fixed one: each theme picks its
+ * own highlight and the text that reads on it. */
+const MUTED_ON_FOCUS =
+  "focus:[&_.text-muted-foreground]:text-inherit focus:[&_.text-muted-foreground]:opacity-75";
+
 const DropdownMenuItem = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & {
@@ -83,6 +90,8 @@ const DropdownMenuItem = React.forwardRef<
     ref={ref}
     className={cn(
       "relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&>svg]:size-4 [&>svg]:shrink-0",
+      /* A note line in grey stays readable on the highlight. */
+      MUTED_ON_FOCUS,
       inset && "pl-8",
       className,
     )}
@@ -121,6 +130,7 @@ const DropdownMenuRadioItem = React.forwardRef<
     ref={ref}
     className={cn(
       "relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      MUTED_ON_FOCUS,
       className,
     )}
     {...props}

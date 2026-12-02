@@ -6,16 +6,19 @@ type Props = {
   alt: string;
   kind: "image" | "video";
   caption?: string | undefined;
+  /** The hover text: the file's name, for someone who wants it. */
+  title?: string | undefined;
 };
 
 /** Clickable slide thumbnail that opens a full-screen preview. */
-export function MediaThumb({ src, alt, kind, caption }: Props) {
+export function MediaThumb({ src, alt, kind, caption, title }: Props) {
   const [open, setOpen] = useState(false);
 
   return (
     <div>
       <button
         type="button"
+        title={title}
         onClick={() => setOpen(true)}
         className="block w-full overflow-hidden rounded-lg border border-border transition-opacity hover:opacity-80"
       >

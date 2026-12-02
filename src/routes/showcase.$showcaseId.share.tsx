@@ -15,7 +15,14 @@ import {
 } from "@/content/publish-rules.mjs";
 import { SubscribeDialog } from "@/components/studio/SubscribeDialog";
 import { needsSubscription } from "@/components/studio/license-actions";
-import { studio, useExportJob, useLicense, type ShareStatus } from "@/lib/studio";
+import {
+  statusMayHaveChanged,
+  studio,
+  useExportJob,
+  useLicense,
+  type ShareStatus,
+} from "@/lib/studio";
+import { useShowcaseStatus } from "@/lib/showcase-status";
 import { cn } from "@/lib/utils";
 
 /* The Share page: getting a showcase's video onto TikTok, Instagram,
@@ -68,6 +75,8 @@ function ShareScreen() {
   const { showcaseId } = Route.useParams();
   /* Subscribed: the title follows a rename on disk. */
   const showcase = useShowcase(showcaseId);
+  /* What's done and what's left, for the marks on the rail. */
+  const readiness = useShowcaseStatus(showcase);
   const [inStudio, setInStudio] = useState<boolean | null>(null);
   const [status, setStatus] = useState<ShareStatus | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -136,9 +145,9 @@ function ShareScreen() {
   const kind = destination?.exportKind ?? "video";
   const full = status?.exports[kind];
   const draft = status?.exports[`${kind}-draft`];
-  /* The full-quality video when it's up to date; else a draft that is, so
-   * the steps can be tried at once; else full quality, to export. */
-  const quality: Quality = picked ?? (full?.current ? "full" : draft?.current ? "draft" : "full");
+  /* Full quality unless you pick the draft in step 1: the page never
+   * switches to the draft on its own. */
+  const quality: Quality = picked ?? "full";
   const video = (quality === "draft" ? draft : full)?.current ?? null;
   const running =
     job?.status === "running" &&
@@ -217,6 +226,7 @@ function ShareScreen() {
     });
     if (!result.ok) toast.error("That didn't work", { description: result.error });
     await refresh();
+    statusMayHaveChanged();
   };
   const reveal = async (exportId: string) => {
     const result = await studio()!.share.reveal({ showcaseId, exportId });
@@ -232,6 +242,7 @@ function ShareScreen() {
     if (!result.ok) return result.error ?? "Not saved";
     toast.success("Link saved");
     await refresh();
+    statusMayHaveChanged();
     return null;
   };
   const openPost = async (handoffId: string) => {
@@ -245,6 +256,7 @@ function ShareScreen() {
       title={showcase.title}
       current="share"
       className="@container pb-14"
+      status={readiness}
     >
       <div className="mx-auto box-content max-w-6xl px-4 sm:px-10">
         <header className="mt-8 border-b border-border pb-6">
@@ -284,30 +296,29 @@ function ShareScreen() {
         {loadError && <p className="mt-10 text-sm text-red-400">{loadError}</p>}
 
         {status && destination && full && draft && (
-          <div className="mt-8 grid gap-6 @5xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-            <div className="space-y-6">
-              <ShareVideo
-                videoUrl={(id) => studio()!.share.videoUrl(showcaseId, id)}
-                kind={destination.exportKind}
-                full={full}
-                draft={draft}
-                quality={quality}
-              />
-              {showcase && (
-                <ShareCover
-                  showcase={showcase}
-                  destination={destinationId}
-                  label={destination.label}
-                />
-              )}
-              <ShareHistory handoffs={status.handoffs} onOpen={(id) => void openPost(id)} />
-              <SubscribeDialog
-                open={subscribingFor != null}
-                onOpenChange={(open) => !open && setSubscribingFor(null)}
-                onUnlocked={() => subscribingFor && void exportVideo(subscribingFor)}
-              />
-            </div>
+          /* One column of numbered steps (ShareHandoff), from exporting
+           * the video to saving the post's link; what was posted before
+           * is under it. */
+          <div className="mx-auto mt-8 max-w-3xl space-y-6">
             <ShareHandoff
+              preview={
+                <ShareVideo
+                  videoUrl={(id) => studio()!.share.videoUrl(showcaseId, id)}
+                  kind={destination.exportKind}
+                  full={full}
+                  draft={draft}
+                  quality={quality}
+                />
+              }
+              cover={
+                showcase && (
+                  <ShareCover
+                    showcase={showcase}
+                    destination={destinationId}
+                    label={destination.label}
+                  />
+                )
+              }
               destination={destination}
               video={video}
               quality={quality}
@@ -341,6 +352,12 @@ function ShareScreen() {
               onReveal={(id) => void reveal(id)}
               onDrag={(file) => window.showcaseStudioShell?.startDrag?.(file)}
               onPostLink={postLink}
+            />
+            <ShareHistory handoffs={status.handoffs} onOpen={(id) => void openPost(id)} />
+            <SubscribeDialog
+              open={subscribingFor != null}
+              onOpenChange={(open) => !open && setSubscribingFor(null)}
+              onUnlocked={() => subscribingFor && void exportVideo(subscribingFor)}
             />
           </div>
         )}

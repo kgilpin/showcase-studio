@@ -21,9 +21,9 @@ import { ShowcaseFrame } from "./ShowcaseFrame";
 import { DiagnosticsTray } from "./DiagnosticsTray";
 import { cn } from "@/lib/utils";
 import { isTypingTarget } from "@/lib/typing-target";
-import { commitEdit, saveSetting, useCanEditScenes, useEditShortcuts } from "@/lib/edits";
+import { commitEdit, useCanEditScenes, useEditShortcuts } from "@/lib/edits";
+import { saveFormat } from "@/lib/format";
 import { EditableText } from "@/components/studio/EditableText";
-import { ExportButton } from "@/components/studio/ExportButton";
 import { MediaPicker } from "@/components/studio/MediaPicker";
 import { captionTimeline, type Showcase } from "@/content/showcases";
 import { embedCaptionsSetting } from "@/content/embed-captions";
@@ -31,11 +31,13 @@ import { playerView, type PlayerView } from "@/lib/export-kinds.mjs";
 import { FIXED_ASPECT, SceneView, TIKTOK_ASPECT } from "./SceneView";
 import { EMBED_ASPECT, EmbedSceneView } from "./EmbedSceneView";
 import { ProgressRail } from "./ProgressRail";
+import { ChecksCard, type CheckFixes } from "./ChecksCard";
+import { slideAnchor, useShowcaseStatus } from "@/lib/showcase-status";
+import { useNavigate } from "@tanstack/react-router";
 import { barButtonClass } from "./bar-button";
 import { PictureFitPanel } from "./PictureFitPanel";
 import { usesTikTokFit } from "@/content/tiktok-fit";
 import { StylePanel } from "@/components/studio/StylePanel";
-import { FormatMenu } from "./FormatMenu";
 import { Scrubber } from "./Scrubber";
 import { Soundtrack } from "./Soundtrack";
 import { useMediaPreload } from "./useMediaPreload";
@@ -53,11 +55,14 @@ const rememberedView = (): PlayerView | null => {
 export function ShowcasePlayer({
   showcase,
   initialView,
+  initialScene,
 }: {
   showcase: Showcase;
   /** The view the page's URL asks for (?view=), which wins over the
    *  showcase's own meta.view. */
   initialView?: PlayerView | undefined;
+  /** The scene the page's URL asks for (?scene=<id>). */
+  initialScene?: string | undefined;
 }) {
   const scenes = showcase.scenes;
   useMediaPreload(scenes);
@@ -66,22 +71,35 @@ export function ShowcasePlayer({
    * it, and that must not lose the viewer's place: the slide AND the view
    * mode are saved in beforeunload — which only fires on real page
    * reloads, never on in-app navigation — and consumed once here, so
-   * opening a showcase fresh still starts at the top in TikTok view. */
+   * opening a showcase fresh still starts at the top in TikTok view. The
+   * address is saved too, and the place is restored only at the same
+   * address: going to a new link (a ?view= or ?scene= Claude opens) is
+   * also a full page load, and the link must win over the old place. */
   const [resume] = useState<{ id: string; index?: number; view?: string } | null>(() => {
     if (typeof window === "undefined") return null;
     const saved = sessionStorage.getItem("player-resume");
     if (!saved) return null;
     sessionStorage.removeItem("player-resume");
     try {
-      const pos = JSON.parse(saved) as { id: string; index?: number; view?: string };
-      return pos.id === showcase.id ? pos : null;
+      const pos = JSON.parse(saved) as {
+        id: string;
+        index?: number;
+        view?: string;
+        at?: string;
+      };
+      const here = window.location.pathname + window.location.search;
+      return pos.id === showcase.id && pos.at === here ? pos : null;
     } catch {
       return null; /* stale value */
     }
   });
-  const [index, setIndex] = useState(() =>
-    resume?.index != null && resume.index > 0 && resume.index < scenes.length ? resume.index : 0,
-  );
+  const [index, setIndex] = useState(() => {
+    if (resume?.index != null && resume.index > 0 && resume.index < scenes.length) {
+      return resume.index;
+    }
+    const asked = scenes.findIndex((scene) => scene.id === initialScene);
+    return asked >= 0 ? asked : 0;
+  });
   /* Showcases open paused — play is a choice (space, click, or the
    * button), not an ambush. */
   const [paused, setPaused] = useState(true);
@@ -98,24 +116,10 @@ export function ShowcasePlayer({
   const [view, setView] = useState<PlayerView>(
     () => playerView(resume?.view) ?? initialView ?? showcase.view ?? rememberedView() ?? "tiktok",
   );
-  /* Picking a format saves it in showcase.yaml (meta.view; TikTok, the
-   * default, removes the key), so the showcase reopens in it anywhere:
-   * after a restart (each studio start is a new port, which a browser
-   * keeps its storage apart for), in another browser, in Claude's
-   * preview. It's a setting, not an edit: no undo entry. */
+  /* Picking a format saves it as meta.view (src/lib/format.ts). */
   const pickView = (next: PlayerView) => {
     setView(next);
-    if (canEdit && next !== (showcase.view ?? "tiktok"))
-      void saveSetting(showcase.id, "", {
-        field: "meta.set",
-        name: "view",
-        value: next === "tiktok" ? null : next,
-      });
-    try {
-      localStorage.setItem("player-view", next);
-    } catch {
-      /* storage unavailable — the switch still works for this page */
-    }
+    saveFormat(showcase, next, canEdit);
   };
   const canvas = view === "embed" ? "embed" : view === "tiktok" ? "tiktok" : "portrait";
   /* TikTok view: shade where TikTok's own interface will sit. A viewer
@@ -151,6 +155,28 @@ export function ShowcasePlayer({
   useEditShortcuts(showcase.id);
   const editing = canEdit && paused && view === "screens";
   const [picker, setPicker] = useState(false);
+  /* What's done and what's left (src/lib/showcase-status.ts): the
+   * marks on the frame's rail, the dots on the scene rail and the Checks card. */
+  const status = useShowcaseStatus(showcase);
+  const navigate = useNavigate();
+  const checkFixes: CheckFixes = {
+    picture: {
+      label: "Change picture…",
+      run: () => {
+        setPaused(true);
+        setPicker(true);
+      },
+    },
+    captions: {
+      label: "Write them in Script",
+      run: () =>
+        void navigate({
+          to: "/showcase/$showcaseId/script",
+          params: { showcaseId: showcase.id },
+          hash: slideAnchor(scene.id),
+        }),
+    },
+  };
   /* The edit menu (✎ ▾): Change picture… opens the media picker; Picture
    * fit (TikTok view, a picture that fills the frame) and Style open
    * popovers over the stage. Opening one pauses; playing closes it. */
@@ -189,7 +215,12 @@ export function ShowcasePlayer({
     const save = () =>
       sessionStorage.setItem(
         "player-resume",
-        JSON.stringify({ id: showcase.id, index: indexRef.current, view: viewRef.current }),
+        JSON.stringify({
+          id: showcase.id,
+          index: indexRef.current,
+          view: viewRef.current,
+          at: window.location.pathname + window.location.search,
+        }),
       );
     window.addEventListener("beforeunload", save);
     return () => window.removeEventListener("beforeunload", save);
@@ -289,20 +320,17 @@ export function ShowcasePlayer({
       title={showcase.title}
       current="player"
       fill
-      /* The top bar: the format (picked once, then left alone) and the
-       * files you can make. */
-      actions={
-        <>
-          <FormatMenu view={view} onView={pickView} />
-          <ExportButton
-            showcaseId={showcase.id}
-            view={view}
-            atMs={atMs}
-            safeArea={safeArea}
-            side="bottom"
-          />
-        </>
-      }
+      status={status}
+      onStatusScene={(sceneId) => {
+        const at = scenes.findIndex((s) => s.id === sceneId);
+        if (at >= 0) {
+          setPaused(true);
+          go(at);
+        }
+      }}
+      /* The format and Export are in the top bar on every page; here
+       * they follow the player's view, and Export can save this frame. */
+      format={{ view, onView: pickView, atMs, safeArea }}
       /* Stage clicks don't touch playback — pausing is as explicit as
        * playing (the pause button or space), so stray clicks while the
        * show runs can't stop it. */
@@ -310,15 +338,23 @@ export function ShowcasePlayer({
     >
       <div
         ref={stageRef}
-        className="flex min-h-0 flex-1 flex-col items-center justify-center px-3 pt-4 sm:flex-row sm:gap-4 md:gap-5"
+        className={cn(
+          "flex min-h-0 flex-1 flex-col items-center justify-center px-3 pt-4 sm:flex-row sm:gap-4 md:gap-5",
+          /* The 4:3 frame sizes itself from this box (cqw, cqh). */
+          canvas === "embed" && "[container-type:size]",
+        )}
       >
         {canvas === "embed" ? (
           /* The embed canvas composes its own captions, so no transcript
            * column — the scene identity sits in a strip above the frame.
-           * The stage's width derives from a definite height (as the
-           * portrait stage does); aspect-ratio on a flex-sized box
-           * collapses instead. */
-          <div className="flex h-full min-h-0 flex-col justify-center">
+           * The frame is as wide as the stage allows: the stage's whole
+           * width, or its height (less the strip) times 4/3, whichever is
+           * smaller, so a narrow pane shrinks it instead of cutting off
+           * its sides. Its height follows from aspect-ratio. */
+          <div
+            className="flex min-h-0 flex-col justify-center"
+            style={{ width: "min(100cqw, calc((100cqh - 1.75rem) * 4 / 3))" }}
+          >
             {/* The strip takes the frame's width and never sets it
              * (w-0 min-w-full): a long warning would otherwise widen the
              * column, and the frame with it. It stays one line; each
@@ -339,8 +375,8 @@ export function ShowcasePlayer({
               ))}
             </div>
             <div
-              className="relative overflow-hidden rounded-xl border border-border"
-              style={{ height: "calc(100% - 1.75rem)", aspectRatio: EMBED_ASPECT }}
+              className="relative w-full overflow-hidden rounded-xl border border-border"
+              style={{ aspectRatio: EMBED_ASPECT }}
             >
               <EmbedSceneView
                 key={scene.id}
@@ -445,12 +481,21 @@ export function ShowcasePlayer({
                     )}
                   </p>
                 )}
-                {scene.warnings && (
-                  <ul className="space-y-1.5 text-xs leading-relaxed text-amber-400/90">
-                    {scene.warnings.map((warning, i) => (
-                      <li key={i}>⚠ {warning}</li>
-                    ))}
-                  </ul>
+                {status ? (
+                  <ChecksCard
+                    status={status}
+                    sceneId={scene.id}
+                    sceneNumber={index + 1}
+                    fixes={checkFixes}
+                  />
+                ) : (
+                  scene.warnings && (
+                    <ul className="space-y-1.5 text-xs leading-relaxed text-amber-400/90">
+                      {scene.warnings.map((warning, i) => (
+                        <li key={i}>⚠ {warning}</li>
+                      ))}
+                    </ul>
+                  )
                 )}
               </div>
             </div>
@@ -487,81 +532,88 @@ export function ShowcasePlayer({
         )}
         {canEdit && (
           <StylePanel showcase={showcase} open={styleOpen} onOpenChange={setStyleOpen}>
-            <PictureFitPanel
-              showcase={showcase}
-              scene={scene}
-              sceneNumber={index + 1}
-              open={fitOpen && sceneFit}
-              onOpenChange={setFitOpen}
-            >
-              <span className="inline-flex shrink-0">
-                <DropdownMenu modal={false}>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      type="button"
-                      aria-label="Edit"
-                      title="Change this scene's picture, or the whole video's style"
-                      className={cn(
-                        barButtonClass,
-                        "gap-1 px-3",
-                        (fitOpen || styleOpen) && "border-primary/60 bg-primary/15 text-foreground",
-                      )}
+            {/* Each panel anchors to an element of its own: a panel
+             * component has none to lend, so nesting one inside the
+             * other directly left Style with nothing to measure, drawn
+             * off-screen. */}
+            <span className="inline-flex shrink-0">
+              <PictureFitPanel
+                showcase={showcase}
+                scene={scene}
+                sceneNumber={index + 1}
+                open={fitOpen && sceneFit}
+                onOpenChange={setFitOpen}
+              >
+                <span className="inline-flex shrink-0">
+                  <DropdownMenu modal={false}>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label="Edit"
+                        title="Change this scene's picture, or the whole video's style"
+                        className={cn(
+                          barButtonClass,
+                          "gap-1 px-3",
+                          (fitOpen || styleOpen) &&
+                            "border-primary/60 bg-primary/15 text-foreground",
+                        )}
+                      >
+                        <Pencil className="size-4" />
+                        <ChevronDown className="size-3 opacity-70" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      side="top"
+                      align="end"
+                      className="w-72"
+                      onKeyDown={(e) => e.stopPropagation()}
+                      /* Focus going back to the button would close the Style
+                       * popover the item just opened. */
+                      onCloseAutoFocus={(e) => e.preventDefault()}
                     >
-                      <Pencil className="size-4" />
-                      <ChevronDown className="size-3 opacity-70" />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    side="top"
-                    align="end"
-                    className="w-72"
-                    onKeyDown={(e) => e.stopPropagation()}
-                    /* Focus going back to the button would close the Style
-                     * popover the item just opened. */
-                    onCloseAutoFocus={(e) => e.preventDefault()}
-                  >
-                    <MenuEntry
-                      icon={<ImagePlus className="size-4" />}
-                      label="Change picture…"
-                      note={
-                        scenePicture
-                          ? `Scene ${index + 1}'s screenshot or clip`
-                          : `Scene ${index + 1} has no picture`
-                      }
-                      disabled={!scenePicture}
-                      onSelect={() => {
-                        setPaused(true);
-                        setFitOpen(false);
-                        setStyleOpen(false);
-                        setPicker(true);
-                      }}
-                    />
-                    {sceneFit && (
                       <MenuEntry
-                        icon={<Crop className="size-4" />}
-                        label="Picture fit"
-                        note={`How scene ${index + 1}'s picture fills the frame`}
+                        icon={<ImagePlus className="size-4" />}
+                        label="Change picture…"
+                        note={
+                          scenePicture
+                            ? `Scene ${index + 1}'s screenshot or clip`
+                            : `Scene ${index + 1} has no picture`
+                        }
+                        disabled={!scenePicture}
                         onSelect={() => {
                           setPaused(true);
+                          setFitOpen(false);
                           setStyleOpen(false);
-                          setFitOpen(true);
+                          setPicker(true);
                         }}
                       />
-                    )}
-                    <MenuEntry
-                      icon={<Palette className="size-4" />}
-                      label="Style"
-                      note="Captions and colors, for the whole video"
-                      onSelect={() => {
-                        setPaused(true);
-                        setFitOpen(false);
-                        setStyleOpen(true);
-                      }}
-                    />
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </span>
-            </PictureFitPanel>
+                      {sceneFit && (
+                        <MenuEntry
+                          icon={<Crop className="size-4" />}
+                          label="Picture fit"
+                          note={`How scene ${index + 1}'s picture fills the frame`}
+                          onSelect={() => {
+                            setPaused(true);
+                            setStyleOpen(false);
+                            setFitOpen(true);
+                          }}
+                        />
+                      )}
+                      <MenuEntry
+                        icon={<Palette className="size-4" />}
+                        label="Style"
+                        note="Captions and colors, for the whole video"
+                        onSelect={() => {
+                          setPaused(true);
+                          setFitOpen(false);
+                          setStyleOpen(true);
+                        }}
+                      />
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </span>
+              </PictureFitPanel>
+            </span>
           </StylePanel>
         )}
       </div>
@@ -574,6 +626,22 @@ export function ShowcasePlayer({
           index={index}
           progress={progress}
           targetMs={showcase.targetMs}
+          targetWhy={
+            typeof showcase.template === "string" && showcase.template !== "other"
+              ? `The target came with the ${showcase.template} template, when the showcase was made`
+              : undefined
+          }
+          states={
+            status
+              ? scenes.map((s) => {
+                  const own = status.checks.filter((check) => check.sceneId === s.id);
+                  return {
+                    state: status.scenes[s.id] ?? "ok",
+                    why: own.map((check) => check.message).join(" ") || "Nothing to fix",
+                  };
+                })
+              : undefined
+          }
           onSelect={(i) => go(i)}
         />
       </div>

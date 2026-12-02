@@ -134,6 +134,23 @@ describe("a new showcase's starter showcase.yaml", () => {
     expect(parse(starterShowcaseYaml("Busy", { view: "cinema" })).meta.view).toBeUndefined();
   });
 
+  it("gives a 4:3 video no length limits from a template made for short videos", () => {
+    const template = findTemplate(library, "feature-explainer");
+    const in43 = parse(starterShowcaseYaml("Long", { template, view: "embed" })).meta;
+    expect(in43.targetMs).toBeUndefined();
+    expect(in43.sceneMaxMs).toBeUndefined();
+    expect(in43.template).toBe("feature-explainer");
+
+    const short = parse(starterShowcaseYaml("Short", { template, view: "tiktok" })).meta;
+    expect(short.targetMs).toBe(template.meta.targetMs);
+
+    /* A template written for 4:3 keeps what its author chose. */
+    const own = { ...template, meta: { ...template.meta, view: "embed" } };
+    expect(parse(starterShowcaseYaml("Own", { template: own })).meta.targetMs).toBe(
+      template.meta.targetMs,
+    );
+  });
+
   it('keeps the answer to "what is this video for?" in meta.notes', () => {
     const doc = parse(starterShowcaseYaml("Odd One", { purpose: "A thank-you to our testers" }));
     expect(doc.meta.notes).toBe("What this video is for: A thank-you to our testers");
