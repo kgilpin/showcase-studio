@@ -21,24 +21,28 @@ meta:
     Pictures: each of the three points gets a drawn graphic of that file tree and terminal, one point per slide.
   view: embed
   voiceover: { polly: { voice: Matthew, engine: generative }, track: voiceover }
+  soundtrack: { src: voiceover, volume: 1, sync: true }
 
 scenes:
   - id: title
     theme: statement
     title: Built on your code
-    captions: [ { text: "Showcase Studio makes your product video in your repository, right next to your code." } ]
+    captions: [ { text: "Showcase Studio makes your product video in your repository, right next to your code.", durationMs: 5356 } ]
     media:
       kind: none
     eyebrow: Title
     support: A feature of Showcase Studio
+    durationMs: 5356
   - id: reads-code
     theme: console
     eyebrow: Reads your code
     title: Knows how your app works
     captions:
       - text: First, it reads your code and docs.
+        durationMs: 2980
       - id: writes
         text: That way, it gets your features right, and you don't have to explain them.
+        durationMs: 4084
     media:
       kind: graphic
       graphic: reads-code
@@ -49,8 +53,10 @@ scenes:
     title: Keeps up with your app
     captions:
       - text: When your feature changes, you ask it to update the video.
+        durationMs: 3676
       - id: updated
         text: It changes only the scenes that need it, so you never start over.
+        durationMs: 4108
     media:
       kind: graphic
       graphic: feature-change
@@ -61,8 +67,10 @@ scenes:
     title: Every version saved
     captions:
       - text: It also saves every change to git as you go.
+        durationMs: 3268
       - id: back
         text: So you can always go back to a version you liked.
+        durationMs: 2980
     media:
       kind: graphic
       graphic: history
@@ -78,3 +86,5 @@ scenes:
       kind: link
     captions:
       - text: Your video stays next to your code, and stays up to date with it.
+        durationMs: 5368
+    durationMs: 5368

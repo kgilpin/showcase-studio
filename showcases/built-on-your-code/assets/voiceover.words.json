@@ -1,0 +1,531 @@
+{
+ "source": "AWS Polly generative Matthew, built by build_voiceover: one segment per caption window; word times from whisper.cpp hearing each caption's clip, fitted to where the clip is voiced; spelling from the captions",
+ "segments": [
+  {
+   "text": "Showcase Studio makes your product video in your repository, right next to your code.",
+   "startMs": 0,
+   "endMs": 5356,
+   "words": [
+    {
+     "text": "Showcase",
+     "startMs": 351,
+     "endMs": 727
+    },
+    {
+     "text": "Studio",
+     "startMs": 727,
+     "endMs": 1103
+    },
+    {
+     "text": "makes",
+     "startMs": 1103,
+     "endMs": 1419
+    },
+    {
+     "text": "your",
+     "startMs": 1419,
+     "endMs": 1637
+    },
+    {
+     "text": "product",
+     "startMs": 1755,
+     "endMs": 2101
+    },
+    {
+     "text": "video",
+     "startMs": 2101,
+     "endMs": 2438
+    },
+    {
+     "text": "in",
+     "startMs": 2527,
+     "endMs": 2596
+    },
+    {
+     "text": "your",
+     "startMs": 2596,
+     "endMs": 2873
+    },
+    {
+     "text": "repository",
+     "startMs": 2873,
+     "endMs": 3743
+    },
+    {
+     "text": "right",
+     "startMs": 3773,
+     "endMs": 4030
+    },
+    {
+     "text": "next",
+     "startMs": 4030,
+     "endMs": 4267
+    },
+    {
+     "text": "to",
+     "startMs": 4267,
+     "endMs": 4386
+    },
+    {
+     "text": "your",
+     "startMs": 4386,
+     "endMs": 4623
+    },
+    {
+     "text": "code",
+     "startMs": 4623,
+     "endMs": 4831
+    }
+   ]
+  },
+  {
+   "text": "First, it reads your code and docs.",
+   "startMs": 5356,
+   "endMs": 8336,
+   "words": [
+    {
+     "text": "First",
+     "startMs": 5712,
+     "endMs": 6029
+    },
+    {
+     "text": "it",
+     "startMs": 6029,
+     "endMs": 6099
+    },
+    {
+     "text": "reads",
+     "startMs": 6416,
+     "endMs": 6533
+    },
+    {
+     "text": "your",
+     "startMs": 6533,
+     "endMs": 6827
+    },
+    {
+     "text": "code",
+     "startMs": 6827,
+     "endMs": 7108
+    },
+    {
+     "text": "and",
+     "startMs": 7155,
+     "endMs": 7331
+    },
+    {
+     "text": "docs",
+     "startMs": 7331,
+     "endMs": 7824
+    }
+   ]
+  },
+  {
+   "text": "That way, it gets your features right, and you don't have to explain them.",
+   "startMs": 8336,
+   "endMs": 12420,
+   "words": [
+    {
+     "text": "That",
+     "startMs": 8685,
+     "endMs": 8841
+    },
+    {
+     "text": "way",
+     "startMs": 8841,
+     "endMs": 9133
+    },
+    {
+     "text": "it",
+     "startMs": 9143,
+     "endMs": 9153
+    },
+    {
+     "text": "gets",
+     "startMs": 9406,
+     "endMs": 9533
+    },
+    {
+     "text": "your",
+     "startMs": 9533,
+     "endMs": 9776
+    },
+    {
+     "text": "features",
+     "startMs": 9776,
+     "endMs": 10292
+    },
+    {
+     "text": "right",
+     "startMs": 10292,
+     "endMs": 10711
+    },
+    {
+     "text": "and",
+     "startMs": 10721,
+     "endMs": 10828
+    },
+    {
+     "text": "you",
+     "startMs": 10828,
+     "endMs": 10945
+    },
+    {
+     "text": "don't",
+     "startMs": 10945,
+     "endMs": 11121
+    },
+    {
+     "text": "have",
+     "startMs": 11208,
+     "endMs": 11296
+    },
+    {
+     "text": "to",
+     "startMs": 11296,
+     "endMs": 11374
+    },
+    {
+     "text": "explain",
+     "startMs": 11374,
+     "endMs": 11656
+    },
+    {
+     "text": "them",
+     "startMs": 11656,
+     "endMs": 11861
+    }
+   ]
+  },
+  {
+   "text": "When your feature changes, you ask it to update the video.",
+   "startMs": 12420,
+   "endMs": 16096,
+   "words": [
+    {
+     "text": "When",
+     "startMs": 12767,
+     "endMs": 12893
+    },
+    {
+     "text": "your",
+     "startMs": 12893,
+     "endMs": 13010
+    },
+    {
+     "text": "feature",
+     "startMs": 13126,
+     "endMs": 13485
+    },
+    {
+     "text": "changes",
+     "startMs": 13485,
+     "endMs": 14000
+    },
+    {
+     "text": "you",
+     "startMs": 14106,
+     "endMs": 14194
+    },
+    {
+     "text": "ask",
+     "startMs": 14194,
+     "endMs": 14388
+    },
+    {
+     "text": "it",
+     "startMs": 14388,
+     "endMs": 14504
+    },
+    {
+     "text": "to",
+     "startMs": 14514,
+     "endMs": 14630
+    },
+    {
+     "text": "update",
+     "startMs": 14689,
+     "endMs": 14999
+    },
+    {
+     "text": "the",
+     "startMs": 15057,
+     "endMs": 15222
+    },
+    {
+     "text": "video",
+     "startMs": 15222,
+     "endMs": 15562
+    }
+   ]
+  },
+  {
+   "text": "It changes only the scenes that need it, so you never start over.",
+   "startMs": 16096,
+   "endMs": 20204,
+   "words": [
+    {
+     "text": "It",
+     "startMs": 16442,
+     "endMs": 16472
+    },
+    {
+     "text": "changes",
+     "startMs": 16472,
+     "endMs": 16930
+    },
+    {
+     "text": "only",
+     "startMs": 16930,
+     "endMs": 17194
+    },
+    {
+     "text": "the",
+     "startMs": 17194,
+     "endMs": 17387
+    },
+    {
+     "text": "scenes",
+     "startMs": 17387,
+     "endMs": 17783
+    },
+    {
+     "text": "that",
+     "startMs": 17783,
+     "endMs": 18047
+    },
+    {
+     "text": "need",
+     "startMs": 18047,
+     "endMs": 18250
+    },
+    {
+     "text": "it",
+     "startMs": 18341,
+     "endMs": 18575
+    },
+    {
+     "text": "so",
+     "startMs": 18616,
+     "endMs": 18677
+    },
+    {
+     "text": "you",
+     "startMs": 18687,
+     "endMs": 18829
+    },
+    {
+     "text": "never",
+     "startMs": 18829,
+     "endMs": 19083
+    },
+    {
+     "text": "start",
+     "startMs": 19093,
+     "endMs": 19357
+    },
+    {
+     "text": "over",
+     "startMs": 19357,
+     "endMs": 19611
+    }
+   ]
+  },
+  {
+   "text": "It also saves every change to git as you go.",
+   "startMs": 20204,
+   "endMs": 23472,
+   "words": [
+    {
+     "text": "It",
+     "startMs": 20552,
+     "endMs": 20609
+    },
+    {
+     "text": "also",
+     "startMs": 20609,
+     "endMs": 20896
+    },
+    {
+     "text": "saves",
+     "startMs": 20896,
+     "endMs": 21230
+    },
+    {
+     "text": "every",
+     "startMs": 21325,
+     "endMs": 21602
+    },
+    {
+     "text": "change",
+     "startMs": 21602,
+     "endMs": 22013
+    },
+    {
+     "text": "to",
+     "startMs": 22070,
+     "endMs": 22175
+    },
+    {
+     "text": "git",
+     "startMs": 22175,
+     "endMs": 22385
+    },
+    {
+     "text": "as",
+     "startMs": 22385,
+     "endMs": 22528
+    },
+    {
+     "text": "you",
+     "startMs": 22528,
+     "endMs": 22729
+    },
+    {
+     "text": "go",
+     "startMs": 22738,
+     "endMs": 22910
+    }
+   ]
+  },
+  {
+   "text": "So you can always go back to a version you liked.",
+   "startMs": 23472,
+   "endMs": 26452,
+   "words": [
+    {
+     "text": "So",
+     "startMs": 23818,
+     "endMs": 23857
+    },
+    {
+     "text": "you",
+     "startMs": 23857,
+     "endMs": 24025
+    },
+    {
+     "text": "can",
+     "startMs": 24094,
+     "endMs": 24330
+    },
+    {
+     "text": "always",
+     "startMs": 24330,
+     "endMs": 24793
+    },
+    {
+     "text": "go",
+     "startMs": 24793,
+     "endMs": 24950
+    },
+    {
+     "text": "back",
+     "startMs": 24950,
+     "endMs": 25256
+    },
+    {
+     "text": "to",
+     "startMs": 25256,
+     "endMs": 25413
+    },
+    {
+     "text": "a",
+     "startMs": 25413,
+     "endMs": 25492
+    },
+    {
+     "text": "version",
+     "startMs": 25492,
+     "endMs": 25728
+    },
+    {
+     "text": "you",
+     "startMs": 25935,
+     "endMs": 25935
+    },
+    {
+     "text": "liked",
+     "startMs": 25935,
+     "endMs": 25935
+    }
+   ]
+  },
+  {
+   "text": "Your video stays next to your code, and stays up to date with it.",
+   "startMs": 26452,
+   "endMs": 31820,
+   "words": [
+    {
+     "text": "Your",
+     "startMs": 26802,
+     "endMs": 26958
+    },
+    {
+     "text": "video",
+     "startMs": 26987,
+     "endMs": 27300
+    },
+    {
+     "text": "stays",
+     "startMs": 27300,
+     "endMs": 27632
+    },
+    {
+     "text": "next",
+     "startMs": 27632,
+     "endMs": 27895
+    },
+    {
+     "text": "to",
+     "startMs": 27895,
+     "endMs": 28022
+    },
+    {
+     "text": "your",
+     "startMs": 28022,
+     "endMs": 28276
+    },
+    {
+     "text": "code",
+     "startMs": 28276,
+     "endMs": 28676
+    },
+    {
+     "text": "and",
+     "startMs": 28676,
+     "endMs": 28823
+    },
+    {
+     "text": "stays",
+     "startMs": 28881,
+     "endMs": 29086
+    },
+    {
+     "text": "up",
+     "startMs": 29086,
+     "endMs": 29125
+    },
+    {
+     "text": "to",
+     "startMs": 29223,
+     "endMs": 29281
+    },
+    {
+     "text": "date",
+     "startMs": 29281,
+     "endMs": 29447
+    },
+    {
+     "text": "with",
+     "startMs": 29486,
+     "endMs": 29682
+    },
+    {
+     "text": "it",
+     "startMs": 29691,
+     "endMs": 29789
+    }
+   ]
+  }
+ ]
+}
