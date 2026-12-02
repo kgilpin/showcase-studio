@@ -41,14 +41,42 @@ function Thumb({
       />
       {kind === "title" && (
         <g>
-          <rect x={w * 0.25} y={h * 0.36} width={w * 0.5} height={h * 0.12} rx={h * 0.06} fill="#e8e8ea" />
-          <rect x={w * 0.33} y={h * 0.58} width={w * 0.34} height={h * 0.07} rx={h * 0.035} fill="#8b8d98" />
+          <rect
+            x={w * 0.25}
+            y={h * 0.36}
+            width={w * 0.5}
+            height={h * 0.12}
+            rx={h * 0.06}
+            fill="#e8e8ea"
+          />
+          <rect
+            x={w * 0.33}
+            y={h * 0.58}
+            width={w * 0.34}
+            height={h * 0.07}
+            rx={h * 0.035}
+            fill="#8b8d98"
+          />
         </g>
       )}
       {kind === "end" && (
         <g>
-          <rect x={w * 0.3} y={h * 0.3} width={w * 0.4} height={h * 0.1} rx={h * 0.05} fill="#e8e8ea" />
-          <rect x={w * 0.34} y={h * 0.54} width={w * 0.32} height={h * 0.18} rx={h * 0.09} fill="var(--primary)" />
+          <rect
+            x={w * 0.3}
+            y={h * 0.3}
+            width={w * 0.4}
+            height={h * 0.1}
+            rx={h * 0.05}
+            fill="#e8e8ea"
+          />
+          <rect
+            x={w * 0.34}
+            y={h * 0.54}
+            width={w * 0.32}
+            height={h * 0.18}
+            rx={h * 0.09}
+            fill="var(--primary)"
+          />
         </g>
       )}
       {kind === "jump" && (
@@ -67,7 +95,14 @@ function Thumb({
       )}
       {fuel && w >= 200 && (
         <g className={fuelCls}>
-          <rect x={w * 0.52} y={h * 0.68} width={w * 0.42} height={h * 0.22} rx={h * 0.11} fill="#f5b942" />
+          <rect
+            x={w * 0.52}
+            y={h * 0.68}
+            width={w * 0.42}
+            height={h * 0.22}
+            rx={h * 0.11}
+            fill="#f5b942"
+          />
           <text
             x={w * 0.73}
             y={h * 0.79}
@@ -81,12 +116,28 @@ function Thumb({
           </text>
         </g>
       )}
-      {fuel && w < 200 && <circle className={fuelCls} cx={w * 0.8} cy={h * 0.78} r={h * 0.11} fill="#f5b942" />}
+      {fuel && w < 200 && (
+        <circle className={fuelCls} cx={w * 0.8} cy={h * 0.78} r={h * 0.11} fill="#f5b942" />
+      )}
     </g>
   );
 }
 
-function Pill({ x, y, w, h = 48, text, cls }: { x: number; y: number; w: number; h?: number; text: string; cls?: string }) {
+function Pill({
+  x,
+  y,
+  w,
+  h = 48,
+  text,
+  cls,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h?: number;
+  text: string;
+  cls?: string;
+}) {
   return (
     <g className={cls}>
       <rect x={x} y={y} width={w} height={h} rx={h / 2} fill="var(--primary)" />
@@ -137,7 +188,17 @@ export default function FeatureChange() {
         <Thumb x={70} y={420} w={270} kind="title" />
         <Thumb x={365} y={420} w={270} kind="jump" fuel fuelCls="boc-upd" />
         <Thumb x={660} y={420} w={270} kind="end" />
-        <rect className="boc-upd" x={365} y={420} width={270} height={167.4} rx={18.9} fill="none" stroke="var(--primary)" strokeWidth={7} />
+        <rect
+          className="boc-upd"
+          x={365}
+          y={420}
+          width={270}
+          height={167.4}
+          rx={18.9}
+          fill="none"
+          stroke="var(--primary)"
+          strokeWidth={7}
+        />
         <g fill="var(--support)" fontSize={30} textAnchor="middle">
           <text x={205} y={636}>
             title

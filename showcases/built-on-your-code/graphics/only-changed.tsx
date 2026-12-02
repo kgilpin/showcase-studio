@@ -46,14 +46,42 @@ function Thumb({
       />
       {kind === "title" && (
         <g>
-          <rect x={w * 0.25} y={h * 0.36} width={w * 0.5} height={h * 0.12} rx={h * 0.06} fill="#e8e8ea" />
-          <rect x={w * 0.33} y={h * 0.58} width={w * 0.34} height={h * 0.07} rx={h * 0.035} fill="#8b8d98" />
+          <rect
+            x={w * 0.25}
+            y={h * 0.36}
+            width={w * 0.5}
+            height={h * 0.12}
+            rx={h * 0.06}
+            fill="#e8e8ea"
+          />
+          <rect
+            x={w * 0.33}
+            y={h * 0.58}
+            width={w * 0.34}
+            height={h * 0.07}
+            rx={h * 0.035}
+            fill="#8b8d98"
+          />
         </g>
       )}
       {kind === "end" && (
         <g>
-          <rect x={w * 0.3} y={h * 0.3} width={w * 0.4} height={h * 0.1} rx={h * 0.05} fill="#e8e8ea" />
-          <rect x={w * 0.34} y={h * 0.54} width={w * 0.32} height={h * 0.18} rx={h * 0.09} fill="var(--primary)" />
+          <rect
+            x={w * 0.3}
+            y={h * 0.3}
+            width={w * 0.4}
+            height={h * 0.1}
+            rx={h * 0.05}
+            fill="#e8e8ea"
+          />
+          <rect
+            x={w * 0.34}
+            y={h * 0.54}
+            width={w * 0.32}
+            height={h * 0.18}
+            rx={h * 0.09}
+            fill="var(--primary)"
+          />
         </g>
       )}
       {kind === "jump" && (
@@ -72,7 +100,14 @@ function Thumb({
       )}
       {fuel && w >= 200 && (
         <g className={fuelCls}>
-          <rect x={w * 0.52} y={h * 0.68} width={w * 0.42} height={h * 0.22} rx={h * 0.11} fill="#f5b942" />
+          <rect
+            x={w * 0.52}
+            y={h * 0.68}
+            width={w * 0.42}
+            height={h * 0.22}
+            rx={h * 0.11}
+            fill="#f5b942"
+          />
           <text
             x={w * 0.73}
             y={h * 0.79}
@@ -86,12 +121,28 @@ function Thumb({
           </text>
         </g>
       )}
-      {fuel && w < 200 && <circle className={fuelCls} cx={w * 0.8} cy={h * 0.78} r={h * 0.11} fill="#f5b942" />}
+      {fuel && w < 200 && (
+        <circle className={fuelCls} cx={w * 0.8} cy={h * 0.78} r={h * 0.11} fill="#f5b942" />
+      )}
     </g>
   );
 }
 
-function Pill({ x, y, w, h = 48, text, cls }: { x: number; y: number; w: number; h?: number; text: string; cls?: string }) {
+function Pill({
+  x,
+  y,
+  w,
+  h = 48,
+  text,
+  cls,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h?: number;
+  text: string;
+  cls?: string;
+}) {
   return (
     <g className={cls}>
       <rect x={x} y={y} width={w} height={h} rx={h / 2} fill="var(--primary)" />
@@ -113,8 +164,25 @@ function Pill({ x, y, w, h = 48, text, cls }: { x: number; y: number; w: number;
 function Part({ y, name, what, cls }: { y: number; name: string; what: string; cls: string }) {
   return (
     <g className={cls}>
-      <rect x={70} y={y} width={940} height={130} rx={28} fill="var(--muted)" stroke="var(--border)" strokeWidth={3} />
-      <circle cx={140} cy={y + 65} r={32} fill="#34d399" fillOpacity={0.18} stroke="#34d399" strokeWidth={4} />
+      <rect
+        x={70}
+        y={y}
+        width={940}
+        height={130}
+        rx={28}
+        fill="var(--muted)"
+        stroke="var(--border)"
+        strokeWidth={3}
+      />
+      <circle
+        cx={140}
+        cy={y + 65}
+        r={32}
+        fill="#34d399"
+        fillOpacity={0.18}
+        stroke="#34d399"
+        strokeWidth={4}
+      />
       <path
         d={`M124 ${y + 66} l 12 12 l 21 -25`}
         fill="none"
@@ -123,10 +191,24 @@ function Part({ y, name, what, cls }: { y: number; name: string; what: string; c
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <text x={204} y={y + 65} dominantBaseline="central" fill="var(--foreground)" fontSize={52} fontWeight={700}>
+      <text
+        x={204}
+        y={y + 65}
+        dominantBaseline="central"
+        fill="var(--foreground)"
+        fontSize={52}
+        fontWeight={700}
+      >
         {name}
       </text>
-      <text x={970} y={y + 65} textAnchor="end" dominantBaseline="central" fill="var(--support)" fontSize={42}>
+      <text
+        x={970}
+        y={y + 65}
+        textAnchor="end"
+        dominantBaseline="central"
+        fill="var(--support)"
+        fontSize={42}
+      >
         {what}
       </text>
     </g>
@@ -154,20 +236,36 @@ export default function OnlyChanged() {
         preserveAspectRatio="xMidYMid meet"
       >
         <g transform="translate(0 86)">
-        <Thumb x={170} y={250} w={740} kind="jump" fuel />
-        <rect x={170} y={250} width={740} height={458.8} rx={51.8} fill="none" stroke="var(--primary)" strokeWidth={9} />
-        <text x={540} y={790} textAnchor="middle" fill="var(--foreground)" fontSize={52} fontWeight={600}>
-          making a jump
-        </text>
+          <Thumb x={170} y={250} w={740} kind="jump" fuel />
+          <rect
+            x={170}
+            y={250}
+            width={740}
+            height={458.8}
+            rx={51.8}
+            fill="none"
+            stroke="var(--primary)"
+            strokeWidth={9}
+          />
+          <text
+            x={540}
+            y={790}
+            textAnchor="middle"
+            fill="var(--foreground)"
+            fontSize={52}
+            fontWeight={600}
+          >
+            making a jump
+          </text>
 
-        <Part y={850} name="caption" what="“…cost fuel.”" cls="boc-p1" />
-        <Part y={1000} name="picture" what="shows the cost" cls="boc-p2" />
-        <Part y={1150} name="voice" what="this line only" cls="boc-p3" />
+          <Part y={850} name="caption" what="“…cost fuel.”" cls="boc-p1" />
+          <Part y={1000} name="picture" what="shows the cost" cls="boc-p2" />
+          <Part y={1150} name="voice" what="this line only" cls="boc-p3" />
 
-        <line x1={70} y1={1326} x2={1010} y2={1326} stroke="var(--border)" strokeWidth={3} />
-        <Thumb x={70} y={1362} w={220} kind="title" dim />
-        <Thumb x={320} y={1362} w={220} kind="end" dim />
-        <Pill cls="boc-rest" x={640} y={1394} w={330} h={72} text="untouched" />
+          <line x1={70} y1={1326} x2={1010} y2={1326} stroke="var(--border)" strokeWidth={3} />
+          <Thumb x={70} y={1362} w={220} kind="title" dim />
+          <Thumb x={320} y={1362} w={220} kind="end" dim />
+          <Pill cls="boc-rest" x={640} y={1394} w={330} h={72} text="untouched" />
         </g>
       </svg>
     </div>
