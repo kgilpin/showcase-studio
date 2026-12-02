@@ -24,13 +24,14 @@ const addLibraryTemplate = (file, text) => {
 };
 
 describe("the shipped templates", () => {
-  it("are the six shipped templates, all readable", () => {
+  it("are the seven shipped templates, all readable", () => {
     const { templates, problems } = listTemplates(library);
     expect(problems).toEqual([]);
     expect(templates.map((t) => t.id)).toEqual([
       "code-change",
       "code-issue",
       "feature-explainer",
+      "feature-tour",
       "how-to",
       "product-launch",
       "worked-example",
@@ -83,6 +84,7 @@ describe("a library's own templates", () => {
       "code-change:studio",
       "code-issue:studio",
       "feature-explainer:studio",
+      "feature-tour:studio",
       "how-to:library",
       "product-launch:studio",
       "worked-example:studio",
@@ -100,7 +102,7 @@ describe("a library's own templates", () => {
     addLibraryTemplate("Capital.yaml", "name: Capital\n");
     addLibraryTemplate("odd-check.yaml", "name: Odd\ntitleCheck: vibes\n");
     const { templates, problems } = listTemplates(library);
-    expect(templates).toHaveLength(6);
+    expect(templates).toHaveLength(7);
     expect(problems).toHaveLength(7);
     expect(problems.join("\n")).toContain("odd-check.yaml: titleCheck must be screen or story");
     expect(problems.join("\n")).toContain("meta.captionStyle can't be set by a template");

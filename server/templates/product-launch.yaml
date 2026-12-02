@@ -18,7 +18,9 @@ guidance: |
     back to the promise. Use the strongest first. Two is fine; never more
     than three. They are separate features, not several results of one
     feature: for one feature that finds several things, use the
-    worked-example template.
+    worked-example template. For a few features of a product the viewer
+    already knows, with no problem and no promise, use the feature-tour
+    template.
   - who: who it is for, so the right viewer knows it is them.
   - end: where to get it, the price if it is free or simple, and a cta.
 

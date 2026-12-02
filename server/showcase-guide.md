@@ -305,6 +305,8 @@ Before you write anything for a new showcase:
 
        What does it introduce?
        ├─ a whole product, new to the viewer ──────────► product-launch
+       ├─ a few features of a product the viewer knows ► feature-tour
+       │  (a section of its website, a release's highlights)
        ├─ one task, step by step ──────────────────────► how-to
        ├─ a problem in the code (an issue) ────────────► code-issue
        ├─ a change to the code (a PR, branch, commit) ─► code-change
@@ -313,7 +315,7 @@ Before you write anything for a new showcase:
             ├─ as soon as you see it used ─────────────► feature-explainer
             └─ by what it finds or prevents ───────────► worked-example
 
-   A feature that finds several things (bugs, mistakes, slow steps) is still one feature: a worked example follows the clearest of them. A library's own templates aren't on the chart: read their descriptions.
+   A feature that finds several things (bugs, mistakes, slow steps) is still one feature: a worked example follows the clearest of them. A product launch sells a new product; a feature tour explains features of one the viewer already knows, with no problem scene. A library's own templates aren't on the chart: read their descriptions.
 2. Ask where the video will go, in the same round of questions when your tool takes several:
 
        TikTok, Instagram or YouTube Shorts      view: tiktok   (9:16)
@@ -321,6 +323,19 @@ Before you write anything for a new showcase:
        App Store screenshots                    view: screens
 
    list_templates' views.suggested is the view most of this library's showcases use: offer it first. With none, offer no default.
+
+   In the same round, ask what the code can't tell you. These are about what the video is for, not about how the feature works:
+
+       Question                                         Skip it when
+       Is there text the video has to follow?           the user already gave it (a screenshot of a
+       (a website section, release notes)               website section counts): read its points back
+       Should it open with the problem, or just say     the template has no problem scene
+       what each feature does?
+       Which showcase should it match?                  the library has no other showcase
+
+   For the last one, look at the library's showcases yourself first, and offer the ones with the same view and about the same length, plus "none". Before you write the outline, read the one the user picks: how many scenes it has, how much each scene explains, and what its pictures look like.
+
+   When the user gives text the video has to follow, its points become the scenes, in its order, under its headings. Quote it in meta.notes.
 3. For a template: create_showcase {name, template: <id>, view, audience, goal}. Pass audience and goal whenever the user has said who watches the video and what it is for: audience in their words, goal as persuade, explain, teach or report. They go in meta.audience and meta.goal, so every later session knows who the script is for. The showcase gets meta.view, meta.targetMs and meta.sceneMaxMs (not for view embed: a regular YouTube video has no length limits unless the user gives one, or the template is written for 4:3), meta.template and the template's starting scenes, each with a note saying what it is for. The result carries the template's guidance and its good and bad titles and captions: follow them while you write.
 4. For "other": ask the user one more question, what the video is for, then create_showcase {name, template: "other", purpose: <their answer>, view, audience, goal}. It starts with one scene, and the answer goes in meta.notes.
 
@@ -329,7 +344,7 @@ Then write the outline (see "A new showcase: outline first" below): replace each
 A showcase whose meta.template names a template keeps that template's guidance: when you pick up work on one in a new session, call list_templates {id} for it before you change the script.
 
 Where templates come from:
-- The studio ships a few (feature-explainer, worked-example, product-launch, how-to, code-issue, code-change). They update when the app does.
+- The studio ships a few (feature-explainer, feature-tour, worked-example, product-launch, how-to, code-issue, code-change). They update when the app does.
 - A library adds its own as <library>/showcase_templates/<id>.yaml, beside showcase_settings.yaml, so a team keeps them in git. One with the same id as a shipped template replaces it. The file holds name, description, meta (targetMs, sceneMaxMs, view only), guidance (text), titles {good: [...], bad: [...]}, captions {good: [...], bad: [...]}, titleCheck (screen or story) and scenes (a list written into showcase.yaml as it is). Copy a shipped one from list_templates {id} as a start. A file with a problem is left out of the list and named in its problems.
 
 ## A new showcase: outline first
@@ -345,7 +360,7 @@ An outline is an ordinary showcase.yaml. Each scene has only:
 - id and theme (the theme tells the reader what kind of slide it will be: a statement, a phone screen, a wide panel, footage)
 - title (what the slide will show on screen; leave it out on footage)
 - eyebrow (the section the scene belongs to, or for a worked example the step in the case; the template's starting scenes show which)
-- note: one line on what the scene shows and why it is there
+- note: one line on what the scene shows and why it is there. Describe the picture concretely enough to disagree with: "a prompt asking to update the video, then one of three scenes marked updated", not "point 2". The user reviews the picture through this line; a vague note lets a wrong picture through to the build.
 
 No captions and no media. The linter doesn't warn about a scene with no captions or media, so validate stays clean, and the script page marks the showcase "Outline, waiting for your review" until a scene has either.
 
@@ -375,7 +390,7 @@ meta.goal says what the video has to do: persuade the viewer to want it, explain
 
 Opening
 - Open with a title scene: a statement slide with the name of the product, feature, task, issue or change, and one line on what it does. Add one when the template has none.
-- Then the background a newcomer needs before the feature makes sense: the problem, and where the feature fits.
+- Then the background a newcomer needs before the feature makes sense: the problem, and where the feature fits. Leave the problem out when the template has no problem scene, or the user said the video explains rather than persuades.
 
 Plain facts
 - State facts plainly, for a technical viewer. No teasers: no questions to the viewer ("Ever lost a receipt?"), no "what if", and no holding back the name or the point for a reveal.
@@ -448,6 +463,7 @@ Check the titles
 Content
 - Show how to use the feature (what to type, what comes back), not how it works inside.
 - Every command on screen is one a user would really type.
+- Show each step the way the viewer really does it. In each scene's note, say who does the step: the viewer in the app, the viewer asking their AI agent, or the viewer typing a command. Don't draw a terminal or a command for something the product or the agent does for them: a git log on screen says the viewer runs git.
 - Captions describe what is visible. Check them again after a picture is cropped or replaced.
 
 ## Scene notes
