@@ -54,8 +54,10 @@ scenes:
     title: You check the outline first
     captions:
       - text: Before it builds anything, it shows you an outline of the video.
+        durationMs: 3916
       - id: fix
         text: You can see what it understood, and fix anything it got wrong.
+        durationMs: 3892
     media:
       kind: graphic
       graphic: outline
@@ -80,8 +82,10 @@ scenes:
     title: Only the changed scene is redone
     captions:
       - text: Here, one scene gets a new caption, a new picture and a new voice line.
+        durationMs: 4876
       - id: rest
         text: Everything else in the video stays exactly as it was.
+        durationMs: 3508
     media:
       kind: graphic
       graphic: only-changed
@@ -95,7 +99,7 @@ scenes:
         durationMs: 3268
       - id: who
         text: Each one says what changed, and who changed it.
-        durationMs: 2980
+        durationMs: 3436
     media:
       kind: graphic
       graphic: history
@@ -106,8 +110,10 @@ scenes:
     title: Ask to go back
     captions:
       - text: To go back to a version you liked, you just ask.
+        durationMs: 3244
       - id: kept
         text: It restores that version as a new change, so nothing is ever lost.
+        durationMs: 4468
     media:
       kind: graphic
       graphic: go-back
