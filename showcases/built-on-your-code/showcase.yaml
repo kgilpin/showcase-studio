@@ -25,6 +25,11 @@ meta:
   embedCaptions: true
   captionStyle: karaoke
 
+publish:
+  caption: Showcase Studio makes your product video inside your repository. It reads your code and docs to write the script, shows you an outline before it builds anything, and redoes only the scenes that change when your feature does. Every change is saved to git, so you can ask to go back to any version.
+  hashtags: [ showcasestudio, claudecode, videomarketing, indiedev ]
+  title: "Built on your code: product videos that keep up with your app"
+
 scenes:
   - id: title
     theme: statement
