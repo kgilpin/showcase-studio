@@ -1,13 +1,64 @@
 meta:
   title: Built on your code
-  description: Describe Built on your code in a sentence.
+  description: Showcase Studio keeps your product video in your repository, so it is written from your code and changes when your app does.
   loop: true
+  view: embed
+  template: feature-explainer
+  targetMs: 45000
+  sceneMaxMs: 8000
+  notes: |-
+    Outline, from the "Built on your code" section of the marketing site (the screenshot the user gave).
+
+    What exists already: most product videos are made in a video editor, apart from the code. They are written from memory and go out of date when the app changes.
+
+    What is different here: a showcase is a folder of plain files inside the app's own repository. So your AI agent reads the code and docs before it writes the script, a new feature is one more scene in showcase.yaml, and the studio commits each change to git.
+
+    The one example through the whole video: a repository called your-app, with src/, README.md and showcases/launch/showcase.yaml. The app ships a feature called jump gates, the user asks for a scene about it, and git log shows "add jump gates" above "first cut".
+
+    Pictures: each middle scene gets a drawn graphic of that file tree and terminal, one point per slide, not the whole site section at once.
 
 scenes:
-  - id: intro
+  - id: title
     theme: statement
     title: Built on your code
-    captions:
-      - text: Replace this narration with your opening line.
+    captions: []
     media:
       kind: none
+    eyebrow: Title
+    support: Showcase Studio makes your product video inside your repository.
+    note: Names the feature and says what it does in one line.
+  - id: problem
+    theme: statement
+    eyebrow: Problem
+    title: A product video goes out of date when the app changes
+    note: "The problem: a video made in an editor is separate from the code, so it describes the app from memory and falls behind after the next release."
+  - id: folder
+    theme: console
+    eyebrow: Feature
+    title: A showcase is a folder in your repository
+    note: "Graphic: the your-app file tree, with showcases/launch/showcase.yaml beside src/ and README.md. Shows that the video is plain files next to the code."
+  - id: reads-code
+    theme: console
+    eyebrow: Feature
+    title: The script is written from your code and docs
+    note: "Graphic: the same tree, with src/ and README.md marked as what gets read, and lines of the script coming out. Point 1 of the site section: the script describes the features correctly."
+  - id: new-scene
+    theme: console
+    eyebrow: How
+    title: Ask for a scene about what you just shipped
+    note: 'Graphic: a plain prompt asking for a scene about jump gates, then "+ scene: jump-gates" appearing under showcase.yaml. Point 2: the video changes to match, with no starting over.'
+  - id: history
+    theme: console
+    eyebrow: Payoff
+    title: Every change is saved to git
+    note: 'Graphic: git log --oneline showing "add jump gates" above "first cut". Point 3: you can go back to any version.'
+  - id: end
+    theme: statement
+    eyebrow: End
+    title: Showcase Studio
+    support: Product videos that live with your code.
+    cta:
+      label: showcasestudio.dev
+      url: https://showcasestudio.dev
+      kind: link
+    note: The product name and where to get it.
