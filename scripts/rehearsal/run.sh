@@ -7,7 +7,8 @@
 #       (--source <checkout> | --app <Showcase Studio.app>) [--out <folder>]
 #
 #   scenario   a folder under rehearsal/scenarios/ (brief.md, inputs.txt,
-#              rubric.yaml, settings.yaml)
+#              rubric.yaml, settings.yaml, and optionally library/: showcases
+#              the scratch library starts with)
 #   run-name   names the run folder: <out>/<scenario>/<run-name>/
 #   --inputs   where the scenario's raw files are (a showcase's assets
 #              folder, say); inputs.txt lists the ones to copy
@@ -54,6 +55,9 @@ run="$out/$scenario/$name"
 rm -rf "$run"
 mkdir -p "$run/library/raw"
 cp "$dir/settings.yaml" "$run/library/showcase_settings.yaml"
+# Showcases the library already holds, when the scenario needs some (one
+# for the session to match, say). Never the showcase under test.
+[ -d "$dir/library" ] && cp -R "$dir/library/." "$run/library/"
 while IFS= read -r file; do
   [ -n "$file" ] || continue
   case "$file" in \#*) continue ;; esac
