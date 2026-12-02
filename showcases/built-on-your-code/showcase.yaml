@@ -20,6 +20,7 @@ meta:
 
     Pictures: each of the three points gets a drawn graphic of that file tree and terminal, one point per slide.
   view: embed
+  voiceover: { polly: { voice: Matthew, engine: generative }, track: voiceover }
 
 scenes:
   - id: title
