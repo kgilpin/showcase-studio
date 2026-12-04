@@ -13,7 +13,7 @@ meta:
 
     1. Made to order. Ask for a diagram, a chart or an animation, and it appears in the video. Shown: your AI agent draws a diagram you asked for, then changes it when you ask again.
     2. In your style. Graphics use the same colors and fonts as the rest of the video. Shown: the diagram's colors and font come from the video's theme, and change when the theme does.
-    3. Integrated with your media. Custom graphics are overlaid on your screenshots and video, with perfect placement and timing. Shown: a real overlay on a real screenshot, a ring and a label that appear as the caption naming them starts.
+    3. Integrated with your media. Custom graphics are overlaid on your screenshots and video, with perfect placement and timing. Shown: a real overlay on a real screenshot, a ring and a label that appear as the caption mentioning them starts.
 
     Structure (the user's decision, 4 December 2026): one scene per bullet, each shown working, instead of the feature-tour template's claim scene followed by a how-it-works scene. The page already prints the bullets beside the video, so the video's job is to show them working, not to repeat them. Point titles say what the slide shows rather than repeating the site's headings (a fresh reader couldn't tell what "Made to order", "In your style" or "Integrated with your media" would show); the headings are the eyebrows.
 
@@ -21,11 +21,11 @@ meta:
 
     No problem scene: this is for the product's own website, and it explains rather than persuades.
 
-    The one example through the whole video is NOVA, the space strategy game in the nova showcase, and its jump gates, the same example as the site's picture for this section ("Circle the jump gate and label it"). Point 3 is the feature itself: NOVA's jump-gate screenshot (nova/assets/shot-jump-gate.png, copied here) with a real overlay graphic.
+    The one example through the whole video is NOVA, the space strategy game in the nova showcase, and its jump gates, the same example as the site's other pictures. Game words stay in the pictures, as labels, and out of the narration (the user's decision, 4 December 2026): a visitor is making a video of their own app, and a spoken game term pulls them away from the point. Point 3 is the feature itself: NOVA's jump-gate screenshot (nova/assets/shot-jump-gate.png, copied here) with a real overlay graphic.
 
     Layout: console slides, the title above a wide picture and the caption over its bottom. Points 1 and 2 are drawn graphics; point 3 is the NOVA screenshot. No screenshots of the studio (too fine to read).
 
-    Length: about 40 seconds. Voice: the same Polly voice as the Built on your code video (Matthew, generative), added once the captions are written.
+    Length: about 40 seconds. Voice: the same Polly voice as the Built on your code video (Matthew, generative).
   captionStyle: karaoke
   embedCaptions: true
   voiceover: { polly: { voice: Matthew, engine: generative }, track: voiceover }
@@ -89,8 +89,8 @@ scenes:
       - text: You can also put graphics on top of your own screenshots and clips.
         durationMs: 4060
       - id: ring
-        text: In this shot, a ring circles the jump gate the moment it's named.
-        durationMs: 4204
+        text: Here, a ring and a label point to one part of the screen, right as the voice mentions it.
+        durationMs: 5596
   - id: end
     theme: statement
     title: Showcase Studio

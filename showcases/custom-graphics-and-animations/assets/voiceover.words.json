@@ -434,146 +434,176 @@
    ]
   },
   {
-   "text": "In this shot, a ring circles the jump gate the moment it's named.",
+   "text": "Here, a ring and a label point to one part of the screen, right as the voice mentions it.",
    "startMs": 26784,
-   "endMs": 30988,
+   "endMs": 32380,
    "words": [
     {
-     "text": "In",
-     "startMs": 27130,
-     "endMs": 27151
-    },
-    {
-     "text": "this",
-     "startMs": 27151,
-     "endMs": 27401
-    },
-    {
-     "text": "shot",
-     "startMs": 27401,
-     "endMs": 27725
+     "text": "Here",
+     "startMs": 27138,
+     "endMs": 27346
     },
     {
      "text": "a",
-     "startMs": 27725,
-     "endMs": 27767
+     "startMs": 27505,
+     "endMs": 27505
     },
     {
      "text": "ring",
-     "startMs": 28059,
-     "endMs": 28080
+     "startMs": 27654,
+     "endMs": 27803
     },
     {
-     "text": "circles",
-     "startMs": 28080,
-     "endMs": 28508
+     "text": "and",
+     "startMs": 27803,
+     "endMs": 28022
+    },
+    {
+     "text": "a",
+     "startMs": 28022,
+     "endMs": 28091
+    },
+    {
+     "text": "label",
+     "startMs": 28091,
+     "endMs": 28468
+    },
+    {
+     "text": "point",
+     "startMs": 28468,
+     "endMs": 28776
+    },
+    {
+     "text": "to",
+     "startMs": 28846,
+     "endMs": 28995
+    },
+    {
+     "text": "one",
+     "startMs": 28995,
+     "endMs": 29203
+    },
+    {
+     "text": "part",
+     "startMs": 29213,
+     "endMs": 29412
+    },
+    {
+     "text": "of",
+     "startMs": 29511,
+     "endMs": 29660
     },
     {
      "text": "the",
-     "startMs": 28508,
-     "endMs": 28654
+     "startMs": 29660,
+     "endMs": 29858
     },
     {
-     "text": "jump",
-     "startMs": 28738,
-     "endMs": 28946
+     "text": "screen",
+     "startMs": 29888,
+     "endMs": 30494
     },
     {
-     "text": "gate",
-     "startMs": 28946,
-     "endMs": 29197
+     "text": "right",
+     "startMs": 30494,
+     "endMs": 30732
+    },
+    {
+     "text": "as",
+     "startMs": 30732,
+     "endMs": 30821
     },
     {
      "text": "the",
-     "startMs": 29197,
-     "endMs": 29385
+     "startMs": 30821,
+     "endMs": 30960
     },
     {
-     "text": "moment",
-     "startMs": 29385,
-     "endMs": 29750
+     "text": "voice",
+     "startMs": 30960,
+     "endMs": 31199
     },
     {
-     "text": "it's",
-     "startMs": 29750,
-     "endMs": 29980
+     "text": "mentions",
+     "startMs": 31199,
+     "endMs": 31616
     },
     {
-     "text": "named",
-     "startMs": 29980,
-     "endMs": 30439
+     "text": "it",
+     "startMs": 31616,
+     "endMs": 31844
     }
    ]
   },
   {
    "text": "So every idea in your video can have a graphic of its own.",
-   "startMs": 30988,
-   "endMs": 36332,
+   "startMs": 32380,
+   "endMs": 37724,
    "words": [
     {
      "text": "So",
-     "startMs": 31335,
-     "endMs": 31373
+     "startMs": 32727,
+     "endMs": 32765
     },
     {
      "text": "every",
-     "startMs": 31373,
-     "endMs": 31749
+     "startMs": 32765,
+     "endMs": 33141
     },
     {
      "text": "idea",
-     "startMs": 31749,
-     "endMs": 32047
+     "startMs": 33141,
+     "endMs": 33439
     },
     {
      "text": "in",
-     "startMs": 32047,
-     "endMs": 32191
+     "startMs": 33439,
+     "endMs": 33583
     },
     {
      "text": "your",
-     "startMs": 32191,
-     "endMs": 32480
+     "startMs": 33583,
+     "endMs": 33872
     },
     {
      "text": "video",
-     "startMs": 32480,
-     "endMs": 32865
+     "startMs": 33872,
+     "endMs": 34257
     },
     {
      "text": "can",
-     "startMs": 32865,
-     "endMs": 33086
+     "startMs": 34257,
+     "endMs": 34478
     },
     {
      "text": "have",
-     "startMs": 33086,
-     "endMs": 33384
+     "startMs": 34478,
+     "endMs": 34776
     },
     {
      "text": "a",
-     "startMs": 33384,
-     "endMs": 33452
+     "startMs": 34776,
+     "endMs": 34844
     },
     {
      "text": "graphic",
-     "startMs": 33452,
-     "endMs": 33971
+     "startMs": 34844,
+     "endMs": 35363
     },
     {
      "text": "of",
-     "startMs": 33971,
-     "endMs": 34067
+     "startMs": 35363,
+     "endMs": 35459
     },
     {
      "text": "its",
-     "startMs": 34250,
-     "endMs": 34250
+     "startMs": 35642,
+     "endMs": 35642
     },
     {
      "text": "own",
-     "startMs": 34250,
-     "endMs": 34250
+     "startMs": 35642,
+     "endMs": 35642
     }
    ]
   }
