@@ -987,6 +987,19 @@ describe("meta.set for the fields without a rule file of their own", () => {
     expect(() => set("source", { speed: 9 })).toThrow(/meta.source.speed: 9 is outside 0.5 to 2/);
   });
 
+  it("sets who the video is for and what it is for, and refuses a goal that isn't one", () => {
+    expect(set("audience", "  developers who already use the product ")).toContain(
+      "audience: developers who already use the product",
+    );
+    expect(set("goal", "teach")).toContain("goal: teach");
+    expect(
+      applySceneEdit(set("goal", "teach"), { field: "meta.set", name: "goal", value: null }),
+    ).toBe(DOC);
+    expect(() => set("goal", "inspire")).toThrow(
+      "meta.goal must be one of: persuade, explain, teach, report",
+    );
+  });
+
   it("sets meta.theme overrides and refuses a name theme.yaml doesn't have", () => {
     expect(set("theme", { primary: "#4ade80" })).toContain('primary: "#4ade80"');
     expect(() => set("theme", { glow: "red" })).toThrow(/glow/);

@@ -102,7 +102,7 @@ import { checkPublishEdit } from "../src/content/publish-rules.mjs";
 import { PLAYER_VIEWS } from "../src/lib/export-kinds.mjs";
 import { videoSpeedProblem } from "../src/content/timing.mjs";
 import { takeProblem } from "./build-plan.mjs";
-import { checkField, fieldSchema } from "../src/content/showcase-schema.mjs";
+import { checkField, fieldSchema, SHOWCASE_GOALS } from "../src/content/showcase-schema.mjs";
 
 const CAPTION_STYLES = ["chip", "karaoke", "reveal"];
 /* The brand mark sits in a corner — there is no banner position, and no
@@ -170,6 +170,10 @@ const META_FIELDS = {
    * last format picked. */
   view: { kind: "enum", values: PLAYER_VIEWS, removable: true },
   cover: { kind: "string", removable: true },
+  /* Who the video is for, and what it is meant to do (create_showcase
+   * writes both from the user's answers). */
+  audience: { kind: "string", removable: true },
+  goal: { kind: "enum", values: Object.keys(SHOWCASE_GOALS), removable: true },
   soundtrack: { kind: "map", map: { src: true, volume: false, sync: false }, removable: true },
   notes: { kind: "string", removable: true },
   /* A synthesized voiceover's settings (server/voiceover.mjs): one voice

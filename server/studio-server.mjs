@@ -964,8 +964,9 @@ add notes specific to this library below, and the studio won't touch them.
    *  and create_showcase). `template` is a video template's id
    *  (server/showcase-templates.mjs) or "other"; `purpose` is the user's
    *  answer to "what is this video for?"; `view` is where the user said
-   *  the video goes. The page passes none of them. */
-  function createShowcase(name, { template: templateId, purpose, view } = {}) {
+   *  the video goes; `audience` and `goal` say who watches it and what it
+   *  is meant to do. The page passes none of them. */
+  function createShowcase(name, { template: templateId, purpose, view, audience, goal } = {}) {
     /* Creating opens the new showcase, which would leave this one. */
     if (lock?.kind === "showcase") {
       return { ok: false, error: "This studio is locked to one showcase" };
@@ -993,7 +994,7 @@ add notes specific to this library below, and the studio won't touch them.
     mkdirSync(path.join(showcasesDir, id, "assets"), { recursive: true });
     writeFileSync(
       path.join(showcasesDir, id, "showcase.yaml"),
-      starterShowcaseYaml(title, { template, purpose, view }),
+      starterShowcaseYaml(title, { template, purpose, view, audience, goal }),
     );
     /* A --new studio is now locked to the showcase it created. */
     if (lock?.kind === "new") {

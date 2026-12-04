@@ -50,6 +50,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse, stringify } from "yaml";
 import { PLAYER_VIEWS, playerView } from "../src/lib/export-kinds.mjs";
+import { SHOWCASE_GOALS } from "../src/content/showcase-schema.mjs";
 
 export const SHIPPED_TEMPLATES_DIR = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -232,8 +233,11 @@ export function templateGuidance(template) {
  *  - a template: its meta settings, meta.template naming it, and its
  *    starting scenes
  *  `view` is where the user said the video goes (one of PLAYER_VIEWS);
- *  it wins over a library template's own meta.view. */
-export function starterShowcaseYaml(title, { template, purpose, view } = {}) {
+ *  it wins over a library template's own meta.view. `audience` and
+ *  `goal` are the user's answers to "who watches it?" and "what is it
+ *  for?" (one of SHOWCASE_GOALS), written as meta.audience and
+ *  meta.goal. */
+export function starterShowcaseYaml(title, { template, purpose, view, audience, goal } = {}) {
   const meta = {
     title,
     description: `Describe ${title} in a sentence.`,
@@ -258,6 +262,9 @@ export function starterShowcaseYaml(title, { template, purpose, view } = {}) {
   }
   const chosen = playerView(view);
   if (chosen) meta.view = chosen;
+  const watchers = String(audience ?? "").trim();
+  if (watchers) meta.audience = watchers;
+  if (Object.hasOwn(SHOWCASE_GOALS, goal)) meta.goal = goal;
   /* A regular YouTube video (4:3) runs as long as its content needs, so
    * it gets no length limits from a template written for short videos.
    * A template written for 4:3 itself (its own meta.view is embed)

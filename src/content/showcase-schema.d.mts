@@ -12,6 +12,7 @@ export const TRANSITIONS: readonly string[];
 export const VOICEOVER_ENGINES: readonly string[];
 export const VOICEOVER_PROVIDERS: readonly string[];
 export const TONEMAPS: readonly string[];
+export const SHOWCASE_GOALS: Readonly<Record<"persuade" | "explain" | "teach" | "report", string>>;
 
 /** The JSON Schema for showcase.yaml. */
 export const SHOWCASE_SCHEMA: Record<string, unknown>;

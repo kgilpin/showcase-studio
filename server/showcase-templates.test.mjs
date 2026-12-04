@@ -151,6 +151,17 @@ describe("a new showcase's starter showcase.yaml", () => {
     );
   });
 
+  it("records who watches the video and what it is for, and drops a goal that isn't one", () => {
+    const meta = parse(
+      starterShowcaseYaml("For Fans", { audience: " people who use the app ", goal: "explain" }),
+    ).meta;
+    expect(meta.audience).toBe("people who use the app");
+    expect(meta.goal).toBe("explain");
+    const odd = parse(starterShowcaseYaml("Odd", { audience: "  ", goal: "inspire" })).meta;
+    expect(odd.audience).toBeUndefined();
+    expect(odd.goal).toBeUndefined();
+  });
+
   it('keeps the answer to "what is this video for?" in meta.notes', () => {
     const doc = parse(starterShowcaseYaml("Odd One", { purpose: "A thank-you to our testers" }));
     expect(doc.meta.notes).toBe("What this video is for: A thank-you to our testers");

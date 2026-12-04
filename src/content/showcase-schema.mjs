@@ -59,6 +59,13 @@ export const TRANSITIONS = ["rise", "none"];
 export const VOICEOVER_ENGINES = ["generative", "neural", "standard", "long-form"];
 export const VOICEOVER_PROVIDERS = ["polly", "elevenlabs"];
 export const TONEMAPS = ["hlg", "none"];
+/* What a showcase's video is for (meta.goal), and what each one means. */
+export const SHOWCASE_GOALS = {
+  persuade: "make the viewer want something they don't have yet",
+  explain: "say what features of a known product do",
+  teach: "walk the viewer through doing a task",
+  report: "tell developers about a problem or a change in the code",
+};
 
 const PERCENT_PATTERN = "^\\d+(\\.\\d+)?%$";
 
@@ -324,6 +331,17 @@ const META = object(
     view: oneOf(
       PLAYER_VIEWS,
       "The view the player opens in: the last one picked in the player. Unset opens in TikTok view.",
+    ),
+    audience: string(
+      'Who watches the video and what they already know, for example "developers who already use the product". The script is written for them.',
+    ),
+    goal: oneOf(
+      Object.keys(SHOWCASE_GOALS),
+      "What the video is for: " +
+        Object.entries(SHOWCASE_GOALS)
+          .map(([goal, meaning]) => `${goal} (${meaning})`)
+          .join("; ") +
+        ".",
     ),
     cover: string("The home-page card image, by asset key."),
     template: string(
