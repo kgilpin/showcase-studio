@@ -29,16 +29,18 @@ meta:
   captionStyle: karaoke
   embedCaptions: true
   voiceover: { polly: { voice: Matthew, engine: generative }, track: voiceover }
+  soundtrack: { src: voiceover, volume: 1, sync: true }
 
 scenes:
   - id: title
     theme: statement
     eyebrow: Title
     title: Custom graphics and animations
-    captions: [ { text: "Ask for a diagram, a chart or an animation, and Showcase Studio draws it for your video." } ]
+    captions: [ { text: "Ask for a diagram, a chart or an animation, and Showcase Studio draws it for your video.", durationMs: 6196 } ]
     media:
       kind: none
     support: Diagrams, charts and animations, drawn for your video
+    durationMs: 6196
   - id: made-to-order
     theme: console
     eyebrow: Made to order
@@ -49,8 +51,10 @@ scenes:
       alt: "A request, show how a jump gate links two stars, beside the slide it made: Rasalhague and Situla joined by a glowing lane with a gate on it. A second request, make the lane pulse, and the lane starts pulsing."
     captions:
       - text: You describe the picture you want, and your AI agent draws it onto the slide.
+        durationMs: 4732
       - id: change
         text: To change it, you just ask again, and the slide updates.
+        durationMs: 3700
   - id: in-your-style
     theme: console
     eyebrow: In your style
@@ -61,8 +65,10 @@ scenes:
       alt: The video's theme, a cyan main color, a dark panel color and a display font, with a line from each to where the jump gate diagram uses it. The main color then turns amber, and the diagram turns amber with it.
     captions:
       - text: Every graphic uses the colors and fonts from your video's theme.
+        durationMs: 4108
       - id: recolor
         text: So when you change the theme, every graphic changes with it.
+        durationMs: 3892
   - id: integrated
     theme: console
     eyebrow: Integrated with your media
@@ -76,14 +82,17 @@ scenes:
       overlay: gate-marks
     captions:
       - text: Graphics can also sit on top of your own screenshots and clips.
+        durationMs: 3988
       - id: ring
         text: Here, a ring circles the jump gate the moment it's named.
+        durationMs: 3820
   - id: end
     theme: statement
     title: Showcase Studio
-    captions: [ { text: So every idea in your video can have a picture of its own. } ]
+    captions: [ { text: So every idea in your video can have a picture of its own., durationMs: 5296 } ]
     media:
       kind: none
     eyebrow: End
     support: Product videos for your team, your website and your channel.
     cta: { label: showcasestudio.dev, url: https://showcasestudio.dev, kind: link }
+    durationMs: 5296
