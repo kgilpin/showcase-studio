@@ -2,7 +2,7 @@ meta:
   title: Custom graphics and animations
   description: Showcase Studio draws custom diagrams, charts and animations for your video when you ask for them, in your video's own colors and fonts, and lays them over your screenshots and clips, timed to the narration.
   loop: true
-  template: feature-explainer
+  template: feature-tour
   view: embed
   audience: Visitors to the Showcase Studio website's Features page, who are considering the product and know roughly what it does
   goal: explain
