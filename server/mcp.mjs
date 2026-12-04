@@ -106,6 +106,7 @@ import {
   templateSummary,
 } from "./showcase-templates.mjs";
 import { PLAYER_VIEWS } from "../src/lib/export-kinds.mjs";
+import { SHOWCASE_GOALS } from "../src/content/showcase-schema.mjs";
 import { createFaceFinder } from "./faces.mjs";
 import { checkCaptionsOverFaces, facesSummary } from "./face-check.mjs";
 import { DESTINATION_IDS, DESTINATIONS } from "../src/content/publish-rules.mjs";
@@ -230,7 +231,9 @@ export const TOOLS = [
       '{field: "caption.delete", sceneId, captionIndex}\n' +
       '- {field: "scene.insert", index, scene: {id, theme, captions, media, ...}}, ' +
       '{field: "scene.delete", sceneId}, and {field: "scene.move", sceneId, index}\n' +
-      '- {field: "meta.set", name, value} — meta title, description, loop, pace, sceneMaxMs ' +
+      '- {field: "meta.set", name, value} — meta title, description, audience (who watches the ' +
+      "video and what they already know), goal (persuade, explain, teach or report: what the " +
+      "video is for), loop, pace, sceneMaxMs " +
       "(the longest any scene should run, in ms: validate and the player warn about each " +
       "scene over it, saying why it is long), targetMs (what the whole video should add up " +
       "to, in ms: a warning names the longest scenes when it runs over) — both are for " +
@@ -382,6 +385,10 @@ export const TOOLS = [
       "the result carries the template's guidance to follow while you write. template: " +
       "view is where the user said the video goes (list_templates' views says how to ask), " +
       "written as meta.view. " +
+      "Pass audience, the user's answer to \"who watches it, and what do they already " +
+      'know?" (written as meta.audience), and goal, the answer to "what is it for?" ' +
+      "(persuade, explain, teach or report; written as meta.goal), whenever the user has " +
+      "answered them, and write the script for that audience. " +
       '"other" (or none) gives a one-scene starter; with "other", ask the user what the ' +
       "video is for and pass the answer as purpose (it goes in meta.notes). Returns {id, " +
       "path, template?}. Then write an outline (titles and notes, no captions or media) and " +
@@ -405,6 +412,18 @@ export const TOOLS = [
         purpose: {
           type: "string",
           description: 'What the video is for, in the user\'s words (for "other")',
+        },
+        audience: {
+          type: "string",
+          description:
+            'Who watches the video and what they already know, e.g. "developers who already use the product"',
+        },
+        goal: {
+          type: "string",
+          enum: Object.keys(SHOWCASE_GOALS),
+          description: Object.entries(SHOWCASE_GOALS)
+            .map(([goal, meaning]) => `${goal}: ${meaning}`)
+            .join("; "),
         },
       },
       required: ["name"],
@@ -1692,10 +1711,19 @@ export async function callTool(context, { name, arguments: args = {} } = {}) {
     if (args.view != null && !PLAYER_VIEWS.includes(args.view)) {
       throw new Error(`view must be one of: ${PLAYER_VIEWS.join(", ")}`);
     }
+    const goals = Object.keys(SHOWCASE_GOALS);
+    if (args.goal != null && !goals.includes(args.goal)) {
+      throw new Error(`goal must be one of: ${goals.join(", ")}`);
+    }
+    if (args.audience != null && typeof args.audience !== "string") {
+      throw new Error("audience must be text");
+    }
     const result = context.createShowcase(title, {
       template,
       purpose: args.purpose,
       view: args.view,
+      audience: args.audience,
+      goal: args.goal,
     });
     if (!result.ok) throw new Error(result.error);
     context.changeLog?.append({

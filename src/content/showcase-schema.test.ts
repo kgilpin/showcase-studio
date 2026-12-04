@@ -132,6 +132,15 @@ describe("checkShowcase", () => {
     expect(
       messages({ meta: { title: "T", source: { video: "v", speed: 3 } }, scenes: [] }),
     ).toEqual(["meta.source.speed: 3 is outside 0.5 to 2"]);
+    expect(
+      checkShowcase({
+        meta: { title: "T", audience: "people new to the product", goal: "teach" },
+        scenes: [],
+      }),
+    ).toEqual([]);
+    expect(messages({ meta: { title: "T", goal: "inspire" }, scenes: [] })).toEqual([
+      'meta.goal: "inspire" isn\'t one of persuade, explain, teach, report',
+    ]);
     expect(checkShowcase(doc([{ id: "a", captions: [{ text: "x", position: "14%" }] }]))).toEqual(
       [],
     );

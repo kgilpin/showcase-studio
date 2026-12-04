@@ -805,6 +805,21 @@ scenes:
     await expect(
       studio.callTool({ name: "create_showcase", arguments: { name: "Wide", view: "cinema" } }),
     ).rejects.toThrow("view must be one of");
+    await studio.callTool({
+      name: "create_showcase",
+      arguments: {
+        name: "For Users",
+        template: "feature-explainer",
+        audience: "developers who already use the product",
+        goal: "explain",
+      },
+    });
+    const forUsers = readFileSync(path.join(library, "for-users", "showcase.yaml"), "utf8");
+    expect(forUsers).toContain("audience: developers who already use the product");
+    expect(forUsers).toContain("goal: explain");
+    await expect(
+      studio.callTool({ name: "create_showcase", arguments: { name: "Hype", goal: "inspire" } }),
+    ).rejects.toThrow("goal must be one of: persuade, explain, teach, report");
     const full = JSON.parse(
       (await studio.callTool({ name: "list_templates", arguments: { id: "product-launch" } }))
         .content[0].text,
