@@ -82,12 +82,10 @@ const ID = /^[a-z0-9][a-z0-9-]*$/;
  *    story   "retell what happened" (titles are claims that tell a story) */
 export const TITLE_CHECKS = ["screen", "story"];
 
-/** What a video is for, as a template's picker.goal says it:
- *    persuade  make the viewer want something they don't have yet
- *    explain   say what features of a known product do
- *    teach     walk the viewer through doing a task
- *    report    tell developers about a problem or a change in the code */
-export const PICKER_GOALS = ["persuade", "explain", "teach", "report"];
+/** What a template's picker.goal may be: the same goals a showcase's
+ *  meta.goal takes (SHOWCASE_GOALS), so the template's goal is the one
+ *  its new showcases record. */
+export const PICKER_GOALS = Object.keys(SHOWCASE_GOALS);
 
 /** The picker's fields: audience and goal are one value each, the rest
  *  are lists of short phrases. */
@@ -293,7 +291,7 @@ export function templateGuidance(template) {
  *  it wins over a library template's own meta.view. `audience` and
  *  `goal` are the user's answers to "who watches it?" and "what is it
  *  for?" (one of SHOWCASE_GOALS), written as meta.audience and
- *  meta.goal. */
+ *  meta.goal. With no goal given, a template's picker.goal is used. */
 export function starterShowcaseYaml(title, { template, purpose, view, audience, goal } = {}) {
   const meta = {
     title,
@@ -321,7 +319,11 @@ export function starterShowcaseYaml(title, { template, purpose, view, audience, 
   if (chosen) meta.view = chosen;
   const watchers = String(audience ?? "").trim();
   if (watchers) meta.audience = watchers;
+  /* The user's answer wins; without one, the template's own goal (a
+   * feature tour explains, a code issue reports) is what the video is
+   * for, so the showcase records that. */
   if (Object.hasOwn(SHOWCASE_GOALS, goal)) meta.goal = goal;
+  else if (template?.picker?.goal) meta.goal = template.picker.goal;
   /* A regular YouTube video (4:3) runs as long as its content needs, so
    * it gets no length limits from a template written for short videos.
    * A template written for 4:3 itself (its own meta.view is embed)

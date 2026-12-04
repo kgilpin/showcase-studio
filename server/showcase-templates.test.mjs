@@ -198,6 +198,15 @@ describe("a new showcase's starter showcase.yaml", () => {
     );
   });
 
+  it("records the template's own goal when the user gave none, and the user's when they did", () => {
+    const template = findTemplate(library, "feature-tour");
+    expect(parse(starterShowcaseYaml("Tour", { template })).meta.goal).toBe("explain");
+    expect(parse(starterShowcaseYaml("Tour", { template, goal: "persuade" })).meta.goal).toBe(
+      "persuade",
+    );
+    expect(parse(starterShowcaseYaml("Plain")).meta.goal).toBeUndefined();
+  });
+
   it("records who watches the video and what it is for, and drops a goal that isn't one", () => {
     const meta = parse(
       starterShowcaseYaml("For Fans", { audience: " people who use the app ", goal: "explain" }),
