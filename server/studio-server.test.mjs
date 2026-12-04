@@ -1195,6 +1195,36 @@ scenes:
 `;
 
 describe("the automatic build", () => {
+  /* These builds have to fail at the aws command, whatever this machine
+   * is signed in to: a developer with a default AWS profile would
+   * otherwise send the test lines to Polly, on their own account, and
+   * the build would succeed. So the aws command the build starts sees no
+   * configuration, no credentials and no instance metadata. */
+  const AWS_HIDDEN = {
+    AWS_CONFIG_FILE: path.join(tmpdir(), "no-aws-config"),
+    AWS_SHARED_CREDENTIALS_FILE: path.join(tmpdir(), "no-aws-credentials"),
+    AWS_EC2_METADATA_DISABLED: "true",
+    AWS_PROFILE: undefined,
+    AWS_DEFAULT_PROFILE: undefined,
+    AWS_ACCESS_KEY_ID: undefined,
+    AWS_SECRET_ACCESS_KEY: undefined,
+    AWS_SESSION_TOKEN: undefined,
+  };
+  let savedEnv;
+  beforeEach(() => {
+    savedEnv = Object.fromEntries(Object.keys(AWS_HIDDEN).map((key) => [key, process.env[key]]));
+    for (const [key, value] of Object.entries(AWS_HIDDEN)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  afterEach(() => {
+    for (const [key, value] of Object.entries(savedEnv)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+
   /* The build ends when the aws command has failed, which takes a few
    * seconds on Windows (it is installed there, signed in nowhere), so the
    * wait is most of the test's own 30 s. */
