@@ -1,59 +1,86 @@
 meta:
   title: Custom graphics and animations
-  description: Describe Custom graphics and animations in a sentence.
+  description: Showcase Studio draws custom diagrams, charts and animations for your video when you ask for them, in your video's own colors and fonts, and lays them over your screenshots and clips, timed to the narration.
   loop: true
   template: feature-explainer
   view: embed
   audience: Visitors to the Showcase Studio website's Features page, who are considering the product and know roughly what it does
   goal: explain
+  targetMs: 60000
+  sceneMaxMs: 11000
+  notes: |-
+    This video is for the "Custom graphics and animations" section of the marketing site's Features page (site/content/features.yaml), like the "Built on your code" video is for its section. It follows that section's three points, under the section's own headings, and follows each with a scene on how it works, the way the Built on your code video does:
+
+    1. Made to order. Ask for a diagram, a chart or an animation, and it appears in the video. How: your AI agent writes the graphic as a small file in the showcase (graphics/<name>.tsx), and the slide shows it at once. To change it, you ask again.
+    2. In your style. Graphics use the same colors and fonts as the rest of the video. How: a graphic takes its colors and fonts from the showcase's theme, so when you change the theme, every graphic changes with it.
+    3. Integrated with your media. Custom graphics are overlaid on your screenshots and video, with perfect placement and timing. How: a mark is placed on the picture itself, so it lands on the same spot in the TikTok video and the 4:3 video, and it appears when the caption that mentions it starts.
+
+    What I read in the studio's guide (server/showcase-guide.md) to check these: a graphic is a TSX file in graphics/, drawn with CSS animation only; it styles itself with the theme's CSS variables (var(--primary), var(--card)); media.overlay draws a graphic over an image or video, in the picture's own pixels, so it lands on the same spot in every view; a part of a graphic can start with a named caption (var(--caption-<id>-start)).
+
+    No problem scene: this is for the product's own website, and it explains rather than persuades (the template's guidance).
+
+    The one example through the whole video is NOVA, the space strategy game in the nova showcase, and its jump gates, the same example as the site's picture for this section ("Circle the jump gate and label it"). The feature itself is shown for real in point 3: NOVA's jump-gate screenshot (nova/assets/shot-jump-gate.png, copied here) with a real overlay graphic, a ring round the jump gate and a label, which animates in when its caption starts.
+
+    Layout: the same as the Built on your code video. The three points are console slides: the site's heading as the title, a drawing under it, the caption over its bottom. The three "how" scenes are footage slides, which the 4:3 video draws side by side: the spoken line large on the left, a tall drawing on the right, no title. Pictures are drawn graphics, not screenshots of the studio (too fine to read), except the NOVA screenshot in point 3.
+
+    Voice: the same Polly voice as the Built on your code video (Matthew, generative), added once the captions are written.
 
 scenes:
   - id: title
     theme: statement
-    eyebrow: title
-    title: The feature's name and what it does
-    note: The title scene, with the feature's name and one line on what it does.
-    captions:
-      - text: Say the name and what it does, in one plain sentence.
+    eyebrow: Title
+    title: Custom graphics and animations
+    note: "Statement slide: the section's name, and a spoken line saying Showcase Studio draws diagrams, charts and animations for your video when you ask."
+    captions: []
     media:
       kind: none
-  - id: problem
-    theme: statement
-    title: The problem it solves
-    note: The problem this feature solves, stated plainly in one sentence. Delete this scene when the video explains rather than persuades.
-    captions:
-      - text: Replace this with the problem, in one short sentence.
+    support: A feature of Showcase Studio
+  - id: made-to-order
+    theme: console
+    eyebrow: Ask for a graphic
+    title: Made to order
+    note: 'The viewer asking their AI agent. A request, "Show how a jump gate links two stars", above the slide it made: two stars, Rasalhague and Situla, with a glowing lane between them and a gate on it, drawing itself in.'
     media:
       kind: none
-  - id: feature
-    theme: feature
-    title: What the feature does
-    note: The feature working, on a screenshot, a recording or a drawn graphic.
-    captions:
-      - text: Say what the viewer sees happening.
+  - id: how-ask
+    theme: footage
+    eyebrow: "How: a file in your showcase"
+    note: 'Tall drawing. The agent writes the graphic as one small file, graphics/gate-lane.tsx, and the slide shows it. Below, a second request, "Make the lane pulse", and the same lane now pulsing: you change a graphic by asking again.'
     media:
       kind: none
-  - id: how
-    theme: feature
-    title: How you use it
-    note: The one or two steps it takes.
-    captions:
-      - text: Say the step, not the setting.
+  - id: in-your-style
+    theme: console
+    eyebrow: Your colors and fonts
+    title: In your style
+    note: "One slide of the NOVA video with its gate diagram, and the video's theme beside it: the cyan color, the dark panel color and the display font, each with a line to where the diagram uses it."
     media:
       kind: none
-  - id: payoff
-    theme: statement
-    title: What you get
-    note: The result for the viewer.
-    captions:
-      - text: Say what the viewer gets from it.
+  - id: how-style
+    theme: footage
+    eyebrow: "How: one theme for everything"
+    note: Tall drawing. The theme's main color changes from cyan to amber, and three slides below it, title, gate diagram and caption, all change to amber together. The viewer changes the color once, in the studio's style panel or by asking.
+    media:
+      kind: none
+  - id: integrated
+    theme: console
+    eyebrow: Over your screenshots and video
+    title: Integrated with your media
+    note: "The real feature: NOVA's jump-gate screenshot, with a ring animating round the jump gate between Rasalhague and Situla, and a label, Jump gate, in NOVA's cyan. The ring appears as its caption starts."
+    media:
+      kind: none
+  - id: how-placement
+    theme: footage
+    eyebrow: "How: placed and timed"
+    note: Tall drawing. Above, the same screenshot in the tall TikTok frame and the wide 4:3 frame, with the ring on the gate in both. Below, the caption line "Here's the jump gate" on a timeline, with the ring appearing at the moment it starts.
     media:
       kind: none
   - id: end
     theme: statement
-    title: Product name
-    note: The product name and where to get it. Add a cta.
-    captions:
-      - text: Say the product name and where to get it.
+    title: Showcase Studio
+    note: "End card, as in the Built on your code video: the product name, a link to showcasestudio.dev, and a closing line: you describe the picture you want, and it's drawn for you."
+    captions: []
     media:
       kind: none
+    eyebrow: End
+    support: Product videos for your team, your website and your channel.
+    cta: { label: showcasestudio.dev, url: https://showcasestudio.dev, kind: link }
