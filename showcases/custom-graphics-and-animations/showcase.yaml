@@ -55,8 +55,8 @@ scenes:
       graphic: gate-request
       alt: "A request, show how a jump gate links two stars, beside the slide it made: Rasalhague and Situla joined by a glowing lane with a gate on it. A second request, make the lane pulse, and the lane starts pulsing."
     captions:
-      - text: You describe the picture you want, and your AI agent draws it into your video.
-        durationMs: 4780
+      - text: You describe the picture you want, its drawn into your video.
+        durationMs: 3868
       - id: change
         text: To change it, you just ask again, and the video updates.
         durationMs: 3748

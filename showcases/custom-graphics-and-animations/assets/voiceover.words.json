@@ -94,516 +94,496 @@
    ]
   },
   {
-   "text": "You describe the picture you want, and your AI agent draws it into your video.",
+   "text": "You describe the picture you want, its drawn into your video.",
    "startMs": 6196,
-   "endMs": 10976,
+   "endMs": 10064,
    "words": [
     {
      "text": "You",
-     "startMs": 6546,
-     "endMs": 6625
+     "startMs": 6545,
+     "endMs": 6604
     },
     {
      "text": "describe",
-     "startMs": 6625,
-     "endMs": 7062
+     "startMs": 6604,
+     "endMs": 7033
     },
     {
      "text": "the",
-     "startMs": 7091,
-     "endMs": 7181
+     "startMs": 7033,
+     "endMs": 7169
     },
     {
      "text": "picture",
-     "startMs": 7290,
-     "endMs": 7667
+     "startMs": 7237,
+     "endMs": 7569
     },
     {
      "text": "you",
-     "startMs": 7677,
-     "endMs": 7855
+     "startMs": 7569,
+     "endMs": 7725
     },
     {
      "text": "want",
-     "startMs": 7855,
-     "endMs": 8232
+     "startMs": 7725,
+     "endMs": 8086
     },
     {
-     "text": "and",
-     "startMs": 8232,
-     "endMs": 8411
+     "text": "its",
+     "startMs": 8183,
+     "endMs": 8339
     },
     {
-     "text": "your",
-     "startMs": 8490,
-     "endMs": 8668
-    },
-    {
-     "text": "AI",
-     "startMs": 8668,
-     "endMs": 8787
-    },
-    {
-     "text": "agent",
-     "startMs": 8787,
-     "endMs": 9105
-    },
-    {
-     "text": "draws",
-     "startMs": 9105,
-     "endMs": 9422
-    },
-    {
-     "text": "it",
-     "startMs": 9422,
-     "endMs": 9531
+     "text": "drawn",
+     "startMs": 8339,
+     "endMs": 8671
     },
     {
      "text": "into",
-     "startMs": 9531,
-     "endMs": 9759
+     "startMs": 8671,
+     "endMs": 8934
     },
     {
      "text": "your",
-     "startMs": 9809,
-     "endMs": 10027
+     "startMs": 8934,
+     "endMs": 9197
     },
     {
      "text": "video",
-     "startMs": 10027,
-     "endMs": 10414
+     "startMs": 9197,
+     "endMs": 9529
     }
    ]
   },
   {
    "text": "To change it, you just ask again, and the video updates.",
-   "startMs": 10976,
-   "endMs": 14724,
+   "startMs": 10064,
+   "endMs": 13812,
    "words": [
     {
      "text": "To",
-     "startMs": 11289,
-     "endMs": 11368
+     "startMs": 10377,
+     "endMs": 10456
     },
     {
      "text": "change",
-     "startMs": 11368,
-     "endMs": 11760
+     "startMs": 10456,
+     "endMs": 10848
     },
     {
      "text": "it",
-     "startMs": 11780,
-     "endMs": 12065
+     "startMs": 10868,
+     "endMs": 11153
     },
     {
      "text": "you",
-     "startMs": 12065,
-     "endMs": 12271
+     "startMs": 11153,
+     "endMs": 11359
     },
     {
      "text": "just",
-     "startMs": 12271,
-     "endMs": 12507
+     "startMs": 11359,
+     "endMs": 11595
     },
     {
      "text": "ask",
-     "startMs": 12556,
-     "endMs": 12762
+     "startMs": 11644,
+     "endMs": 11850
     },
     {
      "text": "again",
-     "startMs": 12762,
-     "endMs": 13253
+     "startMs": 11850,
+     "endMs": 12341
     },
     {
      "text": "and",
-     "startMs": 13253,
-     "endMs": 13371
+     "startMs": 12341,
+     "endMs": 12459
     },
     {
      "text": "the",
-     "startMs": 13401,
-     "endMs": 13538
+     "startMs": 12489,
+     "endMs": 12626
     },
     {
      "text": "video",
-     "startMs": 13538,
-     "endMs": 13764
+     "startMs": 12626,
+     "endMs": 12852
     },
     {
      "text": "updates",
-     "startMs": 13862,
-     "endMs": 14216
+     "startMs": 12950,
+     "endMs": 13304
     }
    ]
   },
   {
    "text": "Every graphic uses the colors and fonts from your video's theme.",
-   "startMs": 14724,
-   "endMs": 18832,
+   "startMs": 13812,
+   "endMs": 17920,
    "words": [
     {
      "text": "Every",
-     "startMs": 15070,
-     "endMs": 15274
+     "startMs": 14158,
+     "endMs": 14362
     },
     {
      "text": "graphic",
-     "startMs": 15274,
-     "endMs": 15644
+     "startMs": 14362,
+     "endMs": 14732
     },
     {
      "text": "uses",
-     "startMs": 15702,
-     "endMs": 15945
+     "startMs": 14790,
+     "endMs": 15033
     },
     {
      "text": "the",
-     "startMs": 15945,
-     "endMs": 16130
+     "startMs": 15033,
+     "endMs": 15218
     },
     {
      "text": "colors",
-     "startMs": 16130,
-     "endMs": 16500
+     "startMs": 15218,
+     "endMs": 15588
     },
     {
      "text": "and",
-     "startMs": 16500,
-     "endMs": 16685
+     "startMs": 15588,
+     "endMs": 15773
     },
     {
      "text": "fonts",
-     "startMs": 16685,
-     "endMs": 16986
+     "startMs": 15773,
+     "endMs": 16074
     },
     {
      "text": "from",
-     "startMs": 16986,
-     "endMs": 17229
+     "startMs": 16074,
+     "endMs": 16317
     },
     {
      "text": "your",
-     "startMs": 17229,
-     "endMs": 17453
+     "startMs": 16317,
+     "endMs": 16541
     },
     {
      "text": "video's",
-     "startMs": 17482,
-     "endMs": 17852
+     "startMs": 16570,
+     "endMs": 16940
     },
     {
      "text": "theme",
-     "startMs": 17920,
-     "endMs": 18280
+     "startMs": 17008,
+     "endMs": 17368
     }
    ]
   },
   {
    "text": "So when you change the theme, every graphic changes with it.",
-   "startMs": 18832,
-   "endMs": 22724,
+   "startMs": 17920,
+   "endMs": 21812,
    "words": [
     {
      "text": "So",
-     "startMs": 19180,
-     "endMs": 19190
+     "startMs": 18268,
+     "endMs": 18278
     },
     {
      "text": "when",
-     "startMs": 19190,
-     "endMs": 19432
+     "startMs": 18278,
+     "endMs": 18520
     },
     {
      "text": "you",
-     "startMs": 19432,
-     "endMs": 19616
+     "startMs": 18520,
+     "endMs": 18704
     },
     {
      "text": "change",
-     "startMs": 19616,
-     "endMs": 19985
+     "startMs": 18704,
+     "endMs": 19073
     },
     {
      "text": "the",
-     "startMs": 19985,
-     "endMs": 20169
+     "startMs": 19073,
+     "endMs": 19257
     },
     {
      "text": "theme",
-     "startMs": 20169,
-     "endMs": 20625
+     "startMs": 19257,
+     "endMs": 19713
     },
     {
      "text": "every",
-     "startMs": 20721,
-     "endMs": 20935
+     "startMs": 19809,
+     "endMs": 20023
     },
     {
      "text": "graphic",
-     "startMs": 20935,
-     "endMs": 21361
+     "startMs": 20023,
+     "endMs": 20449
     },
     {
      "text": "changes",
-     "startMs": 21361,
-     "endMs": 21778
+     "startMs": 20449,
+     "endMs": 20866
     },
     {
      "text": "with",
-     "startMs": 21778,
-     "endMs": 22021
+     "startMs": 20866,
+     "endMs": 21109
     },
     {
      "text": "it",
-     "startMs": 22021,
-     "endMs": 22166
+     "startMs": 21109,
+     "endMs": 21254
     }
    ]
   },
   {
    "text": "You can also put graphics on top of your own screenshots and clips.",
-   "startMs": 22724,
-   "endMs": 26784,
+   "startMs": 21812,
+   "endMs": 25872,
    "words": [
     {
      "text": "You",
-     "startMs": 23073,
-     "endMs": 23142
+     "startMs": 22161,
+     "endMs": 22230
     },
     {
      "text": "can",
-     "startMs": 23152,
-     "endMs": 23328
+     "startMs": 22240,
+     "endMs": 22416
     },
     {
      "text": "also",
-     "startMs": 23328,
-     "endMs": 23564
+     "startMs": 22416,
+     "endMs": 22652
     },
     {
      "text": "put",
-     "startMs": 23564,
-     "endMs": 23721
+     "startMs": 22652,
+     "endMs": 22809
     },
     {
      "text": "graphics",
-     "startMs": 23761,
-     "endMs": 24222
+     "startMs": 22849,
+     "endMs": 23310
     },
     {
      "text": "on",
-     "startMs": 24222,
-     "endMs": 24340
+     "startMs": 23310,
+     "endMs": 23428
     },
     {
      "text": "top",
-     "startMs": 24340,
-     "endMs": 24517
+     "startMs": 23428,
+     "endMs": 23605
     },
     {
      "text": "of",
-     "startMs": 24517,
-     "endMs": 24635
+     "startMs": 23605,
+     "endMs": 23723
     },
     {
      "text": "your",
-     "startMs": 24635,
-     "endMs": 24870
+     "startMs": 23723,
+     "endMs": 23958
     },
     {
      "text": "own",
-     "startMs": 24870,
-     "endMs": 25037
+     "startMs": 23958,
+     "endMs": 24125
     },
     {
      "text": "screenshots",
-     "startMs": 25037,
-     "endMs": 25715
+     "startMs": 24125,
+     "endMs": 24803
     },
     {
      "text": "and",
-     "startMs": 25715,
-     "endMs": 25892
+     "startMs": 24803,
+     "endMs": 24980
     },
     {
      "text": "clips",
-     "startMs": 25892,
-     "endMs": 26265
+     "startMs": 24980,
+     "endMs": 25353
     }
    ]
   },
   {
    "text": "Here, a ring and a label point to one part of the screen, right as the voice mentions it.",
-   "startMs": 26784,
-   "endMs": 32380,
+   "startMs": 25872,
+   "endMs": 31468,
    "words": [
     {
      "text": "Here",
-     "startMs": 27138,
-     "endMs": 27346
+     "startMs": 26226,
+     "endMs": 26434
     },
     {
      "text": "a",
-     "startMs": 27505,
-     "endMs": 27505
+     "startMs": 26593,
+     "endMs": 26593
     },
     {
      "text": "ring",
-     "startMs": 27654,
-     "endMs": 27803
+     "startMs": 26742,
+     "endMs": 26891
     },
     {
      "text": "and",
-     "startMs": 27803,
-     "endMs": 28022
+     "startMs": 26891,
+     "endMs": 27110
     },
     {
      "text": "a",
-     "startMs": 28022,
-     "endMs": 28091
+     "startMs": 27110,
+     "endMs": 27179
     },
     {
      "text": "label",
-     "startMs": 28091,
-     "endMs": 28468
+     "startMs": 27179,
+     "endMs": 27556
     },
     {
      "text": "point",
-     "startMs": 28468,
-     "endMs": 28776
+     "startMs": 27556,
+     "endMs": 27864
     },
     {
      "text": "to",
-     "startMs": 28846,
-     "endMs": 28995
+     "startMs": 27934,
+     "endMs": 28083
     },
     {
      "text": "one",
-     "startMs": 28995,
-     "endMs": 29203
+     "startMs": 28083,
+     "endMs": 28291
     },
     {
      "text": "part",
-     "startMs": 29213,
-     "endMs": 29412
+     "startMs": 28301,
+     "endMs": 28500
     },
     {
      "text": "of",
-     "startMs": 29511,
-     "endMs": 29660
+     "startMs": 28599,
+     "endMs": 28748
     },
     {
      "text": "the",
-     "startMs": 29660,
-     "endMs": 29858
+     "startMs": 28748,
+     "endMs": 28946
     },
     {
      "text": "screen",
-     "startMs": 29888,
-     "endMs": 30494
+     "startMs": 28976,
+     "endMs": 29582
     },
     {
      "text": "right",
-     "startMs": 30494,
-     "endMs": 30732
+     "startMs": 29582,
+     "endMs": 29820
     },
     {
      "text": "as",
-     "startMs": 30732,
-     "endMs": 30821
+     "startMs": 29820,
+     "endMs": 29909
     },
     {
      "text": "the",
-     "startMs": 30821,
-     "endMs": 30960
+     "startMs": 29909,
+     "endMs": 30048
     },
     {
      "text": "voice",
-     "startMs": 30960,
-     "endMs": 31199
+     "startMs": 30048,
+     "endMs": 30287
     },
     {
      "text": "mentions",
-     "startMs": 31199,
-     "endMs": 31616
+     "startMs": 30287,
+     "endMs": 30704
     },
     {
      "text": "it",
-     "startMs": 31616,
-     "endMs": 31844
+     "startMs": 30704,
+     "endMs": 30932
     }
    ]
   },
   {
    "text": "So every idea in your video can have a graphic of its own.",
-   "startMs": 32380,
-   "endMs": 37724,
+   "startMs": 31468,
+   "endMs": 36812,
    "words": [
     {
      "text": "So",
-     "startMs": 32727,
-     "endMs": 32765
+     "startMs": 31815,
+     "endMs": 31853
     },
     {
      "text": "every",
-     "startMs": 32765,
-     "endMs": 33141
+     "startMs": 31853,
+     "endMs": 32229
     },
     {
      "text": "idea",
-     "startMs": 33141,
-     "endMs": 33439
+     "startMs": 32229,
+     "endMs": 32527
     },
     {
      "text": "in",
-     "startMs": 33439,
-     "endMs": 33583
+     "startMs": 32527,
+     "endMs": 32671
     },
     {
      "text": "your",
-     "startMs": 33583,
-     "endMs": 33872
+     "startMs": 32671,
+     "endMs": 32960
     },
     {
      "text": "video",
-     "startMs": 33872,
-     "endMs": 34257
+     "startMs": 32960,
+     "endMs": 33345
     },
     {
      "text": "can",
-     "startMs": 34257,
-     "endMs": 34478
+     "startMs": 33345,
+     "endMs": 33566
     },
     {
      "text": "have",
-     "startMs": 34478,
-     "endMs": 34776
+     "startMs": 33566,
+     "endMs": 33864
     },
     {
      "text": "a",
-     "startMs": 34776,
-     "endMs": 34844
+     "startMs": 33864,
+     "endMs": 33932
     },
     {
      "text": "graphic",
-     "startMs": 34844,
-     "endMs": 35363
+     "startMs": 33932,
+     "endMs": 34451
     },
     {
      "text": "of",
-     "startMs": 35363,
-     "endMs": 35459
+     "startMs": 34451,
+     "endMs": 34547
     },
     {
      "text": "its",
-     "startMs": 35642,
-     "endMs": 35642
+     "startMs": 34730,
+     "endMs": 34730
     },
     {
      "text": "own",
-     "startMs": 35642,
-     "endMs": 35642
+     "startMs": 34730,
+     "endMs": 34730
     }
    ]
   }
