@@ -139,7 +139,7 @@ export default function GateTheme() {
         {/* Where each part of the theme is used. */}
         <g fill="none" stroke="var(--support)" strokeWidth={3} strokeDasharray="10 9">
           <path className="gt-link gt-link-1" d="M 470 196 C 700 196, 900 330, 1040 420" />
-          <path className="gt-link gt-link-2" d="M 330 346 C 520 346, 620 600, 772 640" />
+          <path className="gt-link gt-link-2" d="M 300 346 C 520 346, 640 220, 790 180" />
           <path className="gt-link gt-link-3" d="M 450 476 C 620 476, 700 680, 830 640" />
         </g>
       </svg>

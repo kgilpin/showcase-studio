@@ -18,10 +18,10 @@ export default function GateMarks() {
       style={{ position: "absolute", inset: 0 }}
     >
       <style>{`
-        @keyframes gm-draw { from { stroke-dashoffset: 380; } to { stroke-dashoffset: 0; } }
+        @keyframes gm-draw { from { stroke-dashoffset: 330; } to { stroke-dashoffset: 0; } }
         @keyframes gm-in { from { opacity: 0; } to { opacity: 1; } }
         .gm-ring {
-          stroke-dasharray: 380;
+          stroke-dasharray: 330;
           animation: gm-draw 0.8s ease-out both;
           animation-delay: var(--caption-ring-start);
         }
@@ -35,7 +35,7 @@ export default function GateMarks() {
         className="gm-glow"
         cx={581}
         cy={477}
-        r={58}
+        r={50}
         fill="none"
         stroke={CYAN}
         strokeWidth={14}
@@ -46,14 +46,14 @@ export default function GateMarks() {
         className="gm-ring"
         cx={581}
         cy={477}
-        r={58}
+        r={50}
         fill="none"
         stroke={CYAN}
         strokeWidth={5}
         transform="rotate(-90 581 477)"
       />
       <g className="gm-label">
-        <line x1={523} y1={477} x2={470} y2={477} stroke={CYAN} strokeWidth={4} />
+        <line x1={531} y1={477} x2={470} y2={477} stroke={CYAN} strokeWidth={4} />
         <rect x={290} y={452} width={180} height={50} rx={10} fill={BG} stroke={CYAN} strokeWidth={3} />
         <text
           x={380}
