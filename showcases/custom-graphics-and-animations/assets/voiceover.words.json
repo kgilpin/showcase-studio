@@ -1,0 +1,561 @@
+{
+ "source": "AWS Polly generative Matthew, built by build_voiceover: one segment per caption window; word times from whisper.cpp hearing each caption's clip, fitted to where the clip is voiced; spelling from the captions",
+ "segments": [
+  {
+   "text": "Showcase Studio draws diagrams, charts and animations for your video, whenever you ask for one.",
+   "startMs": 0,
+   "endMs": 6196,
+   "words": [
+    {
+     "text": "Showcase",
+     "startMs": 347,
+     "endMs": 861
+    },
+    {
+     "text": "Studio",
+     "startMs": 861,
+     "endMs": 1325
+    },
+    {
+     "text": "draws",
+     "startMs": 1325,
+     "endMs": 1710
+    },
+    {
+     "text": "diagrams",
+     "startMs": 1779,
+     "endMs": 2421
+    },
+    {
+     "text": "charts",
+     "startMs": 2599,
+     "endMs": 2924
+    },
+    {
+     "text": "and",
+     "startMs": 2924,
+     "endMs": 3083
+    },
+    {
+     "text": "animations",
+     "startMs": 3083,
+     "endMs": 3626
+    },
+    {
+     "text": "for",
+     "startMs": 3626,
+     "endMs": 3843
+    },
+    {
+     "text": "your",
+     "startMs": 3843,
+     "endMs": 4119
+    },
+    {
+     "text": "video",
+     "startMs": 4119,
+     "endMs": 4337
+    },
+    {
+     "text": "whenever",
+     "startMs": 4584,
+     "endMs": 4830
+    },
+    {
+     "text": "you",
+     "startMs": 4830,
+     "endMs": 4979
+    },
+    {
+     "text": "ask",
+     "startMs": 4979,
+     "endMs": 5176
+    },
+    {
+     "text": "for",
+     "startMs": 5176,
+     "endMs": 5502
+    },
+    {
+     "text": "one",
+     "startMs": 5502,
+     "endMs": 5660
+    }
+   ]
+  },
+  {
+   "text": "You describe the picture you want, and your AI agent draws it right into the slide.",
+   "startMs": 6196,
+   "endMs": 11168,
+   "words": [
+    {
+     "text": "You",
+     "startMs": 6546,
+     "endMs": 6628
+    },
+    {
+     "text": "describe",
+     "startMs": 6628,
+     "endMs": 7111
+    },
+    {
+     "text": "the",
+     "startMs": 7111,
+     "endMs": 7266
+    },
+    {
+     "text": "picture",
+     "startMs": 7296,
+     "endMs": 7718
+    },
+    {
+     "text": "you",
+     "startMs": 7718,
+     "endMs": 7903
+    },
+    {
+     "text": "want",
+     "startMs": 7903,
+     "endMs": 8314
+    },
+    {
+     "text": "and",
+     "startMs": 8314,
+     "endMs": 8468
+    },
+    {
+     "text": "your",
+     "startMs": 8551,
+     "endMs": 8828
+    },
+    {
+     "text": "AI",
+     "startMs": 8828,
+     "endMs": 8993
+    },
+    {
+     "text": "agent",
+     "startMs": 8993,
+     "endMs": 9260
+    },
+    {
+     "text": "draws",
+     "startMs": 9260,
+     "endMs": 9527
+    },
+    {
+     "text": "it",
+     "startMs": 9527,
+     "endMs": 9630
+    },
+    {
+     "text": "right",
+     "startMs": 9630,
+     "endMs": 9897
+    },
+    {
+     "text": "into",
+     "startMs": 9897,
+     "endMs": 10103
+    },
+    {
+     "text": "the",
+     "startMs": 10103,
+     "endMs": 10267
+    },
+    {
+     "text": "slide",
+     "startMs": 10267,
+     "endMs": 10627
+    }
+   ]
+  },
+  {
+   "text": "To change it, you just ask again, and the slide updates.",
+   "startMs": 11168,
+   "endMs": 14868,
+   "words": [
+    {
+     "text": "To",
+     "startMs": 11481,
+     "endMs": 11559
+    },
+    {
+     "text": "change",
+     "startMs": 11559,
+     "endMs": 11949
+    },
+    {
+     "text": "it",
+     "startMs": 11949,
+     "endMs": 12242
+    },
+    {
+     "text": "you",
+     "startMs": 12252,
+     "endMs": 12447
+    },
+    {
+     "text": "just",
+     "startMs": 12447,
+     "endMs": 12701
+    },
+    {
+     "text": "ask",
+     "startMs": 12759,
+     "endMs": 12925
+    },
+    {
+     "text": "again",
+     "startMs": 12925,
+     "endMs": 13394
+    },
+    {
+     "text": "and",
+     "startMs": 13394,
+     "endMs": 13550
+    },
+    {
+     "text": "the",
+     "startMs": 13550,
+     "endMs": 13706
+    },
+    {
+     "text": "slide",
+     "startMs": 13706,
+     "endMs": 13881
+    },
+    {
+     "text": "updates",
+     "startMs": 13969,
+     "endMs": 14340
+    }
+   ]
+  },
+  {
+   "text": "Every graphic takes its colors and fonts from your video's theme.",
+   "startMs": 14868,
+   "endMs": 18976,
+   "words": [
+    {
+     "text": "Every",
+     "startMs": 15214,
+     "endMs": 15427
+    },
+    {
+     "text": "graphic",
+     "startMs": 15427,
+     "endMs": 15794
+    },
+    {
+     "text": "takes",
+     "startMs": 15862,
+     "endMs": 16142
+    },
+    {
+     "text": "its",
+     "startMs": 16142,
+     "endMs": 16316
+    },
+    {
+     "text": "colors",
+     "startMs": 16316,
+     "endMs": 16674
+    },
+    {
+     "text": "and",
+     "startMs": 16674,
+     "endMs": 16848
+    },
+    {
+     "text": "fonts",
+     "startMs": 16848,
+     "endMs": 17148
+    },
+    {
+     "text": "from",
+     "startMs": 17148,
+     "endMs": 17380
+    },
+    {
+     "text": "your",
+     "startMs": 17380,
+     "endMs": 17603
+    },
+    {
+     "text": "video's",
+     "startMs": 17612,
+     "endMs": 17980
+    },
+    {
+     "text": "theme",
+     "startMs": 18067,
+     "endMs": 18415
+    }
+   ]
+  },
+  {
+   "text": "So when you change the theme, every graphic changes with it.",
+   "startMs": 18976,
+   "endMs": 22868,
+   "words": [
+    {
+     "text": "So",
+     "startMs": 19324,
+     "endMs": 19334
+    },
+    {
+     "text": "when",
+     "startMs": 19334,
+     "endMs": 19576
+    },
+    {
+     "text": "you",
+     "startMs": 19576,
+     "endMs": 19760
+    },
+    {
+     "text": "change",
+     "startMs": 19760,
+     "endMs": 20129
+    },
+    {
+     "text": "the",
+     "startMs": 20129,
+     "endMs": 20313
+    },
+    {
+     "text": "theme",
+     "startMs": 20313,
+     "endMs": 20769
+    },
+    {
+     "text": "every",
+     "startMs": 20865,
+     "endMs": 21079
+    },
+    {
+     "text": "graphic",
+     "startMs": 21079,
+     "endMs": 21505
+    },
+    {
+     "text": "changes",
+     "startMs": 21505,
+     "endMs": 21922
+    },
+    {
+     "text": "with",
+     "startMs": 21922,
+     "endMs": 22165
+    },
+    {
+     "text": "it",
+     "startMs": 22165,
+     "endMs": 22310
+    }
+   ]
+  },
+  {
+   "text": "Graphics can also sit on top of your own screenshots and clips.",
+   "startMs": 22868,
+   "endMs": 26856,
+   "words": [
+    {
+     "text": "Graphics",
+     "startMs": 23215,
+     "endMs": 23596
+    },
+    {
+     "text": "can",
+     "startMs": 23627,
+     "endMs": 23797
+    },
+    {
+     "text": "also",
+     "startMs": 23797,
+     "endMs": 24038
+    },
+    {
+     "text": "sit",
+     "startMs": 24058,
+     "endMs": 24229
+    },
+    {
+     "text": "on",
+     "startMs": 24229,
+     "endMs": 24349
+    },
+    {
+     "text": "top",
+     "startMs": 24349,
+     "endMs": 24520
+    },
+    {
+     "text": "of",
+     "startMs": 24520,
+     "endMs": 24651
+    },
+    {
+     "text": "your",
+     "startMs": 24651,
+     "endMs": 24902
+    },
+    {
+     "text": "own",
+     "startMs": 24902,
+     "endMs": 25082
+    },
+    {
+     "text": "screenshots",
+     "startMs": 25082,
+     "endMs": 25765
+    },
+    {
+     "text": "and",
+     "startMs": 25765,
+     "endMs": 25946
+    },
+    {
+     "text": "clips",
+     "startMs": 25946,
+     "endMs": 26327
+    }
+   ]
+  },
+  {
+   "text": "This ring lands on the jump gate as it's mentioned, in every format.",
+   "startMs": 26856,
+   "endMs": 31084,
+   "words": [
+    {
+     "text": "This",
+     "startMs": 27206,
+     "endMs": 27341
+    },
+    {
+     "text": "ring",
+     "startMs": 27341,
+     "endMs": 27579
+    },
+    {
+     "text": "lands",
+     "startMs": 27579,
+     "endMs": 27870
+    },
+    {
+     "text": "on",
+     "startMs": 27870,
+     "endMs": 27984
+    },
+    {
+     "text": "the",
+     "startMs": 27984,
+     "endMs": 28160
+    },
+    {
+     "text": "jump",
+     "startMs": 28160,
+     "endMs": 28398
+    },
+    {
+     "text": "gate",
+     "startMs": 28398,
+     "endMs": 28637
+    },
+    {
+     "text": "as",
+     "startMs": 28637,
+     "endMs": 28751
+    },
+    {
+     "text": "it's",
+     "startMs": 28751,
+     "endMs": 28979
+    },
+    {
+     "text": "mentioned",
+     "startMs": 28979,
+     "endMs": 29580
+    },
+    {
+     "text": "in",
+     "startMs": 29787,
+     "endMs": 29787
+    },
+    {
+     "text": "every",
+     "startMs": 29829,
+     "endMs": 30057
+    },
+    {
+     "text": "format",
+     "startMs": 30067,
+     "endMs": 30565
+    }
+   ]
+  },
+  {
+   "text": "Just describe the picture you want, and it's in your video.",
+   "startMs": 31084,
+   "endMs": 36044,
+   "words": [
+    {
+     "text": "Just",
+     "startMs": 31430,
+     "endMs": 31557
+    },
+    {
+     "text": "describe",
+     "startMs": 31557,
+     "endMs": 32005
+    },
+    {
+     "text": "the",
+     "startMs": 32005,
+     "endMs": 32151
+    },
+    {
+     "text": "picture",
+     "startMs": 32219,
+     "endMs": 32560
+    },
+    {
+     "text": "you",
+     "startMs": 32560,
+     "endMs": 32726
+    },
+    {
+     "text": "want",
+     "startMs": 32726,
+     "endMs": 33047
+    },
+    {
+     "text": "and",
+     "startMs": 33125,
+     "endMs": 33203
+    },
+    {
+     "text": "it's",
+     "startMs": 33203,
+     "endMs": 33398
+    },
+    {
+     "text": "in",
+     "startMs": 33398,
+     "endMs": 33496
+    },
+    {
+     "text": "your",
+     "startMs": 33496,
+     "endMs": 33700
+    },
+    {
+     "text": "video",
+     "startMs": 33700,
+     "endMs": 34012
+    }
+   ]
+  }
+ ]
+}

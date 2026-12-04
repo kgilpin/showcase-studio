@@ -35,7 +35,7 @@ scenes:
     theme: statement
     eyebrow: Title
     title: Custom graphics and animations
-    captions: [ { text: "Showcase Studio draws diagrams, charts and animations for your video, whenever you ask for one." } ]
+    captions: [ { text: "Ask for a diagram, a chart or an animation, and Showcase Studio draws it for your video." } ]
     media:
       kind: none
     support: Diagrams, charts and animations, drawn for your video
@@ -48,7 +48,7 @@ scenes:
       graphic: gate-request
       alt: "A request, show how a jump gate links two stars, beside the slide it made: Rasalhague and Situla joined by a glowing lane with a gate on it. A second request, make the lane pulse, and the lane starts pulsing."
     captions:
-      - text: You describe the picture you want, and your AI agent draws it right into the slide.
+      - text: You describe the picture you want, and your AI agent draws it onto the slide.
       - id: change
         text: To change it, you just ask again, and the slide updates.
   - id: in-your-style
@@ -60,7 +60,7 @@ scenes:
       graphic: gate-theme
       alt: The video's theme, a cyan main color, a dark panel color and a display font, with a line from each to where the jump gate diagram uses it. The main color then turns amber, and the diagram turns amber with it.
     captions:
-      - text: Every graphic takes its colors and fonts from your video's theme.
+      - text: Every graphic uses the colors and fonts from your video's theme.
       - id: recolor
         text: So when you change the theme, every graphic changes with it.
   - id: integrated
@@ -77,11 +77,11 @@ scenes:
     captions:
       - text: Graphics can also sit on top of your own screenshots and clips.
       - id: ring
-        text: This ring lands on the jump gate as it's mentioned, in every format.
+        text: Here, a ring circles the jump gate the moment it's named.
   - id: end
     theme: statement
     title: Showcase Studio
-    captions: [ { text: "Just describe the picture you want, and it's in your video." } ]
+    captions: [ { text: So every idea in your video can have a picture of its own. } ]
     media:
       kind: none
     eyebrow: End
