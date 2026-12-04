@@ -31,6 +31,11 @@ meta:
   voiceover: { polly: { voice: Matthew, engine: generative }, track: voiceover }
   soundtrack: { src: voiceover, volume: 1, sync: true }
 
+publish:
+  caption: Ask for a diagram, a chart or an animation, and Showcase Studio draws it into your video, in your video's own colors and fonts. Graphics can also go on top of your screenshots and clips, timed to the narration.
+  hashtags: [ showcasestudio, claudecode, videomarketing, indiedev ]
+  title: "Custom graphics and animations: ask for a diagram, and it's drawn"
+
 scenes:
   - id: title
     theme: statement
@@ -39,7 +44,7 @@ scenes:
     captions: [ { text: "Ask for a diagram, a chart or an animation, and Showcase Studio draws it for your video.", durationMs: 6196 } ]
     media:
       kind: none
-    support: Diagrams, charts and animations, drawn for your video
+    support: A feature of Showcase Studio
     durationMs: 6196
   - id: made-to-order
     theme: console
