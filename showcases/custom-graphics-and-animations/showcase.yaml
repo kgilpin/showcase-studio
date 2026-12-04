@@ -6,24 +6,26 @@ meta:
   view: embed
   audience: Visitors to the Showcase Studio website's Features page, who are considering the product and know roughly what it does
   goal: explain
-  targetMs: 60000
+  targetMs: 40000
   sceneMaxMs: 11000
   notes: |-
-    This video is for the "Custom graphics and animations" section of the marketing site's Features page (site/content/features.yaml), like the "Built on your code" video is for its section. It follows that section's three points, under the section's own headings, and follows each with a scene on how it works, the way the Built on your code video does:
+    This video is for the "Custom graphics and animations" section of the marketing site's Features page (site/content/features.yaml). It follows that section's three points, in order, with one scene each that shows the point working on the running example:
 
-    1. Made to order. Ask for a diagram, a chart or an animation, and it appears in the video. How: your AI agent writes the graphic as a small file in the showcase (graphics/<name>.tsx), and the slide shows it at once. To change it, you ask again.
-    2. In your style. Graphics use the same colors and fonts as the rest of the video. How: a graphic takes its colors and fonts from the showcase's theme, so when you change the theme, every graphic changes with it.
-    3. Integrated with your media. Custom graphics are overlaid on your screenshots and video, with perfect placement and timing. How: a mark is placed on the picture itself, so it lands on the same spot in the TikTok video and the 4:3 video, and it appears when the caption that mentions it starts.
+    1. Made to order. Ask for a diagram, a chart or an animation, and it appears in the video. Shown: your AI agent draws a diagram you asked for, then changes it when you ask again.
+    2. In your style. Graphics use the same colors and fonts as the rest of the video. Shown: the diagram's colors and font come from the video's theme, and change when the theme does.
+    3. Integrated with your media. Custom graphics are overlaid on your screenshots and video, with perfect placement and timing. Shown: a real overlay on a real screenshot, a ring and a label that appear as the caption naming them starts.
+
+    Structure (the user's decision, 4 December 2026): one scene per bullet, each shown working, instead of the feature-tour template's claim scene followed by a how-it-works scene. The page already prints the bullets beside the video, so the video's job is to show them working, not to repeat them. Point titles say what the slide shows rather than repeating the site's headings (a fresh reader couldn't tell what "Made to order", "In your style" or "Integrated with your media" would show); the headings are the eyebrows.
 
     What I read in the studio's guide (server/showcase-guide.md) to check these: a graphic is a TSX file in graphics/, drawn with CSS animation only; it styles itself with the theme's CSS variables (var(--primary), var(--card)); media.overlay draws a graphic over an image or video, in the picture's own pixels, so it lands on the same spot in every view; a part of a graphic can start with a named caption (var(--caption-<id>-start)).
 
-    No problem scene: this is for the product's own website, and it explains rather than persuades (the template's guidance).
+    No problem scene: this is for the product's own website, and it explains rather than persuades.
 
-    The one example through the whole video is NOVA, the space strategy game in the nova showcase, and its jump gates, the same example as the site's picture for this section ("Circle the jump gate and label it"). The feature itself is shown for real in point 3: NOVA's jump-gate screenshot (nova/assets/shot-jump-gate.png, copied here) with a real overlay graphic, a ring round the jump gate and a label, which animates in when its caption starts.
+    The one example through the whole video is NOVA, the space strategy game in the nova showcase, and its jump gates, the same example as the site's picture for this section ("Circle the jump gate and label it"). Point 3 is the feature itself: NOVA's jump-gate screenshot (nova/assets/shot-jump-gate.png, copied here) with a real overlay graphic.
 
-    Layout: the same as the Built on your code video. The three points are console slides: the site's heading as the title, a drawing under it, the caption over its bottom. The three "how" scenes are footage slides, which the 4:3 video draws side by side: the spoken line large on the left, a tall drawing on the right, no title. Pictures are drawn graphics, not screenshots of the studio (too fine to read), except the NOVA screenshot in point 3.
+    Layout: console slides, the title above a wide picture and the caption over its bottom. Points 1 and 2 are drawn graphics; point 3 is the NOVA screenshot. No screenshots of the studio (too fine to read).
 
-    Voice: the same Polly voice as the Built on your code video (Matthew, generative), added once the captions are written.
+    Length: about 40 seconds. Voice: the same Polly voice as the Built on your code video (Matthew, generative), added once the captions are written.
 
 scenes:
   - id: title
@@ -37,41 +39,23 @@ scenes:
     support: Diagrams, charts and animations, drawn for your video
   - id: made-to-order
     theme: console
-    eyebrow: Ask for a graphic
+    eyebrow: Made to order
     title: Ask for a diagram, and it's drawn
-    note: 'The viewer asking their AI agent. A request, "Show how a jump gate links two stars", above the slide it made: two stars, Rasalhague and Situla, with a glowing lane between them and a gate on it, drawing itself in.'
-    media:
-      kind: none
-  - id: how-ask
-    theme: footage
-    eyebrow: "How: a file in your showcase"
-    note: 'Tall drawing. The agent writes the graphic as one small file, graphics/gate-lane.tsx, and the slide shows it. Below, a second request, "Make the lane pulse", and the same lane now pulsing: you change a graphic by asking again.'
+    note: 'Shown working, the viewer asking their AI agent. A request, "Show how a jump gate links two stars", and beside it the slide it made: two stars, Rasalhague and Situla, with a glowing lane between them and a gate on it, drawing itself in. Then a second request, "Make the lane pulse", and the same lane starts to pulse: you change a graphic by asking again.'
     media:
       kind: none
   - id: in-your-style
     theme: console
-    eyebrow: Your colors and fonts
+    eyebrow: In your style
     title: Graphics in your video's colors and fonts
-    note: "One slide of the NOVA video with its gate diagram, and the video's theme beside it: the cyan color, the dark panel color and the display font, each with a line to where the diagram uses it."
-    media:
-      kind: none
-  - id: how-style
-    theme: footage
-    eyebrow: "How: one theme for everything"
-    note: Tall drawing. The theme's main color changes from cyan to amber, and three slides below it, title, gate diagram and caption, all change to amber together. The viewer changes the color once, in the studio's style panel or by asking.
+    note: "Shown working. The gate diagram from the last slide, with the video's theme beside it: the cyan color, the dark panel color and the display font, each with a line to where the diagram uses it. Then the theme's main color changes from cyan to amber, and the diagram changes with it. The viewer changes the color once, in the studio's style panel or by asking."
     media:
       kind: none
   - id: integrated
     theme: console
-    eyebrow: Over your screenshots and video
+    eyebrow: Integrated with your media
     title: Graphics drawn over your screenshots
-    note: "The real feature: NOVA's jump-gate screenshot, with a ring animating round the jump gate between Rasalhague and Situla, and a label, Jump gate, in NOVA's cyan. The ring appears as its caption starts."
-    media:
-      kind: none
-  - id: how-placement
-    theme: footage
-    eyebrow: "How: placed and timed"
-    note: Tall drawing. Above, the same screenshot in the tall TikTok frame and the wide 4:3 frame, with the ring on the gate in both. Below, the caption line "Here's the jump gate" on a timeline, with the ring appearing at the moment it starts.
+    note: "The real feature, not a drawing of it: NOVA's jump-gate screenshot, with a real overlay graphic. A ring draws itself round the jump gate between Rasalhague and Situla, and a label, Jump gate, appears beside it in NOVA's cyan, both at the moment the caption naming the gate starts. The second caption says the ring stays on the gate in the TikTok video and the 4:3 video alike."
     media:
       kind: none
   - id: end
