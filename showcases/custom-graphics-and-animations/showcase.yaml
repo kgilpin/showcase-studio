@@ -34,11 +34,11 @@ scenes:
     captions: []
     media:
       kind: none
-    support: A feature of Showcase Studio
+    support: Diagrams, charts and animations, drawn for your video
   - id: made-to-order
     theme: console
     eyebrow: Ask for a graphic
-    title: Made to order
+    title: Ask for a diagram, and it's drawn
     note: 'The viewer asking their AI agent. A request, "Show how a jump gate links two stars", above the slide it made: two stars, Rasalhague and Situla, with a glowing lane between them and a gate on it, drawing itself in.'
     media:
       kind: none
@@ -51,7 +51,7 @@ scenes:
   - id: in-your-style
     theme: console
     eyebrow: Your colors and fonts
-    title: In your style
+    title: Graphics in your video's colors and fonts
     note: "One slide of the NOVA video with its gate diagram, and the video's theme beside it: the cyan color, the dark panel color and the display font, each with a line to where the diagram uses it."
     media:
       kind: none
@@ -64,7 +64,7 @@ scenes:
   - id: integrated
     theme: console
     eyebrow: Over your screenshots and video
-    title: Integrated with your media
+    title: Graphics drawn over your screenshots
     note: "The real feature: NOVA's jump-gate screenshot, with a ring animating round the jump gate between Rasalhague and Situla, and a label, Jump gate, in NOVA's cyan. The ring appears as its caption starts."
     media:
       kind: none
