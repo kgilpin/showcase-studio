@@ -26,14 +26,16 @@ meta:
     Layout: console slides, the title above a wide picture and the caption over its bottom. Points 1 and 2 are drawn graphics; point 3 is the NOVA screenshot. No screenshots of the studio (too fine to read).
 
     Length: about 40 seconds. Voice: the same Polly voice as the Built on your code video (Matthew, generative), added once the captions are written.
+  captionStyle: karaoke
+  embedCaptions: true
+  voiceover: { polly: { voice: Matthew, engine: generative }, track: voiceover }
 
 scenes:
   - id: title
     theme: statement
     eyebrow: Title
     title: Custom graphics and animations
-    note: "Statement slide: the section's name, and a spoken line saying Showcase Studio draws diagrams, charts and animations for your video when you ask."
-    captions: []
+    captions: [ { text: "Showcase Studio draws diagrams, charts and animations for your video, whenever you ask for one." } ]
     media:
       kind: none
     support: Diagrams, charts and animations, drawn for your video
@@ -41,28 +43,45 @@ scenes:
     theme: console
     eyebrow: Made to order
     title: Ask for a diagram, and it's drawn
-    note: 'Shown working, the viewer asking their AI agent. A request, "Show how a jump gate links two stars", and beside it the slide it made: two stars, Rasalhague and Situla, with a glowing lane between them and a gate on it, drawing itself in. Then a second request, "Make the lane pulse", and the same lane starts to pulse: you change a graphic by asking again.'
     media:
-      kind: none
+      kind: graphic
+      graphic: gate-request
+      alt: "A request, show how a jump gate links two stars, beside the slide it made: Rasalhague and Situla joined by a glowing lane with a gate on it. A second request, make the lane pulse, and the lane starts pulsing."
+    captions:
+      - text: You describe the picture you want, and your AI agent draws it right into the slide.
+      - id: change
+        text: To change it, you just ask again, and the slide updates.
   - id: in-your-style
     theme: console
     eyebrow: In your style
     title: Graphics in your video's colors and fonts
-    note: "Shown working. The gate diagram from the last slide, with the video's theme beside it: the cyan color, the dark panel color and the display font, each with a line to where the diagram uses it. Then the theme's main color changes from cyan to amber, and the diagram changes with it. The viewer changes the color once, in the studio's style panel or by asking."
     media:
-      kind: none
+      kind: graphic
+      graphic: gate-theme
+      alt: The video's theme, a cyan main color, a dark panel color and a display font, with a line from each to where the jump gate diagram uses it. The main color then turns amber, and the diagram turns amber with it.
+    captions:
+      - text: Every graphic takes its colors and fonts from your video's theme.
+      - id: recolor
+        text: So when you change the theme, every graphic changes with it.
   - id: integrated
     theme: console
     eyebrow: Integrated with your media
     title: Graphics drawn over your screenshots
-    note: "The real feature, not a drawing of it: NOVA's jump-gate screenshot, with a real overlay graphic. A ring draws itself round the jump gate between Rasalhague and Situla, and a label, Jump gate, appears beside it in NOVA's cyan, both at the moment the caption naming the gate starts. The second caption says the ring stays on the gate in the TikTok video and the 4:3 video alike."
     media:
-      kind: none
+      kind: image
+      asset: shot-jump-gate
+      alt: NOVA's star map, with a cyan ring drawn round the jump gate between Rasalhague and Situla and a label reading Jump gate
+      motion: still
+      frame: full
+      overlay: gate-marks
+    captions:
+      - text: Graphics can also sit on top of your own screenshots and clips.
+      - id: ring
+        text: This ring lands on the jump gate as it's mentioned, in every format.
   - id: end
     theme: statement
     title: Showcase Studio
-    note: "End card, as in the Built on your code video: the product name, a link to showcasestudio.dev, and a closing line: you describe the picture you want, and it's drawn for you."
-    captions: []
+    captions: [ { text: "Just describe the picture you want, and it's in your video." } ]
     media:
       kind: none
     eyebrow: End
