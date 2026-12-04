@@ -2,7 +2,7 @@ meta:
   title: Built on your code
   description: Showcase Studio makes product videos from your repository. It reads your code and docs to write the script, updates the video when your feature changes, and saves every version to git.
   loop: true
-  template: feature-tour
+  template: feature-explainer
   targetMs: 60000
   sceneMaxMs: 11000
   notes: |-
