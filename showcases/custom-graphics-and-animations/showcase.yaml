@@ -1,0 +1,59 @@
+meta:
+  title: Custom graphics and animations
+  description: Describe Custom graphics and animations in a sentence.
+  loop: true
+  template: feature-explainer
+  view: embed
+  audience: Visitors to the Showcase Studio website's Features page, who are considering the product and know roughly what it does
+  goal: explain
+
+scenes:
+  - id: title
+    theme: statement
+    eyebrow: title
+    title: The feature's name and what it does
+    note: The title scene, with the feature's name and one line on what it does.
+    captions:
+      - text: Say the name and what it does, in one plain sentence.
+    media:
+      kind: none
+  - id: problem
+    theme: statement
+    title: The problem it solves
+    note: The problem this feature solves, stated plainly in one sentence. Delete this scene when the video explains rather than persuades.
+    captions:
+      - text: Replace this with the problem, in one short sentence.
+    media:
+      kind: none
+  - id: feature
+    theme: feature
+    title: What the feature does
+    note: The feature working, on a screenshot, a recording or a drawn graphic.
+    captions:
+      - text: Say what the viewer sees happening.
+    media:
+      kind: none
+  - id: how
+    theme: feature
+    title: How you use it
+    note: The one or two steps it takes.
+    captions:
+      - text: Say the step, not the setting.
+    media:
+      kind: none
+  - id: payoff
+    theme: statement
+    title: What you get
+    note: The result for the viewer.
+    captions:
+      - text: Say what the viewer gets from it.
+    media:
+      kind: none
+  - id: end
+    theme: statement
+    title: Product name
+    note: The product name and where to get it. Add a cta.
+    captions:
+      - text: Say the product name and where to get it.
+    media:
+      kind: none
