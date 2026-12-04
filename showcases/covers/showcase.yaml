@@ -7,6 +7,7 @@ meta:
   targetMs: 60000
   notes: "For people who already use Showcase Studio: what a cover is, and why making it in the studio beats making it somewhere else. No voiceover yet, so timing comes from the captions. The diagrams in graphics/ are staged to their scene's captions; restage a diagram's animation delays if its captions change. The screenshots (shot-cover-page-narrow, shot-cover-controls, shot-share-cover) are the studio's own Cover and Share pages in a 640-wide window, showing this showcase's cover; take them again if those pages or the cover change. shot-cover-page is the same Cover page in a wide window, used as the YouTube thumbnail's picture."
   view: embed
+  template: feature-tour
 
 publish:
   caption: "Before your video plays, people see its cover. Showcase Studio 1.0 has a Cover page: pick a picture, write a headline, and get the right image for TikTok, Instagram, Shorts and YouTube."
