@@ -1,6 +1,18 @@
 name: Code issue
 description: One problem in the code, for the people who will fix it. What goes wrong, how to see it, and what a fix needs. About a minute.
 
+picker:
+  audience: the developer who will fix the problem, and the team that triages it
+  goal: report
+  startsFrom: [an issue, a bug report, a failing test, a support ticket]
+  destinations: [the issue itself, a pull request, a team channel]
+  notFor:
+    - a fix that already exists (code-change)
+    - a bug a feature caught, shown to sell the feature (worked-example)
+  examples:
+    - "Make a video explaining issue 84"
+    - "Explain this bug to whoever picks it up"
+
 meta:
   targetMs: 60000
   sceneMaxMs: 10000

@@ -22,6 +22,13 @@
  *     bad: [...]
  *   titleCheck: story                what check_titles asks its reader
  *                                    (TITLE_CHECKS; screen when unset)
+ *   picker:                          how Claude tells this template from
+ *     audience: who watches it       the others; list_templates shows it
+ *     goal: explain                  beside the description (optional;
+ *     startsFrom: [...]              PICKER_FIELDS)
+ *     destinations: [...]
+ *     notFor: [...]
+ *     examples: [...]
  *   scenes:                          the starting scenes, written into
  *     - id: hook                     showcase.yaml as they are; a scene
  *       theme: statement             with no media gets `kind: none`
@@ -75,6 +82,50 @@ const ID = /^[a-z0-9][a-z0-9-]*$/;
  *    story   "retell what happened" (titles are claims that tell a story) */
 export const TITLE_CHECKS = ["screen", "story"];
 
+/** What a template's picker.goal may be: the same goals a showcase's
+ *  meta.goal takes (SHOWCASE_GOALS), so the template's goal is the one
+ *  its new showcases record. */
+export const PICKER_GOALS = Object.keys(SHOWCASE_GOALS);
+
+/** The picker's fields: audience and goal are one value each, the rest
+ *  are lists of short phrases. */
+const PICKER_FIELDS = {
+  audience: "text",
+  goal: "goal",
+  startsFrom: "list",
+  destinations: "list",
+  notFor: "list",
+  examples: "list",
+};
+
+/** A template's picker read and checked: {picker} or {problem}. */
+function readPicker(raw, where) {
+  if (raw === undefined) return { picker: undefined };
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { problem: `${where}: picker must be a mapping` };
+  }
+  const picker = {};
+  for (const [key, value] of Object.entries(raw)) {
+    const kind = PICKER_FIELDS[key];
+    if (!kind) {
+      return {
+        problem: `${where}: picker.${key} is not a picker field (${Object.keys(PICKER_FIELDS).join(", ")})`,
+      };
+    }
+    if (kind === "goal" && !PICKER_GOALS.includes(value)) {
+      return { problem: `${where}: picker.goal must be ${PICKER_GOALS.join(", ")}` };
+    }
+    if (kind === "text" && (typeof value !== "string" || !value.trim())) {
+      return { problem: `${where}: picker.${key} must be text` };
+    }
+    if (kind === "list" && (!Array.isArray(value) || value.some((v) => typeof v !== "string"))) {
+      return { problem: `${where}: picker.${key} must be a list of text` };
+    }
+    picker[key] = kind === "list" ? value.map((v) => v.trim()) : value.trim();
+  }
+  return { picker };
+}
+
 /** One template file read and checked: {template} or {problem}. */
 function readTemplate(file, id, source) {
   const where = source === "library" ? `${LIBRARY_TEMPLATES_DIR}/${id}.yaml` : `${id}.yaml`;
@@ -114,6 +165,8 @@ function readTemplate(file, id, source) {
   if (raw.titleCheck !== undefined && !TITLE_CHECKS.includes(raw.titleCheck)) {
     return { problem: `${where}: titleCheck must be ${TITLE_CHECKS.join(" or ")}` };
   }
+  const { picker, problem } = readPicker(raw.picker, where);
+  if (problem) return { problem };
   const list = (value) => (Array.isArray(value) ? value.map(String) : []);
   return {
     template: {
@@ -126,6 +179,7 @@ function readTemplate(file, id, source) {
       titles: { good: list(raw.titles?.good), bad: list(raw.titles?.bad) },
       captions: { good: list(raw.captions?.good), bad: list(raw.captions?.bad) },
       titleCheck: raw.titleCheck ?? "screen",
+      ...(picker ? { picker } : {}),
       scenes,
     },
   };
@@ -186,6 +240,7 @@ export function templateSummary(template) {
     description: template.description,
     source: template.source,
     ...template.meta,
+    ...(template.picker ? { picker: template.picker } : {}),
     scenes: template.scenes.map((scene) => scene.id),
   };
 }
@@ -236,7 +291,7 @@ export function templateGuidance(template) {
  *  it wins over a library template's own meta.view. `audience` and
  *  `goal` are the user's answers to "who watches it?" and "what is it
  *  for?" (one of SHOWCASE_GOALS), written as meta.audience and
- *  meta.goal. */
+ *  meta.goal. With no goal given, a template's picker.goal is used. */
 export function starterShowcaseYaml(title, { template, purpose, view, audience, goal } = {}) {
   const meta = {
     title,
@@ -264,7 +319,11 @@ export function starterShowcaseYaml(title, { template, purpose, view, audience, 
   if (chosen) meta.view = chosen;
   const watchers = String(audience ?? "").trim();
   if (watchers) meta.audience = watchers;
+  /* The user's answer wins; without one, the template's own goal (a
+   * feature tour explains, a code issue reports) is what the video is
+   * for, so the showcase records that. */
   if (Object.hasOwn(SHOWCASE_GOALS, goal)) meta.goal = goal;
+  else if (template?.picker?.goal) meta.goal = template.picker.goal;
   /* A regular YouTube video (4:3) runs as long as its content needs, so
    * it gets no length limits from a template written for short videos.
    * A template written for 4:3 itself (its own meta.view is embed)

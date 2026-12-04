@@ -1,0 +1,6 @@
+# The raw files the scenario starts from, copied from --inputs into the
+# scratch library's raw/ folder. They are committed with the scenario:
+#   --inputs rehearsal/scenarios/feature-tour/inputs
+# A screenshot of the "Built on your code" section of the marketing site:
+# a heading, a code window, and three numbered points.
+site-built-on-your-code.png

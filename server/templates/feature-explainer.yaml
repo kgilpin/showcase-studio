@@ -1,6 +1,19 @@
 name: Feature explainer
 description: One feature, shown working in a quick demo. For a feature people understand as soon as they see it used. Under a minute.
 
+picker:
+  audience: people who know the product, or are close to trying it
+  goal: explain
+  startsFrom: [one feature's docs, a screenshot or recording of it, a release note about it]
+  destinations: [TikTok, Instagram or Shorts, the feature's docs page, a short post]
+  notFor:
+    - a feature whose value is what it catches, such as bugs or mistakes (worked-example)
+    - two or more features (feature-tour)
+    - a task with several steps (how-to)
+  examples:
+    - "A quick video of the new search"
+    - "Show off dark mode in 30 seconds"
+
 meta:
   targetMs: 45000
   sceneMaxMs: 8000
@@ -13,9 +26,12 @@ guidance: |
   - title: the name of the feature and one line on what it does, on a
     statement slide.
   - problem: the problem the feature solves, stated plainly in one
-    sentence.
-  - feature: the feature in action, on a real screenshot or recording.
-    Narrate what the viewer is seeing, not the settings behind it.
+    sentence. Delete it when the video explains rather than persuades
+    (for example, a video for the product's own website), or when the
+    user says so. The feature scene's captions then say why it matters.
+  - feature: the feature in action, on a screenshot, a recording or a
+    drawn graphic. Narrate what the viewer is seeing, not the settings
+    behind it.
   - how: the one or two steps it takes. If it takes more than three, cut
     to the result instead of showing every step.
   - payoff: what the viewer gets: time saved, a mistake avoided, a result.
@@ -27,11 +43,12 @@ guidance: |
 
   If the feature's value only shows when it catches something (a bug, a
   mistake, a slow step), a quick demo won't show it: the worked-example
-  template fits better.
+  template fits better. For two to four features of the same product,
+  each with its own how-it-works scene, use the feature-tour template.
 
   Keep each scene to one idea and under the longest scene length. Ask the
   user for the screenshots or the recording before you write captions
-  that describe them.
+  that describe them, unless the scene is a drawn graphic.
 
 titles:
   good:
@@ -61,13 +78,13 @@ scenes:
   - id: problem
     theme: statement
     title: The problem it solves
-    note: The problem this feature solves, stated plainly in one sentence.
+    note: The problem this feature solves, stated plainly in one sentence. Delete this scene when the video explains rather than persuades.
     captions:
       - text: Replace this with the problem, in one short sentence.
   - id: feature
     theme: feature
     title: What the feature does
-    note: The feature working, on a real screenshot or recording.
+    note: The feature working, on a screenshot, a recording or a drawn graphic.
     captions:
       - text: Say what the viewer sees happening.
   - id: how

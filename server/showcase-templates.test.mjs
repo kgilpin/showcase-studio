@@ -5,10 +5,12 @@ import { parse } from "yaml";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   LIBRARY_TEMPLATES_DIR,
+  PICKER_GOALS,
   findTemplate,
   libraryViews,
   listTemplates,
   starterShowcaseYaml,
+  templateSummary,
 } from "./showcase-templates.mjs";
 import { SHOWCASE_SCHEMA } from "../src/content/showcase-schema.mjs";
 
@@ -24,13 +26,14 @@ const addLibraryTemplate = (file, text) => {
 };
 
 describe("the shipped templates", () => {
-  it("are the six shipped templates, all readable", () => {
+  it("are the seven shipped templates, all readable", () => {
     const { templates, problems } = listTemplates(library);
     expect(problems).toEqual([]);
     expect(templates.map((t) => t.id)).toEqual([
       "code-change",
       "code-issue",
       "feature-explainer",
+      "feature-tour",
       "how-to",
       "product-launch",
       "worked-example",
@@ -66,6 +69,43 @@ describe("the shipped templates", () => {
   });
 });
 
+describe("the pickers", () => {
+  it("are filled in on every shipped template, so Claude can tell them apart", () => {
+    for (const t of listTemplates(library).templates) {
+      expect(t.picker.audience.length).toBeGreaterThan(10);
+      expect(PICKER_GOALS).toContain(t.picker.goal);
+      for (const key of ["startsFrom", "destinations", "notFor", "examples"]) {
+        expect(t.picker[key].length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("name only templates that exist in their notFor lines", () => {
+    const ids = listTemplates(library).templates.map((t) => t.id);
+    for (const t of listTemplates(library).templates) {
+      for (const line of t.picker.notFor) {
+        const named = [...line.matchAll(/\(([a-z-]+)(?: or ([a-z-]+))?\)/g)].flatMap((m) =>
+          m.slice(1).filter(Boolean),
+        );
+        expect(named.length).toBeGreaterThan(0);
+        for (const id of named) expect(ids).toContain(id);
+      }
+    }
+  });
+
+  it("are in the list, beside the description", () => {
+    const summary = templateSummary(findTemplate(library, "feature-tour"));
+    expect(summary.picker).toMatchObject({ goal: "explain" });
+  });
+
+  it("are optional in a library's own template", () => {
+    addLibraryTemplate("team-update.yaml", "name: Team update\n");
+    const t = findTemplate(library, "team-update");
+    expect(t.picker).toBeUndefined();
+    expect(templateSummary(t)).not.toHaveProperty("picker");
+  });
+});
+
 describe("what check_titles asks", () => {
   it("is the story question for a worked example, and what each slide shows otherwise", () => {
     expect(findTemplate(library, "worked-example").titleCheck).toBe("story");
@@ -83,6 +123,7 @@ describe("a library's own templates", () => {
       "code-change:studio",
       "code-issue:studio",
       "feature-explainer:studio",
+      "feature-tour:studio",
       "how-to:library",
       "product-launch:studio",
       "worked-example:studio",
@@ -99,9 +140,15 @@ describe("a library's own templates", () => {
     addLibraryTemplate("other.yaml", "name: Other\n");
     addLibraryTemplate("Capital.yaml", "name: Capital\n");
     addLibraryTemplate("odd-check.yaml", "name: Odd\ntitleCheck: vibes\n");
+    addLibraryTemplate("odd-goal.yaml", "name: Odd goal\npicker:\n  goal: entertain\n");
+    addLibraryTemplate("odd-picker.yaml", "name: Odd picker\npicker:\n  mood: calm\n");
+    addLibraryTemplate("odd-list.yaml", "name: Odd list\npicker:\n  examples: one request\n");
     const { templates, problems } = listTemplates(library);
-    expect(templates).toHaveLength(6);
-    expect(problems).toHaveLength(7);
+    expect(templates).toHaveLength(7);
+    expect(problems).toHaveLength(10);
+    expect(problems.join("\n")).toContain("picker.goal must be persuade, explain, teach, report");
+    expect(problems.join("\n")).toContain("picker.mood is not a picker field");
+    expect(problems.join("\n")).toContain("picker.examples must be a list of text");
     expect(problems.join("\n")).toContain("odd-check.yaml: titleCheck must be screen or story");
     expect(problems.join("\n")).toContain("meta.captionStyle can't be set by a template");
     expect(problems.join("\n")).toContain(`${LIBRARY_TEMPLATES_DIR}/no-name.yaml: needs a name`);
@@ -149,6 +196,15 @@ describe("a new showcase's starter showcase.yaml", () => {
     expect(parse(starterShowcaseYaml("Own", { template: own })).meta.targetMs).toBe(
       template.meta.targetMs,
     );
+  });
+
+  it("records the template's own goal when the user gave none, and the user's when they did", () => {
+    const template = findTemplate(library, "feature-tour");
+    expect(parse(starterShowcaseYaml("Tour", { template })).meta.goal).toBe("explain");
+    expect(parse(starterShowcaseYaml("Tour", { template, goal: "persuade" })).meta.goal).toBe(
+      "persuade",
+    );
+    expect(parse(starterShowcaseYaml("Plain")).meta.goal).toBeUndefined();
   });
 
   it("records who watches the video and what it is for, and drops a goal that isn't one", () => {

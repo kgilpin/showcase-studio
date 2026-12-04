@@ -357,12 +357,14 @@ export const TOOLS = [
     name: "list_templates",
     description:
       "The video templates a new showcase can start from: what kind of video it is (a " +
-      "feature explainer, a worked example, a product launch, a how-to, a code issue, a code change, or one " +
-      "the library added in " +
-      "showcase_templates/). Each has a name, a one-line description, its settings " +
-      "(targetMs, sceneMaxMs, view) and its starting scenes. Before you write a new " +
-      "showcase, show the user these names and descriptions and ask them to pick one, or " +
-      '"other". With id, returns that template\'s guidance in full: what this kind of video ' +
+      "product launch, a feature tour, a feature explainer, a worked example, a how-to, a code " +
+      "issue, a code change, or one the library added in showcase_templates/). Each has a name, " +
+      "a one-line description, its settings (targetMs, sceneMaxMs, view), its starting scenes, " +
+      "and usually a picker: who watches it (audience), what it is for (goal: persuade, " +
+      "explain, teach or report), what a request usually starts from, where it is shown, what " +
+      "it is not for, and example requests. Match the user's request and what they handed you " +
+      "against the pickers to recommend one. Before you write a new showcase, show the user " +
+      'these names and descriptions and ask them to pick one, or "other". With id, returns that template\'s guidance in full: what this kind of video ' +
       "is for, what each scene should do, and good and bad titles. Follow it while you " +
       "write a showcase whose meta.template names it. problems lists template files that " +
       "couldn't be read.",

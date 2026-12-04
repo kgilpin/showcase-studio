@@ -1,6 +1,18 @@
 name: Code change
 description: One change to the code (a pull request, branch or commit), for the people who review or use it. The problem, the same case before and after, and how to check it. About 90 seconds.
 
+picker:
+  audience: the people who review the change or will use it
+  goal: report
+  startsFrom: [a pull request, a branch, a commit, a diff]
+  destinations: [the pull request, release notes, a team channel]
+  notFor:
+    - a problem with no fix yet (code-issue)
+    - new features shown to customers (feature-tour or feature-explainer)
+  examples:
+    - "Make a video of this PR for the reviewers"
+    - "Explain what this branch changes"
+
 meta:
   targetMs: 90000
   sceneMaxMs: 12000

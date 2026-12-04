@@ -1,6 +1,17 @@
 name: How-to
 description: One task, step by step, for a viewer who already wants to do it. Two minutes or less.
 
+picker:
+  audience: people who already want to do the task and need the steps
+  goal: teach
+  startsFrom: [a how-to doc, a tutorial, a setup guide, a support question]
+  destinations: [a docs page, YouTube, a help center, onboarding]
+  notFor:
+    - what a feature does, rather than how to use it step by step (feature-explainer)
+  examples:
+    - "Show how to set up the plugin"
+    - "A walkthrough of exporting your first video"
+
 meta:
   targetMs: 120000
   sceneMaxMs: 15000
