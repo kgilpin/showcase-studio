@@ -301,22 +301,31 @@ It lives in its own file, <id>/cover.yaml, beside showcase.yaml. Its fields are 
 A video template says what kind of video a showcase is: its target length, its longest scene, a starting list of scenes, and guidance on what each scene should do. It doesn't say where the video goes: any kind of video can be a TikTok or a 4:3 YouTube video, so you ask. (A template is not a slide layout: a scene's theme keeps its meaning.)
 
 Before you write anything for a new showcase:
-1. Call list_templates. Show the user each template's name and description, and ask them to pick one, or "other" (use your question tool when you have one). Recommend one by asking what the video introduces, not by how many things it has to show:
+1. Read what the user handed you first: an issue, a pull request, a screenshot, release notes, a README. It often answers most of what follows on its own.
+2. Call list_templates. Each template has a picker: who watches it (audience), what it is for (goal), what a request usually starts from, where it is shown, what it is not for, and example requests. Match the request and the material against them.
+3. Recommend one by who watches the video and what they already know. Ask the user when the material doesn't say:
 
-       What does it introduce?
-       ├─ a whole product, new to the viewer ──────────► product-launch
-       ├─ a few features of a product the viewer knows ► feature-tour
-       │  (a section of its website, a release's highlights)
-       ├─ one task, step by step ──────────────────────► how-to
-       ├─ a problem in the code (an issue) ────────────► code-issue
-       ├─ a change to the code (a PR, branch, commit) ─► code-change
-       └─ one feature
-            How does it show its value?
-            ├─ as soon as you see it used ─────────────► feature-explainer
-            └─ by what it finds or prevents ───────────► worked-example
+       Who watches it?
+       ├─ someone new to the product ───────────────────► product-launch
+       ├─ someone who knows the product
+       │    ├─ to learn a task, step by step ───────────► how-to
+       │    ├─ to see a few of its features ────────────► feature-tour
+       │    │  (a section of its website, a release's highlights)
+       │    └─ to see one feature
+       │         How does it show its value?
+       │         ├─ as soon as you see it used ─────────► feature-explainer
+       │         └─ by what it finds or prevents ───────► worked-example
+       └─ a developer working on the code
+            ├─ to fix a problem (an issue) ─────────────► code-issue
+            └─ to review or use a change (a PR) ────────► code-change
 
-   A feature that finds several things (bugs, mistakes, slow steps) is still one feature: a worked example follows the clearest of them. A product launch sells a new product; a feature tour explains features of one the viewer already knows, with no problem scene. A library's own templates aren't on the chart: read their descriptions.
-2. Ask where the video will go, in the same round of questions when your tool takes several:
+   Settle the audience before you count anything. A feature that finds several things (bugs, mistakes, slow steps) is still one feature: a worked example follows the clearest of them. Once the audience is known, the count breaks a tie: one feature is an explainer or a worked example, two to four are a feature tour. A product launch sells a new product; a feature tour explains features of one the viewer already knows, with no problem scene.
+
+   Where the video goes doesn't pick the template, but it can tip a close call: a TikTok has room for one idea (feature-explainer), a docs page suits a how-to or a feature tour, and App Store screens suit a product launch.
+
+   A library's own templates aren't on the chart: read their pickers, or their descriptions when they have none.
+4. Show the user each template's name and description, with your recommendation first, and ask them to pick one, or "other" (use your question tool when you have one).
+5. Ask where the video will go, in the same round of questions when your tool takes several:
 
        TikTok, Instagram or YouTube Shorts      view: tiktok   (9:16)
        YouTube, a docs page or LinkedIn         view: embed    (4:3)
@@ -336,8 +345,8 @@ Before you write anything for a new showcase:
    For the last one, look at the library's showcases yourself first, and offer the ones with the same view and about the same length, plus "none". Before you write the outline, read the one the user picks: how many scenes it has, how much each scene explains, and what its pictures look like.
 
    When the user gives text the video has to follow, its points become the scenes, in its order, under its headings. Quote it in meta.notes.
-3. For a template: create_showcase {name, template: <id>, view, audience, goal}. Pass audience and goal whenever the user has said who watches the video and what it is for: audience in their words, goal as persuade, explain, teach or report. They go in meta.audience and meta.goal, so every later session knows who the script is for. The showcase gets meta.view, meta.targetMs and meta.sceneMaxMs (not for view embed: a regular YouTube video has no length limits unless the user gives one, or the template is written for 4:3), meta.template and the template's starting scenes, each with a note saying what it is for. The result carries the template's guidance and its good and bad titles and captions: follow them while you write.
-4. For "other": ask the user one more question, what the video is for, then create_showcase {name, template: "other", purpose: <their answer>, view, audience, goal}. It starts with one scene, and the answer goes in meta.notes.
+6. For a template: create_showcase {name, template: <id>, view, audience, goal}. Pass audience and goal whenever the user has said who watches the video and what it is for (step 3 usually settles both): audience in their words, goal as persuade, explain, teach or report, the same values as the templates' picker.goal. They go in meta.audience and meta.goal, so every later session knows who the script is for. The showcase gets meta.view, meta.targetMs and meta.sceneMaxMs (not for view embed: a regular YouTube video has no length limits unless the user gives one, or the template is written for 4:3), meta.template and the template's starting scenes, each with a note saying what it is for. The result carries the template's guidance and its good and bad titles and captions: follow them while you write.
+7. For "other": ask the user one more question, what the video is for, then create_showcase {name, template: "other", purpose: <their answer>, view, audience, goal}. It starts with one scene, and the answer goes in meta.notes.
 
 Then write the outline (see "A new showcase: outline first" below): replace each starting scene's placeholder title and note, and delete or add scenes as the material needs. Captions come after the user approves the outline. When you write a scene's captions, remove its note (see "Scene notes").
 
@@ -345,7 +354,7 @@ A showcase whose meta.template names a template keeps that template's guidance: 
 
 Where templates come from:
 - The studio ships a few (feature-explainer, feature-tour, worked-example, product-launch, how-to, code-issue, code-change). They update when the app does.
-- A library adds its own as <library>/showcase_templates/<id>.yaml, beside showcase_settings.yaml, so a team keeps them in git. One with the same id as a shipped template replaces it. The file holds name, description, meta (targetMs, sceneMaxMs, view only), guidance (text), titles {good: [...], bad: [...]}, captions {good: [...], bad: [...]}, titleCheck (screen or story) and scenes (a list written into showcase.yaml as it is). Copy a shipped one from list_templates {id} as a start. A file with a problem is left out of the list and named in its problems.
+- A library adds its own as <library>/showcase_templates/<id>.yaml, beside showcase_settings.yaml, so a team keeps them in git. One with the same id as a shipped template replaces it. The file holds name, description, picker (audience, goal: persuade, explain, teach or report, and lists of startsFrom, destinations, notFor and examples; a shipped template shows one filled in), meta (targetMs, sceneMaxMs, view only), guidance (text), titles {good: [...], bad: [...]}, captions {good: [...], bad: [...]}, titleCheck (screen or story) and scenes (a list written into showcase.yaml as it is). Copy a shipped one from list_templates {id} as a start. A file with a problem is left out of the list and named in its problems.
 
 ## A new showcase: outline first
 Write an outline before you build anything, and stop for the user to review it. Titles, scene order, and which scenes to split or merge are what users change most. In an outline each of those is one line. Once the slides exist, each is a graphic, a picture or a set of captions made again.

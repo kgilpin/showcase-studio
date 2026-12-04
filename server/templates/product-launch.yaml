@@ -1,6 +1,18 @@
 name: Product launch
 description: A whole product, new to the viewer. One promise, then two or three of its features as proof. About a minute.
 
+picker:
+  audience: people who haven't heard of the product, or haven't tried it
+  goal: persuade
+  startsFrom: [a new product's README, a landing page, an App Store listing, a launch announcement]
+  destinations: [the product's website, App Store screens, TikTok or Shorts, a launch post]
+  notFor:
+    - features of a product the viewer already uses (feature-tour)
+    - one feature that finds or prevents several things (worked-example)
+  examples:
+    - "Make a launch video for the app"
+    - "A video for the App Store page"
+
 meta:
   targetMs: 60000
   sceneMaxMs: 8000

@@ -1,6 +1,19 @@
 name: Feature explainer
 description: One feature, shown working in a quick demo. For a feature people understand as soon as they see it used. Under a minute.
 
+picker:
+  audience: people who know the product, or are close to trying it
+  goal: explain
+  startsFrom: [one feature's docs, a screenshot or recording of it, a release note about it]
+  destinations: [TikTok, Instagram or Shorts, the feature's docs page, a short post]
+  notFor:
+    - a feature whose value is what it catches, such as bugs or mistakes (worked-example)
+    - two or more features (feature-tour)
+    - a task with several steps (how-to)
+  examples:
+    - "A quick video of the new search"
+    - "Show off dark mode in 30 seconds"
+
 meta:
   targetMs: 45000
   sceneMaxMs: 8000

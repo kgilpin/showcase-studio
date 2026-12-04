@@ -1,6 +1,19 @@
 name: Worked example
 description: One feature, shown through one real case from the problem to the proof. For a feature whose value is what it finds or prevents, which a quick demo can't show. About 90 seconds.
 
+picker:
+  audience: developers or users who would rely on what the feature finds or prevents
+  goal: persuade
+  startsFrom:
+    [a real bug the feature found, a test or example in the repository, a before-and-after result]
+  destinations: [YouTube, the feature's docs page, a blog post, a conference talk]
+  notFor:
+    - a feature people understand as soon as they see it used (feature-explainer)
+    - a bug that still needs fixing (code-issue)
+  examples:
+    - "Show how the analyzer caught the polling bug"
+    - "A video proving the skill finds real problems"
+
 meta:
   targetMs: 90000
   sceneMaxMs: 10000

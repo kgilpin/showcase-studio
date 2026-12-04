@@ -1,6 +1,19 @@
 name: Feature tour
 description: Two to four features of a product the viewer already knows, each said and then shown working. For a section of your website or a release's highlights. About a minute.
 
+picker:
+  audience: people who already know the product, such as visitors to its website or its users
+  goal: explain
+  startsFrom: [a section of the product's website, release notes, a changelog, a list of what's new]
+  destinations: [the product's website, YouTube, a docs page, a release post]
+  notFor:
+    - a product the viewer hasn't heard of (product-launch)
+    - one feature on its own (feature-explainer or worked-example)
+    - a problem the video has to sell (product-launch)
+  examples:
+    - "Make a video for the 'Built on your code' section of the site"
+    - "A video of what's new in 2.0"
+
 meta:
   targetMs: 60000
   sceneMaxMs: 11000
