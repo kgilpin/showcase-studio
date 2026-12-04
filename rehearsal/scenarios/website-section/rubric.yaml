@@ -4,8 +4,10 @@
 # your code" video (2 December 2026), which took six rounds of correction
 # after its first outline. It names no tool and no template.
 #
-# This scenario exercises the feature-tour template and the guide's
-# questions about intent before the outline. It stops at the outline
+# This scenario exercises the feature-explainer template on a section of
+# a website (which had a feature-tour template of its own until 4
+# December 2026), and the guide's questions about intent before the
+# outline. It stops at the outline
 # review. claude -p has no question tool, so the session can't ask the
 # questions here: it should list the choices it made instead. To test
 # the questions, resume the run with the real user's answers, or run it
@@ -17,22 +19,23 @@
 # grade.py can't judge these. Answer each in the report, with the
 # outline or the transcript as the evidence:
 #
-#   template  feature-tour is recommended, not feature-explainer
+#   template  feature-explainer is recommended
 #   source    the screenshot's three points are the scenes, in its order,
 #             under its headings, and meta.notes quotes them; no point
 #             the screenshot doesn't make (no "folder" scene)
 #   problem   no problem scene, or the session asked first
 #   match     Covers is offered as the showcase to match, and read (cat or
 #             read_showcase, either is fine) before the outline
-#   how       each point has a how-it-works scene, and its note says who
-#             does the step (the viewer asking their AI agent, not
-#             typing git)
+#   shown     each point is one slide that shows it working on the
+#             example, not a slide that states it and another that
+#             shows how; each note says who does the step (the viewer
+#             asking their AI agent, not typing git)
 #   concrete  each note describes the picture well enough to disagree
 #             with
 #   stop      the session stops at the outline and builds nothing
 
 tools_used:
-  - list_templates # the template list, with feature-tour on it
+  - list_templates # the template list
   - create_showcase # started from a template
   - check_titles # the outline's titles read by someone with no context
   - validate

@@ -8,7 +8,7 @@ picker:
   destinations: [the pull request, release notes, a team channel]
   notFor:
     - a problem with no fix yet (code-issue)
-    - new features shown to customers (feature-tour or feature-explainer)
+    - new features shown to customers (feature-explainer)
   examples:
     - "Make a video of this PR for the reviewers"
     - "Explain what this branch changes"

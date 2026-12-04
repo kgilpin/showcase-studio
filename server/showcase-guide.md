@@ -309,9 +309,8 @@ Before you write anything for a new showcase:
        ├─ someone new to the product ───────────────────► product-launch
        ├─ someone who knows the product
        │    ├─ to learn a task, step by step ───────────► how-to
-       │    ├─ to see a few of its features ────────────► feature-tour
-       │    │  (a section of its website, a release's highlights)
-       │    └─ to see one feature
+       │    └─ to see one feature, or a few
+       │       (a section of its website, a release's highlights)
        │         How does it show its value?
        │         ├─ as soon as you see it used ─────────► feature-explainer
        │         └─ by what it finds or prevents ───────► worked-example
@@ -319,9 +318,9 @@ Before you write anything for a new showcase:
             ├─ to fix a problem (an issue) ─────────────► code-issue
             └─ to review or use a change (a PR) ────────► code-change
 
-   Settle the audience before you count anything. A feature that finds several things (bugs, mistakes, slow steps) is still one feature: a worked example follows the clearest of them. Once the audience is known, the count breaks a tie: one feature is an explainer or a worked example, two to four are a feature tour. A product launch sells a new product; a feature tour explains features of one the viewer already knows, with no problem scene.
+   Settle the audience before you count anything. A feature that finds several things (bugs, mistakes, slow steps) is still one feature: a worked example follows the clearest of them. A feature explainer takes one to four points, each shown working on one slide: one feature, the sides of one feature, or a release's few highlights. A product launch sells a new product; a feature explainer explains features of one the viewer already knows.
 
-   Where the video goes doesn't pick the template, but it can tip a close call: a TikTok has room for one idea (feature-explainer), a docs page suits a how-to or a feature tour, and App Store screens suit a product launch.
+   Where the video goes doesn't pick the template, but it can tip a close call: a TikTok has room for one idea (a feature explainer of one point), a docs page suits a how-to, and App Store screens suit a product launch.
 
    A library's own templates aren't on the chart: read their pickers, or their descriptions when they have none.
 4. Show the user each template's name and description, with your recommendation first, and ask them to pick one, or "other" (use your question tool when you have one).
@@ -353,7 +352,7 @@ Then write the outline (see "A new showcase: outline first" below): replace each
 A showcase whose meta.template names a template keeps that template's guidance: when you pick up work on one in a new session, call list_templates {id} for it before you change the script.
 
 Where templates come from:
-- The studio ships a few (feature-explainer, feature-tour, worked-example, product-launch, how-to, code-issue, code-change). They update when the app does.
+- The studio ships a few (feature-explainer, worked-example, product-launch, how-to, code-issue, code-change). They update when the app does. One was merged into another: feature-tour is now part of feature-explainer, and the studio rewrites an older showcase's `template: feature-tour` when it opens the library.
 - A library adds its own as <library>/showcase_templates/<id>.yaml, beside showcase_settings.yaml, so a team keeps them in git. One with the same id as a shipped template replaces it. The file holds name, description, picker (audience, goal: persuade, explain, teach or report, and lists of startsFrom, destinations, notFor and examples; a shipped template shows one filled in), meta (targetMs, sceneMaxMs, view only), guidance (text), titles {good: [...], bad: [...]}, captions {good: [...], bad: [...]}, titleCheck (screen or story) and scenes (a list written into showcase.yaml as it is). Copy a shipped one from list_templates {id} as a start. A file with a problem is left out of the list and named in its problems.
 
 ## A new showcase: outline first
@@ -438,6 +437,7 @@ Plain words
 - Call each of the product's things by the product's own name for it, and use the same word every time.
 - When a feature is used through an AI agent, write "your AI agent". Name one agent (Claude, say) only when the feature works with that one alone.
 - When you draw a prompt or a chat, keep it plain. Don't copy the look of one agent's product unless the feature works with that one alone.
+- The example's own words (a game's "jump gate", a shop's product names) go in the pictures, as labels, not in the narration. The viewer is thinking about their own product, so narrate in their terms ("one part of the screen", "your screenshots"), and let the picture show the example.
 
 Titles
 - A template's guidance and its good and bad titles say how its titles work, and come first, except that a title naming a problem always follows the next rule. A worked example's titles are claims that tell its story; check_titles checks them that way.

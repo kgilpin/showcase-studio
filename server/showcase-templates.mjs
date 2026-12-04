@@ -58,6 +58,7 @@ import { fileURLToPath } from "node:url";
 import { parse, stringify } from "yaml";
 import { PLAYER_VIEWS, playerView } from "../src/lib/export-kinds.mjs";
 import { SHOWCASE_GOALS } from "../src/content/showcase-schema.mjs";
+import { editedText, parseEditable } from "./yaml-text.mjs";
 
 export const SHIPPED_TEMPLATES_DIR = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -320,7 +321,7 @@ export function starterShowcaseYaml(title, { template, purpose, view, audience, 
   const watchers = String(audience ?? "").trim();
   if (watchers) meta.audience = watchers;
   /* The user's answer wins; without one, the template's own goal (a
-   * feature tour explains, a code issue reports) is what the video is
+   * feature explainer explains, a code issue reports) is what the video is
    * for, so the showcase records that. */
   if (Object.hasOwn(SHOWCASE_GOALS, goal)) meta.goal = goal;
   else if (template?.picker?.goal) meta.goal = template.picker.goal;
@@ -335,4 +336,69 @@ export function starterShowcaseYaml(title, { template, purpose, view, audience, 
   const why = String(purpose ?? "").trim();
   if (why) meta.notes = `What this video is for: ${why}`;
   return stringify({ meta, scenes }, { lineWidth: 0 }).replace(/\nscenes:/, "\n\nscenes:");
+}
+
+/* ---------- templates that were merged into another ---------- */
+
+/** Shipped templates that no longer exist, each with the one it was
+ *  merged into. feature-tour (for each of a few points, one slide saying
+ *  it and one showing how it works) became part of feature-explainer,
+ *  which covers one to four points, each shown working on one slide. */
+export const MERGED_TEMPLATES = { "feature-tour": "feature-explainer" };
+
+/** The end of a "No template named" message for an id that was merged
+ *  into another template, or "" for any other id. */
+export function mergedTemplateNote(id) {
+  const into = MERGED_TEMPLATES[id];
+  return into ? `. ${id} was merged into ${into}: use that one` : "";
+}
+
+/** Points an older showcase.yaml at the template its own was merged
+ *  into: `template: feature-tour` becomes `template: feature-explainer`,
+ *  with every comment and the layout kept. Returns the new text, or
+ *  undefined when there is nothing to change (or the file doesn't
+ *  parse). `ownIds` are the library's own template ids: a library that
+ *  still has its own template of the old name keeps it. */
+export function migrateTemplateYaml(text, ownIds = []) {
+  if (!/\btemplate\b/.test(text)) return undefined;
+  let doc;
+  try {
+    doc = parseEditable(text);
+  } catch {
+    return undefined;
+  }
+  if (doc.errors.length > 0) return undefined;
+  const id = doc.getIn(["meta", "template"]);
+  if (typeof id !== "string" || ownIds.includes(id)) return undefined;
+  const into = MERGED_TEMPLATES[id];
+  if (!into) return undefined;
+  doc.setIn(["meta", "template"], into);
+  return editedText(doc);
+}
+
+/** Runs migrateTemplateYaml over every showcase in the library, writing
+ *  each changed showcase.yaml with `write(file, text)` (the studio's own
+ *  write, so the page and the history know it). Returns the ids changed.
+ *  The studio runs it when it opens a library. */
+export function migrateLibraryTemplates(showcasesDir, write) {
+  const changed = [];
+  let entries = [];
+  try {
+    entries = readdirSync(showcasesDir, { withFileTypes: true });
+  } catch {
+    return changed;
+  }
+  const ownIds = readFolder(path.join(showcasesDir, LIBRARY_TEMPLATES_DIR), "library", []).map(
+    (t) => t.id,
+  );
+  for (const entry of entries) {
+    if (!entry.isDirectory() || entry.name.startsWith(".")) continue;
+    const file = path.join(showcasesDir, entry.name, "showcase.yaml");
+    if (!existsSync(file)) continue;
+    const next = migrateTemplateYaml(readFileSync(file, "utf8"), ownIds);
+    if (next === undefined) continue;
+    write(file, next);
+    changed.push(entry.name);
+  }
+  return changed;
 }

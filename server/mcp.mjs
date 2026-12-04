@@ -102,6 +102,7 @@ import {
   LIBRARY_TEMPLATES_DIR,
   libraryViews,
   listTemplates,
+  mergedTemplateNote,
   templateGuidance,
   templateSummary,
 } from "./showcase-templates.mjs";
@@ -357,7 +358,7 @@ export const TOOLS = [
     name: "list_templates",
     description:
       "The video templates a new showcase can start from: what kind of video it is (a " +
-      "product launch, a feature tour, a feature explainer, a worked example, a how-to, a code " +
+      "product launch, a feature explainer, a worked example, a how-to, a code " +
       "issue, a code change, or one the library added in showcase_templates/). Each has a name, " +
       "a one-line description, its settings (targetMs, sceneMaxMs, view), its starting scenes, " +
       "and usually a picker: who watches it (audience), what it is for (goal: persuade, " +
@@ -1686,7 +1687,7 @@ export async function callTool(context, { name, arguments: args = {} } = {}) {
       const template = templates.find((t) => t.id === String(args.id));
       if (!template) {
         throw new Error(
-          `No template named "${args.id}". The templates are: ${templates.map((t) => t.id).join(", ")}`,
+          `No template named "${args.id}"${mergedTemplateNote(String(args.id))}. The templates are: ${templates.map((t) => t.id).join(", ")}`,
         );
       }
       return json({ ...templateSummary(template), ...templateGuidance(template) });

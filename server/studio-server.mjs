@@ -112,6 +112,8 @@ import { hasStaleInlineGuide, studioGuide } from "./showcase-guide.mjs";
 import {
   findTemplate,
   listTemplates,
+  mergedTemplateNote,
+  migrateLibraryTemplates,
   OTHER_TEMPLATE,
   starterShowcaseYaml,
 } from "./showcase-templates.mjs";
@@ -490,6 +492,13 @@ export function createStudio({
       migrateLibraryVoiceovers(showcasesDir, writeOwn);
     } catch (error) {
       console.warn(`[studio] couldn't update older voiceover settings: ${error.message}`);
+    }
+    /* Older showcases made from a template that was since merged into
+     * another (feature-tour, now feature-explainer). */
+    try {
+      migrateLibraryTemplates(showcasesDir, writeOwn);
+    } catch (error) {
+      console.warn(`[studio] couldn't update older template names: ${error.message}`);
     }
     const readmePath = path.join(showcasesDir, "README.md");
     if (!existsSync(readmePath)) {
@@ -987,7 +996,7 @@ add notes specific to this library below, and the studio won't touch them.
         const known = listTemplates(showcasesDir).templates.map((t) => t.id);
         return {
           ok: false,
-          error: `No template named "${templateId}". Pick one of: ${[...known, OTHER_TEMPLATE].join(", ")}`,
+          error: `No template named "${templateId}"${mergedTemplateNote(String(templateId))}. Pick one of: ${[...known, OTHER_TEMPLATE].join(", ")}`,
         };
       }
     }
