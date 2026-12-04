@@ -26,9 +26,9 @@ guidance: |
 
   - title: what the features have in common and one line on what the
     product does, on a statement slide.
-  - point-1, point-2, point-3: one feature each. The title is the
-    feature's heading. The captions say what it does, then why it
-    matters to the viewer, in one sentence each.
+  - point-1, point-2, point-3: one feature each. The title names the
+    feature and says what the slide shows. The captions say what it
+    does, then why it matters to the viewer, in one sentence each.
   - how-1, how-2, how-3: right after its point, how that feature works,
     shown on the example. One step or one result per scene.
   - end: the product name and where to get it, with a cta.
@@ -38,8 +38,12 @@ guidance: |
 
   When the user gives you text the video has to follow (a section of a
   website, release notes, an announcement), that text sets the points.
-  Use its points in its order, and its headings as the point titles.
-  Quote it in meta.notes. Don't add a point it doesn't make. If a heading
+  Use its points in its order. A point's title starts from its heading:
+  keep the heading when it already says what the slide shows ("Knows
+  how your app works"). When it doesn't ("Made to order"), keep its
+  meaning and say what is on screen ("Ask for a diagram, and it's
+  drawn"). Headings written for a web page often sell rather than
+  describe, and check_titles decides. Quote the text in meta.notes. Don't add a point it doesn't make. If a heading
   can be read two ways, say in the scene's note which way you read it.
 
   Use one example through the whole video: one project, one feature of
@@ -65,10 +69,12 @@ titles:
     - Knows how your app works
     - Only the changed scene is redone
     - Ask to go back
+    - "Ask for a diagram, and it's drawn"
   bad:
     - Powered by your codebase
     - Version control, reimagined
     - The history feature
+    - Made to order
 
 captions:
   good:
@@ -89,7 +95,7 @@ scenes:
   - id: point-1
     theme: console
     eyebrow: first feature
-    title: The first feature's heading
+    title: The first feature, as the slide shows it
     note: What the first feature does and why it matters, on a drawn graphic of the example.
     captions:
       - text: Say what it does, then why it matters.
@@ -103,7 +109,7 @@ scenes:
   - id: point-2
     theme: console
     eyebrow: second feature
-    title: The second feature's heading
+    title: The second feature, as the slide shows it
     note: What the second feature does and why it matters, on a drawn graphic of the example.
     captions:
       - text: Say what it does, then why it matters.
@@ -117,7 +123,7 @@ scenes:
   - id: point-3
     theme: console
     eyebrow: third feature
-    title: The third feature's heading
+    title: The third feature, as the slide shows it
     note: What the third feature does and why it matters, on a drawn graphic of the example. Delete it and how-3 for a tour of two.
     captions:
       - text: Say what it does, then why it matters.
