@@ -129,7 +129,7 @@ describe("the voice block", () => {
     expect(errors({ elevenlabs: {} })).toMatch(/meta.voiceover.elevenlabs.voice is required/);
     for (const key of ["engine", "profile", "region"]) {
       expect(errors({ elevenlabs: { voice: VOICE, [key]: "x" } })).toBe(
-        `meta.voiceover.elevenlabs.${key} isn't one of ElevenLabs' settings — use: voice, model`,
+        `meta.voiceover.elevenlabs.${key} isn't one of ElevenLabs' settings — use: voice, model, voiceChanger`,
       );
     }
   });

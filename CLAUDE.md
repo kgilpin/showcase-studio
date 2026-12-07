@@ -123,8 +123,11 @@ The marketing site (`site/`) is its own npm package:
   `aws_region` are still read and never rewritten: a setting dropped from
   a shared file is the user's to remove, so the rule on rewriting older
   files doesn't apply. The ElevenLabs key is read from
-  `ELEVENLABS_API_KEY` only, never written to a setting, the library, a
-  log, the manifest or an error.
+  `ELEVENLABS_API_KEY` in the environment, or else from that line in a
+  `.env` file in the library folder or its git repository's top folder,
+  only when git ignores that file (`server/elevenlabs-key.mjs`). It is
+  never written to a setting, the library, a `.env`, a log, the manifest
+  or an error.
 - Everything the studio serves answers only requests from this machine.
 - `web/prompter` must never pull in the content layer (bundled showcases,
   YAML, themes). That's why `ScriptPlayer` imports the timing model
