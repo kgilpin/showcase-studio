@@ -29,24 +29,38 @@ export default function AfterEvent() {
       `}</style>
       <div className="aev-card">
         <div className="aev-head">appmap.json · OpenSSL::PKey::PKey#sign · after</div>
-        <div><span className="aev-k">"receiver": {"{"}</span></div>
-        <div>&nbsp;&nbsp;<span className="aev-k">"class":</span> "OpenSSL::PKey::RSA",</div>
+        <div>
+          <span className="aev-k">"receiver": {"{"}</span>
+        </div>
+        <div>
+          &nbsp;&nbsp;<span className="aev-k">"class":</span> "OpenSSL::PKey::RSA",
+        </div>
         <div>
           &nbsp;&nbsp;<span className="aev-k">"value":</span>{" "}
           <span className="aev-good">"OpenSSL::PKey::RSA[2048 bits, SHA256:…]"</span>
         </div>
         <div className="aev-labels">
           &nbsp;&nbsp;<span className="aev-k">"labels":</span>{" "}
-          <span className="aev-good">crypto.algorithm.RSA, crypto.key_size.2048, crypto.algorithm.SHA256</span>
+          <span className="aev-good">
+            crypto.algorithm.RSA, crypto.key_size.2048, crypto.algorithm.SHA256
+          </span>
         </div>
-        <div><span className="aev-k">{"},"}</span></div>
-        <div><span className="aev-k">"parameters": [{"{"}</span></div>
-        <div>&nbsp;&nbsp;<span className="aev-k">"class":</span> "OpenSSL::Digest::SHA256",</div>
+        <div>
+          <span className="aev-k">{"},"}</span>
+        </div>
+        <div>
+          <span className="aev-k">"parameters": [{"{"}</span>
+        </div>
+        <div>
+          &nbsp;&nbsp;<span className="aev-k">"class":</span> "OpenSSL::Digest::SHA256",
+        </div>
         <div>
           &nbsp;&nbsp;<span className="aev-k">"value":</span>{" "}
           <span className="aev-good">"OpenSSL::Digest::SHA256[SHA256, e3b0c442...]"</span>
         </div>
-        <div><span className="aev-k">{"}, …]"}</span></div>
+        <div>
+          <span className="aev-k">{"}, …]"}</span>
+        </div>
       </div>
     </div>
   );

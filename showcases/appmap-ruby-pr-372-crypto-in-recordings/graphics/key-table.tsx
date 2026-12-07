@@ -6,9 +6,24 @@ const RED = "#f87171";
 const GREEN = "#34d399";
 
 const ROWS = [
-  { kind: "RSA key", before: "-----BEGIN RSA PRIVATE KEY-----…", bad: true, after: "RSA[2048 bits, SHA256:…]" },
-  { kind: "EC key", before: "#<OpenSSL::PKey::EC:0x…>", bad: false, after: "EC[prime256v1, SHA256:…]" },
-  { kind: "Ed25519 key", before: "#<OpenSSL::PKey::PKey:0x…>", bad: false, after: "PKey[ED25519, SHA256:…]" },
+  {
+    kind: "RSA key",
+    before: "-----BEGIN RSA PRIVATE KEY-----…",
+    bad: true,
+    after: "RSA[2048 bits, SHA256:…]",
+  },
+  {
+    kind: "EC key",
+    before: "#<OpenSSL::PKey::EC:0x…>",
+    bad: false,
+    after: "EC[prime256v1, SHA256:…]",
+  },
+  {
+    kind: "Ed25519 key",
+    before: "#<OpenSSL::PKey::PKey:0x…>",
+    bad: false,
+    after: "PKey[ED25519, SHA256:…]",
+  },
   { kind: "Digest", before: "e3b0c44298fc1c14…", bad: false, after: "SHA256[SHA256, e3b0c442...]" },
   { kind: "Cipher", before: "#<OpenSSL::Cipher:0x…>", bad: false, after: "Cipher[AES-256-GCM]" },
 ];
@@ -41,7 +56,11 @@ export default function KeyTable() {
       `}</style>
       <table>
         <thead>
-          <tr><th></th><th>recorded before</th><th>recorded now</th></tr>
+          <tr>
+            <th></th>
+            <th>recorded before</th>
+            <th>recorded now</th>
+          </tr>
         </thead>
         <tbody>
           {ROWS.map((row) => (
@@ -54,11 +73,14 @@ export default function KeyTable() {
         </tbody>
       </table>
       <div className="kt-note kt-fp">
-        <b>SHA256:…</b> is the SHA-256 of the public key: the same for a private key and its public half
+        <b>SHA256:…</b> is the SHA-256 of the public key: the same for a private key and its public
+        half
       </div>
       <div className="kt-note kt-ec">
         <b>EC key + SHA-256 signs →</b>{" "}
-        <span className="kt-code">crypto.algorithm.EC · crypto.curve.prime256v1 · crypto.algorithm.SHA256</span>
+        <span className="kt-code">
+          crypto.algorithm.EC · crypto.curve.prime256v1 · crypto.algorithm.SHA256
+        </span>
       </div>
     </div>
   );

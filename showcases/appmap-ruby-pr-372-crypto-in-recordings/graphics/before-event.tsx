@@ -29,22 +29,37 @@ export default function BeforeEvent() {
       `}</style>
       <div className="bev-card">
         <div className="bev-head">appmap.json · OpenSSL::PKey::PKey#sign · before</div>
-        <div><span className="bev-k">"receiver": {"{"}</span></div>
-        <div>&nbsp;&nbsp;<span className="bev-k">"class":</span> "OpenSSL::PKey::RSA",</div>
+        <div>
+          <span className="bev-k">"receiver": {"{"}</span>
+        </div>
+        <div>
+          &nbsp;&nbsp;<span className="bev-k">"class":</span> "OpenSSL::PKey::RSA",
+        </div>
         <div>
           &nbsp;&nbsp;<span className="bev-k">"value":</span>{" "}
           <span className="bev-bad">"-----BEGIN RSA PRIVATE KEY-----\nMIIEpAIB…"</span>
           <span className="bev-tag">private key</span>
         </div>
-        <div>&nbsp;&nbsp;<span className="bev-k">"labels":</span> <span className="bev-k">none</span></div>
-        <div><span className="bev-k">{"},"}</span></div>
-        <div><span className="bev-k">"parameters": [{"{"}</span></div>
-        <div>&nbsp;&nbsp;<span className="bev-k">"class":</span> "OpenSSL::Digest::SHA256",</div>
         <div>
-          &nbsp;&nbsp;<span className="bev-k">"value":</span> <span className="bev-digest bev-bad">"e3b0c44298fc1c14…b855"</span>
+          &nbsp;&nbsp;<span className="bev-k">"labels":</span> <span className="bev-k">none</span>
+        </div>
+        <div>
+          <span className="bev-k">{"},"}</span>
+        </div>
+        <div>
+          <span className="bev-k">"parameters": [{"{"}</span>
+        </div>
+        <div>
+          &nbsp;&nbsp;<span className="bev-k">"class":</span> "OpenSSL::Digest::SHA256",
+        </div>
+        <div>
+          &nbsp;&nbsp;<span className="bev-k">"value":</span>{" "}
+          <span className="bev-digest bev-bad">"e3b0c44298fc1c14…b855"</span>
           <span className="bev-digest bev-tag">hash of nothing</span>
         </div>
-        <div><span className="bev-k">{"}, …]"}</span></div>
+        <div>
+          <span className="bev-k">{"}, …]"}</span>
+        </div>
       </div>
     </div>
   );

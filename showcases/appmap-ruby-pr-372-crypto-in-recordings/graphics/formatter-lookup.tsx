@@ -5,7 +5,16 @@
 const GREEN = "#34d399";
 const RED = "#f87171";
 
-const REGISTERED = ["File", "Net::HTTP", "Net::HTTPGenericRequest", "Digest::Instance", "OpenSSL::PKey::PKey", "OpenSSL::Digest", "OpenSSL::HMAC", "OpenSSL::Cipher"];
+const REGISTERED = [
+  "File",
+  "Net::HTTP",
+  "Net::HTTPGenericRequest",
+  "Digest::Instance",
+  "OpenSSL::PKey::PKey",
+  "OpenSSL::Digest",
+  "OpenSSL::HMAC",
+  "OpenSSL::Cipher",
+];
 
 export default function FormatterLookup() {
   return (
@@ -42,7 +51,9 @@ export default function FormatterLookup() {
         </div>
         <div className="fl-arrow">→</div>
         <div className="fl-box fl-anc fl-code">
-          <div className="fl-h" style={{ fontFamily: "var(--font-body)" }}>its ancestors, nearest first</div>
+          <div className="fl-h" style={{ fontFamily: "var(--font-body)" }}>
+            its ancestors, nearest first
+          </div>
           <div className="fl-miss">OpenSSL::PKey::RSA</div>
           <div className="fl-hit">OpenSSL::PKey::PKey ✓</div>
         </div>
@@ -53,8 +64,12 @@ export default function FormatterLookup() {
         </div>
       </div>
       <div className="fl-reg">
-        Registered by name: {REGISTERED.map((name, i) => (
-          <span key={name}>{name}{i < REGISTERED.length - 1 ? " · " : ""}</span>
+        Registered by name:{" "}
+        {REGISTERED.map((name, i) => (
+          <span key={name}>
+            {name}
+            {i < REGISTERED.length - 1 ? " · " : ""}
+          </span>
         ))}
       </div>
       <div className="fl-box fl-fail">

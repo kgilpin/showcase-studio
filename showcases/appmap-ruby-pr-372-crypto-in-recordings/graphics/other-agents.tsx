@@ -9,7 +9,10 @@ const AMBER = "#fbbf24";
 
 const LANGS = [
   { lang: "Ruby", call: "key.public_to_der" },
-  { lang: "Python", call: "key.public_key().public_bytes(Encoding.DER, PublicFormat.SubjectPublicKeyInfo)" },
+  {
+    lang: "Python",
+    call: "key.public_key().public_bytes(Encoding.DER, PublicFormat.SubjectPublicKeyInfo)",
+  },
   { lang: "Node", call: "crypto.createPublicKey(key).export({ type: 'spki', format: 'der' })" },
   { lang: "Java", call: "publicKey.getEncoded()" },
 ];

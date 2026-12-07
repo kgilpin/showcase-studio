@@ -38,14 +38,26 @@ export default function Hooks() {
         }
       `}</style>
       <div className="hk-key">
-        <span><span className="hk-m">method</span> recorded before</span>
-        <span><span className="hk-m hk-new">method</span> recorded now too</span>
+        <span>
+          <span className="hk-m">method</span> recorded before
+        </span>
+        <span>
+          <span className="hk-m hk-new">method</span> recorded now too
+        </span>
       </div>
       {GROUPS.map((g) => (
         <div className="hk-row" key={g.name}>
           <span className="hk-name">{g.name}</span>
-          {g.before.map((m) => <span className="hk-m" key={m}>{m}</span>)}
-          {g.added.map((m) => <span className="hk-m hk-new" key={m}>{m}</span>)}
+          {g.before.map((m) => (
+            <span className="hk-m" key={m}>
+              {m}
+            </span>
+          ))}
+          {g.added.map((m) => (
+            <span className="hk-m hk-new" key={m}>
+              {m}
+            </span>
+          ))}
         </div>
       ))}
     </div>

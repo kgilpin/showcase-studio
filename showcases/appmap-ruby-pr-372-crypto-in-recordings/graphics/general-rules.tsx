@@ -6,9 +6,21 @@ const RED = "#f87171";
 const GREEN = "#34d399";
 
 const RULES = [
-  { n: "1", head: "Find a formatter by type", body: "registered by class name, looked up through the value's ancestors" },
-  { n: "2", head: "Describe, don't dump", body: "algorithm, size or curve, and a fingerprint of the public key" },
-  { n: "3", head: "Never fall back", body: "a formatter that fails records the class name, not the default string" },
+  {
+    n: "1",
+    head: "Find a formatter by type",
+    body: "registered by class name, looked up through the value's ancestors",
+  },
+  {
+    n: "2",
+    head: "Describe, don't dump",
+    body: "algorithm, size or curve, and a fingerprint of the public key",
+  },
+  {
+    n: "3",
+    head: "Never fall back",
+    body: "a formatter that fails records the class name, not the default string",
+  },
 ];
 
 export default function GeneralRules() {
