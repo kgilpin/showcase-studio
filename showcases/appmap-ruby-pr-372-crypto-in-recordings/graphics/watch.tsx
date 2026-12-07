@@ -4,7 +4,7 @@
 const AMBER = "#fbbf24";
 
 const ITEMS = [
-  { cls: "wt-a", head: "Ruby 3.0", body: "Comes with openssl gem 2.2: no fingerprint, and no encrypt, decrypt, derive or sign_raw. Tested in CI only." },
+  { cls: "wt-a", head: "Ruby 3.0", body: "Released 2020, unsupported since 2024. Its openssl gem (2.2) has no fingerprint, and no encrypt, decrypt, derive or sign_raw. CI only." },
   { cls: "wt-b", head: "Not recorded", body: "Digest and HMAC hashing. AppMap hashes too, so it would be noise." },
   { cls: "wt-c", head: "Moved, not changed", body: "File and Net::HTTP descriptions are formatters now. Same output." },
 ];
