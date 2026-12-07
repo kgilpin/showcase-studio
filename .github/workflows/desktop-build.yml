@@ -183,6 +183,7 @@ jobs:
           try {
             claude plugin marketplace add $repo
             claude plugin install showcase-studio@showcase-studio
+            node (Join-Path $repo "scripts/ci-trust-folder.mjs")
             $failures = @()
             $normalPath = $env:PATH
             $noSh = ($env:PATH -split ";" | Where-Object { $_ -notmatch "\\Git\\(usr\\)?bin" }) -join ";"
@@ -340,6 +341,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/project" && cd "$RUNNER_TEMP/project"
           claude plugin marketplace add "$repo"
           claude plugin install showcase-studio@showcase-studio
+          node "$repo/scripts/ci-trust-folder.mjs"
           claude mcp list 2>&1 | tee mcp-list.log
           grep -q "plugin:showcase-studio:showcase-studio.*Connected" mcp-list.log
 
