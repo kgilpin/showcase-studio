@@ -403,6 +403,8 @@ Opening
 Plain facts
 - State facts plainly, for a technical viewer. No teasers: no questions to the viewer ("Ever lost a receipt?"), no "what if", and no holding back the name or the point for a reveal.
 - Plain is not clipped. A plain fact is still a whole spoken sentence (see "Narration").
+- A version number alone tells the viewer nothing. When the script names a version of a language, a library, an operating system or the product, say where it stands, in the same sentence or the next: how old it is, and whether it still gets updates. "Ruby 3.0, which stopped getting updates in 2024" lets the viewer judge whether a gap matters; "Ruby 3.0" doesn't. Look the dates up; don't guess.
+- When something works differently on some versions, say why (what the older version lacks), and what that means for the viewer.
 
 Narration
 - The captions are one person talking through the whole video, from the first scene to the last. Each line follows on from the one before, with joining words like "first", "then", "here" and "so".
