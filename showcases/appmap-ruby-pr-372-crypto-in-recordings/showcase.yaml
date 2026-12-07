@@ -33,7 +33,7 @@ scenes:
     theme: console
     eyebrow: before
     title: "Before: signing with an RSA key records the start of the private key"
-    captions: [ { text: "Here's the openssl test, which signs some data with an RSA key, recorded on the code before this change." }, { id: pem, text: "AppMap records each value with to_s, and for an RSA key that's the private key as PEM, cut off at a hundred characters." }, { id: digest, text: "The digest argument isn't much better. It's the hash of nothing, so it tells you nothing." } ]
+    captions: [ { text: "Here's the openssl test, which signs some data with an RSA key, recorded on the code before this change." }, { id: pem, text: "AppMap records each value by calling to_s on it. For an RSA key, that's the private key as PEM, cut off at a hundred characters." }, { id: digest, text: "The digest argument isn't much better. Nothing has been fed into it yet, so it's the hash of an empty input, and tells you nothing." } ]
     media:
       kind: graphic
       graphic: before-event
@@ -42,7 +42,7 @@ scenes:
     theme: console
     eyebrow: the change
     title: Each kind of value now registers its own formatter
-    captions: [ { text: "So now each kind of value can register its own formatter, by class name." }, { id: fallback, text: "AppMap uses the nearest one in the value's ancestors. If a formatter fails, it records the class name, and never falls back to to_s." } ]
+    captions: [ { text: "So now each kind of value can register its own formatter, by class name." }, { id: fallback, text: "AppMap checks the value's class, then its parents, and uses the first formatter it finds. If that formatter fails, it writes down the class name. It never falls back to to_s." } ]
     media:
       kind: graphic
       graphic: formatter-lookup
@@ -51,7 +51,7 @@ scenes:
     theme: console
     eyebrow: after
     title: "After: the same call records the key's size and fingerprint"
-    captions: [ { text: "Here's the same test, recorded after the change." }, { id: labels, text: "The key reads as a 2048-bit RSA key with a fingerprint, the digest says SHA-256, and the call gets a label for each algorithm it used." } ]
+    captions: [ { text: "Here's the same test, recorded after the change." }, { id: labels, text: "Now the key shows up as a 2048-bit RSA key with a fingerprint, and the digest says SHA-256. The call also gets a label for each algorithm it used." } ]
     media:
       kind: graphic
       graphic: after-event
@@ -67,7 +67,7 @@ scenes:
     captions:
       - text: Every other key type gets the same treatment, and so do digests and ciphers.
       - id: fingerprint
-        text: The fingerprint is a SHA-256 of the public key, so it's the same for a private key and its public half, and it gives nothing away.
+        text: The fingerprint is a SHA-256 of the public key. A private key and its public half give the same one, so it gives nothing away.
       - id: curve
         text: And signing with an elliptic-curve key adds a label for the curve, like prime256v1.
   - id: hooks
@@ -95,7 +95,7 @@ scenes:
     theme: console
     eyebrow: look closely
     title: "Still not covered: fingerprints on Ruby 3.0, and plain hashing and HMAC"
-    captions: [ { text: "On Ruby 3.0 there's no fingerprint, and the newer methods aren't hooked. Only CI covers that version." }, { id: hashing, text: "Plain hashing and HMAC still aren't recorded, because AppMap itself hashes things all the time." }, { id: moved, text: "And the File and Net::HTTP descriptions moved into the new formatters, with no change in what they record." } ]
+    captions: [ { text: "On Ruby 3.0 there's no fingerprint, and the newer methods aren't recorded. Only CI covers that version." }, { id: hashing, text: "Plain hashing and HMAC still aren't recorded, because AppMap itself hashes things all the time." }, { id: moved, text: And the File and Net::HTTP descriptions now come from formatters too. What they record hasn't changed. } ]
     media:
       kind: graphic
       graphic: watch
@@ -111,7 +111,7 @@ scenes:
     captions:
       - text: This isn't only a Ruby problem. Any agent that records values with the language's default string can record a secret.
       - id: rules
-        text: "So the fix carries over as three rules: find a formatter by the value's type, describe a key by its algorithm and a public fingerprint, and never fall back to the default string."
+        text: So the fix carries over as three rules. Find a formatter by the value's type. Describe a key by its algorithm and a public fingerprint. And never fall back to the default string.
   - id: other-agents
     theme: console
     eyebrow: beyond ruby
@@ -121,11 +121,11 @@ scenes:
       graphic: other-agents
       alt: "For Python, Node and Java: the default string an agent might record, and the standard call that gives the public key bytes to fingerprint"
     captions:
-      - text: Python, Node and Java can each export the public key in the same standard format, so their fingerprints match Ruby's for the same key.
+      - text: Python, Node and Java can each export a public key as DER, in the standard public-key format, so their fingerprints match Ruby's for the same key.
       - id: test
         text: "Each agent can run the same test, too: record some code that uses a key, and fail if the recording holds a private key."
       - id: strings
-        text: One limit applies everywhere. A formatter goes by type, so a key passed around as a plain PEM string still needs a check on the text itself.
+        text: One limit applies everywhere. A formatter works from the value's type, so a key passed around as plain PEM text has nothing to match. That still needs a check on the text itself.
   - id: end
     theme: statement
     eyebrow: the end
