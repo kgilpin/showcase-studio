@@ -11,7 +11,7 @@ export default function CheckTest() {
       <style>{`
         .ct { width: 100%; height: 100%; background: var(--card); color: var(--foreground);
           font-family: ui-monospace, "SF Mono", Menlo, monospace; padding: 3cqh 4cqw 0; box-sizing: border-box;
-          font-size: min(2.2cqw, 3.3cqh); display: flex; flex-direction: column; gap: 2.2cqh; }
+          font-size: min(2.2cqw, 3.3cqh); display: flex; flex-direction: column; gap: 1.8cqh; }
         .ct-box { background: var(--secondary); border: 1px solid var(--border); border-radius: 1.2cqw;
           padding: 1.8cqh 2cqw; line-height: 1.6; }
         .ct-h { font-family: var(--font-body); color: var(--muted-foreground); font-size: .85em; margin-bottom: .6em; }

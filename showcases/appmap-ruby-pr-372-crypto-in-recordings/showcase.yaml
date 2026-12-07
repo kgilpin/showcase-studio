@@ -94,7 +94,7 @@ scenes:
   - id: watch
     theme: console
     eyebrow: look closely
-    title: Look closely at older Ruby and the calls still not recorded
+    title: "Still not covered: fingerprints on Ruby 3.0, and plain hashing and HMAC"
     captions: [ { text: "On Ruby 3.0 there's no fingerprint, and the newer methods aren't hooked. Only CI covers that version." }, { id: hashing, text: "Plain hashing and HMAC still aren't recorded, because AppMap itself hashes things all the time." }, { id: moved, text: "And the File and Net::HTTP descriptions moved into the new formatters, with no change in what they record." } ]
     media:
       kind: graphic

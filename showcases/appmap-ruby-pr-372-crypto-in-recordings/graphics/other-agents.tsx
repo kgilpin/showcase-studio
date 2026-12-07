@@ -20,11 +20,11 @@ export default function OtherAgents() {
       <style>{`
         .oa { width: 100%; height: 100%; background: var(--card); color: var(--foreground);
           font-family: var(--font-body); padding: 3cqh 4cqw 0; box-sizing: border-box;
-          font-size: min(2.1cqw, 3.2cqh); display: flex; flex-direction: column; gap: 1.6cqh; }
+          font-size: min(1.9cqw, 2.9cqh); display: flex; flex-direction: column; gap: 1.1cqh; }
         .oa-h { color: var(--muted-foreground); font-size: .9em; }
         .oa-h b { color: var(--foreground); }
         .oa-row { display: flex; gap: 1.6cqw; align-items: baseline; background: var(--secondary);
-          border-radius: .8cqw; padding: .9cqh 1.4cqw; }
+          border-radius: .8cqw; padding: .6cqh 1.4cqw; }
         .oa-lang { font-weight: 700; width: 4.5em; flex: none; }
         .oa-code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .9em; color: ${GREEN}; }
         .oa-note { display: flex; gap: 1.2cqw; align-items: baseline; padding: 1cqh 1.4cqw; border-radius: .8cqw;

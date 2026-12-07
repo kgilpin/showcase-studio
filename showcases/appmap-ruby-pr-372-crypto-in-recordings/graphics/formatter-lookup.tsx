@@ -13,10 +13,10 @@ export default function FormatterLookup() {
       <style>{`
         .fl { width: 100%; height: 100%; background: var(--card); color: var(--foreground);
           font-family: var(--font-body); display: flex; flex-direction: column; align-items: center;
-          gap: 2.5cqh; padding-top: 4cqh; box-sizing: border-box; font-size: min(2.4cqw, 3.6cqh); }
+          gap: 2.5cqh; padding-top: 4cqh; box-sizing: border-box; font-size: min(2.1cqw, 3.4cqh); }
         .fl-row { display: flex; align-items: center; gap: 1.6cqw; }
         .fl-box { background: var(--secondary); border: 1px solid var(--border); border-radius: 1.2cqw;
-          padding: 1.6cqh 1.6cqw; }
+          padding: 1.6cqh 1.6cqw; white-space: nowrap; }
         .fl-h { color: var(--muted-foreground); font-size: .78em; margin-bottom: .5em; }
         .fl-code { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
         .fl-arrow { color: var(--primary); font-size: 1.6em; font-weight: 700; }
@@ -24,7 +24,7 @@ export default function FormatterLookup() {
         .fl-hit { color: ${GREEN}; background: rgba(52,211,153,.13); }
         .fl-miss { color: var(--muted-foreground); }
         .fl-out { color: ${GREEN}; }
-        .fl-reg { color: var(--muted-foreground); font-size: .8em; text-align: center; max-width: 88cqw; }
+        .fl-reg { color: var(--muted-foreground); font-size: .8em; white-space: normal; text-align: center; max-width: 88cqw; }
         .fl-reg span { font-family: ui-monospace, "SF Mono", Menlo, monospace; color: var(--foreground); }
         .fl-fail { border-color: ${RED}; animation: fl-in .5s ease-out both; animation-delay: var(--caption-fallback-start); }
         .fl-fail .fl-bad { color: ${RED}; text-decoration: line-through; }

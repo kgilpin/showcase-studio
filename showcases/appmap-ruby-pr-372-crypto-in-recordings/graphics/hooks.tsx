@@ -24,7 +24,7 @@ export default function Hooks() {
           font-size: min(2.3cqw, 3.5cqh); display: flex; flex-direction: column; gap: 1.4cqh; }
         .hk-row { display: flex; align-items: baseline; gap: 1.2cqw; flex-wrap: wrap; }
         .hk-name { font-family: ui-monospace, "SF Mono", Menlo, monospace; color: var(--muted-foreground);
-          width: 15em; flex: none; font-size: .9em; }
+          width: 16em; flex: none; font-size: .9em; }
         .hk-m { font-family: ui-monospace, "SF Mono", Menlo, monospace; padding: .15em .5em; border-radius: .4em;
           background: var(--secondary); border: 1px solid var(--border); font-size: .9em; }
         .hk-new { color: ${GREEN}; border-color: ${GREEN}; background: rgba(52,211,153,.1);
