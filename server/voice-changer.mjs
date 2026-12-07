@@ -24,7 +24,9 @@
  *
  * The block takes voice, model and voiceChanger. Nothing else in
  * meta.voiceover applies (track, say, scenes, timing are for captions
- * read aloud), so any of it is refused. ElevenLabs takes at most five
+ * read aloud), so any of it is refused, and so is a scene's or a
+ * caption's own voiceover: one request makes the whole track, in one
+ * voice. ElevenLabs takes at most five
  * minutes in one request; a longer voiceover is refused before anything
  * is sent. The key is found as for the text-to-speech voice
  * (elevenlabs-key.mjs) and never written anywhere. A changed voice or
@@ -82,6 +84,25 @@ export function readVoiceChanger(doc) {
         `meta.voiceover.elevenlabs.${key} isn't a voice changer setting — use: ` +
           OWN_SETTINGS.join(", "),
       );
+    }
+  }
+  /* One request makes the whole track, so it is one voice: a scene's
+   * or a caption's own voice (issue #112) is for captions read aloud. */
+  for (const [i, scene] of (Array.isArray(doc.scenes) ? doc.scenes : []).entries()) {
+    const name = typeof scene?.id === "string" && scene.id ? scene.id : `Scene ${i + 1}`;
+    if (scene?.voiceover != null) {
+      errors.push(
+        `${name} has its own voiceover, and the voice changer gives the whole recording one ` +
+          "voice (meta.voiceover.elevenlabs.voice) — take the scene's voiceover out",
+      );
+    }
+    for (const [j, caption] of (Array.isArray(scene?.captions) ? scene.captions : []).entries()) {
+      if (caption?.voiceover != null) {
+        errors.push(
+          `${name} caption ${j + 1} has its own voiceover, and the voice changer gives the ` +
+            "whole recording one voice (meta.voiceover.elevenlabs.voice) — take it out",
+        );
+      }
     }
   }
   const text = (key) =>

@@ -221,13 +221,16 @@ export const TOOLS = [
       "{top?, right?, bottom?, left?} insets in % of the frame), media (a map of the media " +
       "keys to change — kind, asset, graphic, alt, motion, frame, align, fit, speed, tiktok, " +
       "overlay, fadeTo; the keys you leave out stay as they are, and null removes one), or " +
+      "voiceover (this scene's own synthesized voice, over meta.voiceover's: one voice block, " +
+      "{polly: {voice?, engine?}} or {elevenlabs: {voice, model?}} — for a dialogue), or " +
       "titleDurationMs and captionsIn (obsolete: null removes them). null removes " +
       "an optional field.\n" +
       '- {field: "caption.set", sceneId, captionIndex, name, value} — a caption\'s text, ' +
       "durationMs, or position (top|center|lower|bottom — each format places these at its " +
       "own height, clear of TikTok's interface in the TikTok video — or an exact height " +
       'like "14%": the caption\'s top edge that far down, in every format), or id (a name, ' +
-      "so a graphic can start with the line: var(--caption-<id>-start)).\n" +
+      "so a graphic can start with the line: var(--caption-<id>-start)), or voiceover (this " +
+      "line's own synthesized voice, over its scene's: the same voice block as scene.set's).\n" +
       '- {field: "caption.insert", sceneId, captionIndex, caption: {text, ...}} and ' +
       '{field: "caption.delete", sceneId, captionIndex}\n' +
       '- {field: "scene.insert", index, scene: {id, theme, captions, media, ...}}, ' +
@@ -731,11 +734,14 @@ export const TOOLS = [
       "again for the same recording joins the same job.\n" +
       "Pass save: true to also write the recording's editable transcript beside it " +
       "(assets/<recording>.transcript.json). That file is what build_media turns into the " +
-      "showcase's karaoke words file, and it is where a mishearing gets fixed: add to its " +
+      "showcase's karaoke words file. The build times each scene's caption words against the " +
+      "recording itself, in the captions' spelling, so the transcript only has to say what " +
+      "was said, not exactly when. A mishearing in the transcript is fixed in its " +
       "`corrections` list — {at, text} respells the word starting at that millisecond, " +
       "{at, text, through} folds the words up to `through` into one, {at, start, end} moves a " +
-      "word whisper placed early. Corrections are re-applied after every re-transcribe, and " +
-      "so is a word you respell in the file itself, so nothing is lost by transcribing again.",
+      "word. Corrections are re-applied after every re-transcribe, found by whisper's spelling " +
+      "when its times move a little, and so is a word you respell in the file itself, so " +
+      "nothing is lost by transcribing again.",
     inputSchema: {
       type: "object",
       properties: {
@@ -799,7 +805,7 @@ export const TOOLS = [
     description:
       "Build a recorded pitch's media from its cut list — the voiceover, one muted clip per " +
       "footage scene, the karaoke words file, and every scene's durationMs. The studio does " +
-      "this on its own a few seconds after the cut list, the recording or the transcript " +
+      "this on its own a few seconds after the cut list, a caption, the recording or the transcript " +
       "changes, and before any export or screenshot, so you rarely need to ask; call it to " +
       "force a rebuild, to build only some scenes, or to get a jobId to wait on with " +
       "build_status {waitMs} before you look at the result. Returns the running build of " +

@@ -63,6 +63,15 @@ describe("readVoiceChanger", () => {
     expect(errors).toMatch(/elevenlabs.voice is required/);
   });
 
+  it("refuses a scene's or a caption's own voice: the whole recording is one voice", () => {
+    const doc = recorded({ elevenlabs: { voice: VOICE, voiceChanger: true } });
+    doc.scenes[0].voiceover = { elevenlabs: { voice: "other" } };
+    doc.scenes[0].captions[0].voiceover = { polly: { voice: "Joanna" } };
+    const errors = readVoiceChanger(doc).errors.join("\n");
+    expect(errors).toMatch(/^a has its own voiceover/m);
+    expect(errors).toMatch(/^a caption 1 has its own voiceover/m);
+  });
+
   it("is refused for a showcase with no recording", () => {
     const plan = readVoiceoverPlan({
       meta: { voiceover: { elevenlabs: { voice: VOICE, voiceChanger: true } } },
@@ -108,6 +117,30 @@ describe("an ipa say entry with ElevenLabs", () => {
     );
     expect(planFor("eleven_flash_v2").warnings).toEqual([]);
     expect(planFor("eleven_v4").scenes[0].captions[0].say.text).toBe("It /rɪˈkɔːrdz/.");
+  });
+
+  it("follows a scene's own ElevenLabs model", () => {
+    const plan = readVoiceoverPlan({
+      meta: {
+        voiceover: {
+          elevenlabs: { voice: VOICE },
+          say: { records: { ipa: "rɪˈkɔːrdz" } },
+        },
+      },
+      scenes: [
+        { id: "a", captions: [{ text: "It records." }] },
+        {
+          id: "b",
+          voiceover: { elevenlabs: { voice: VOICE, model: "eleven_flash_v2" } },
+          captions: [{ text: "It records." }],
+        },
+      ],
+    });
+    expect(plan.scenes.map((scene) => scene.captions[0].say.text)).toEqual([
+      "It records.",
+      'It <phoneme alphabet="ipa" ph="rɪˈkɔːrdz">records</phoneme>.',
+    ]);
+    expect(plan.warnings.join("\n")).toMatch(/ElevenLabs' eleven_multilingual_v2,/);
   });
 
   it("is the word as written for any other model, with a warning naming the ones that read IPA", () => {

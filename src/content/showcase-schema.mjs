@@ -131,6 +131,28 @@ const SAY = {
   },
 };
 
+/* A scene's or a caption's own voice, on a showcase with meta.voiceover:
+ * the same voice blocks as meta.voiceover's, holding only what says what
+ * the voice sounds like (no profile or region). server/voiceover.mjs
+ * reads it (readVoiceOverride). */
+const VOICE_OVERRIDE = (where) =>
+  object(
+    "voice",
+    `This ${where}'s own synthesized voice, instead of the one in meta.voiceover: one voice ` +
+      "block, polly or elevenlabs. A setting it leaves out comes from the voice it replaces " +
+      "when that is the same provider, else from the provider's default.",
+    {
+      polly: object("voiceover.polly", "An AWS Polly voice.", {
+        voice: string("The Polly voice id."),
+        engine: oneOf(VOICEOVER_ENGINES, "The Polly engine."),
+      }),
+      elevenlabs: object("voiceover.elevenlabs", "An ElevenLabs voice.", {
+        voice: string("The ElevenLabs voice id."),
+        model: string("The ElevenLabs model id."),
+      }),
+    },
+  );
+
 const WATERMARK = {
   anyOf: [
     boolean(),
@@ -215,6 +237,7 @@ const CAPTION = object(
       description:
         "A name for the line, so a graphic can start when it starts: var(--caption-<id>-start).",
     },
+    voiceover: VOICE_OVERRIDE("line"),
     durationMs: number("Pins how long the line shows; derived from the words when unset."),
     position: {
       anyOf: [{ type: "string", enum: CAPTION_PRESETS }, percent()],
@@ -296,6 +319,7 @@ const SCENE = object(
     watermark: WATERMARK,
     transition: oneOf(TRANSITIONS, "rise opts into the entrance animation; off by default."),
     take: TAKE,
+    voiceover: VOICE_OVERRIDE("scene"),
     titleDurationMs: {
       type: "number",
       deprecated: true,

@@ -45,6 +45,7 @@ import path from "node:path";
 import { parse } from "yaml";
 import { clipFileName, readBuildPlan, spanSeconds } from "./build-plan.mjs";
 import { TONEMAP_HLG, measureLoudness, mediaDuration, runFfmpeg } from "./ffmpeg.mjs";
+import { alignCut, detectSilences } from "./align-words.mjs";
 import { applySceneEditsToFolder } from "./scene-edit.mjs";
 import { changeVoice, readVoiceChanger } from "./voice-changer.mjs";
 import { resolveElevenLabs } from "./voiceover.mjs";
@@ -53,11 +54,36 @@ import {
   sliceTranscript,
   transcriptFileName,
   transcriptJson,
+  transcriptWords,
 } from "./transcript.mjs";
 
 /* Bumped when a recipe changes in a way that makes old outputs wrong, so
  * the next build redoes them. */
 const RECIPE_VERSION = 1;
+
+/* Bumped when the way caption words are timed changes, so the words
+ * file is made again and nothing else is. */
+const WORDS_RECIPE = 2;
+
+/* A recording's pauses, kept for as long as the studio runs: editing a
+ * caption remakes the words file, and that shouldn't decode the whole
+ * recording again. Keyed by the file's identity, so a new recording is
+ * measured afresh. */
+const silencesCache = new Map();
+
+async function recordingSilences(file, options) {
+  const key = JSON.stringify({ path: file, ...stamp(file) });
+  if (!silencesCache.has(key)) silencesCache.set(key, await detectSilences(file, options));
+  return silencesCache.get(key);
+}
+
+/** A scene's caption lines, in order — what is said in its take. */
+function captionLines(doc, sceneId) {
+  const scene = (doc?.scenes ?? []).find((s) => s?.id === sceneId);
+  return (scene?.captions ?? [])
+    .map((caption) => (typeof caption === "string" ? caption : caption?.text))
+    .filter((text) => typeof text === "string" && text.trim());
+}
 
 const MANIFEST_DIR = path.join(".studio", "build");
 
@@ -466,9 +492,18 @@ export function planRecording({ showcasesDir, showcaseId }) {
       kind: "words",
       print: fingerprint({
         recipe: RECIPE_VERSION,
+        words: WORDS_RECIPE,
         transcript: stamp(transcriptPath),
+        /* The audio decides where each word is said, and the captions
+         * what the words are. */
+        input: stamp(recording),
         speed: source.speed,
-        timeline: cuts.map((cut) => ({ id: cut.id, spans: cut.spans, silence: cut.silence })),
+        timeline: cuts.map((cut) => ({
+          id: cut.id,
+          spans: cut.spans,
+          silence: cut.silence,
+          captions: captionLines(doc, cut.id),
+        })),
       }),
     });
   }
@@ -690,17 +725,47 @@ export async function buildMedia({
         try {
           const saved = JSON.parse(readFileSync(transcriptPath, "utf8"));
           const { segments, missed } = applyCorrections(saved.segments, saved.corrections);
-          const words = sliceTranscript({ segments }, cuts, { speed: source.speed });
+          /* Where the caption text is known, its words are timed against
+           * the recording itself; the transcript only says roughly where
+           * each one is. A scene whose captions don't match what was
+           * heard keeps the transcript's words. */
+          onProgress("timing caption words…", { step, steps });
+          const silences = await recordingSilences(recording, {
+            signal,
+            durationMs: sourceSeconds != null ? Math.round(sourceSeconds * 1000) : undefined,
+          });
+          const heard = transcriptWords({ segments });
+          const aligned = new Map();
+          const unaligned = [];
+          for (const cut of cuts) {
+            if (!cut.spans?.length) continue;
+            const lines = captionLines(doc, cut.id);
+            if (lines.length === 0) continue;
+            const words = alignCut({ cut, lines, words: heard, silences });
+            if (words) aligned.set(cut, words);
+            else unaligned.push(cut.id);
+          }
+          const words = sliceTranscript({ segments }, cuts, {
+            speed: source.speed,
+            wordsOf: (cut) => aligned.get(cut),
+          });
           writeFileSync(path.join(assetsDir, wordsName), transcriptJson(words));
           next[wordsName] = printOf(wordsName);
           built.push(wordsName);
+          if (unaligned.length > 0) {
+            notes.push(
+              `Caption words in ${unaligned.join(", ")} keep the transcript's times: ` +
+                "their captions don't match what the recording says there.",
+            );
+          }
           if (missed.length > 0) {
             notes.push(
               `${missed.length} correction(s) in ${path.basename(transcriptPath)} matched no word — ` +
-                "their start times no longer exist in the transcript",
+                "no word near their start time has the spelling they were made for",
             );
           }
         } catch (error) {
+          if (signal?.aborted) throw error;
           notes.push(`${wordsName}: not written — ${String(error?.message ?? error)}`);
         }
       } else {
