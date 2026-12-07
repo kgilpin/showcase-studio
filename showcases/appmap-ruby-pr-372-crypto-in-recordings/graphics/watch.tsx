@@ -4,9 +4,9 @@
 const AMBER = "#fbbf24";
 
 const ITEMS = [
-  { cls: "wt-a", head: "Ruby 3.0", body: "Ships openssl gem 2.2. No public_to_der, so keys have no fingerprint. encrypt, decrypt, derive, sign_raw don't exist yet. Tested in CI only (author ran Ruby 3.4)." },
-  { cls: "wt-b", head: "Not recorded", body: "Plain hashing and HMAC: Digest::SHA256.hexdigest, OpenSSL::HMAC. AppMap hashes too, so it would be noise. A separate issue." },
-  { cls: "wt-c", head: "Moved, not changed", body: "File and Net::HTTP descriptions now live in their own formatters. Same output." },
+  { cls: "wt-a", head: "Ruby 3.0", body: "Comes with openssl gem 2.2: no fingerprint, and no encrypt, decrypt, derive or sign_raw. Tested in CI only." },
+  { cls: "wt-b", head: "Not recorded", body: "Digest and HMAC hashing. AppMap hashes too, so it would be noise." },
+  { cls: "wt-c", head: "Moved, not changed", body: "File and Net::HTTP descriptions are formatters now. Same output." },
 ];
 
 export default function Watch() {
@@ -15,9 +15,9 @@ export default function Watch() {
       <style>{`
         .wt { width: 100%; height: 100%; background: var(--card); color: var(--foreground);
           font-family: var(--font-body); padding: 4cqh 5cqw 0; box-sizing: border-box;
-          font-size: min(2.4cqw, 3.6cqh); display: flex; flex-direction: column; gap: 2.4cqh; }
+          font-size: min(2.2cqw, 3.3cqh); display: flex; flex-direction: column; gap: 1.6cqh; }
         .wt-item { display: flex; gap: 2cqw; align-items: flex-start; background: var(--secondary);
-          border-left: .5cqw solid ${AMBER}; border-radius: 1cqw; padding: 1.8cqh 2cqw; }
+          border-left: .5cqw solid ${AMBER}; border-radius: 1cqw; padding: 1.3cqh 2cqw; }
         .wt-head { color: ${AMBER}; font-weight: 700; width: 9em; flex: none; }
         .wt-body { color: var(--foreground); line-height: 1.4; }
         .wt-b { animation: wt-in .5s ease-out both; animation-delay: var(--caption-hashing-start); }
