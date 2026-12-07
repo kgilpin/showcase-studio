@@ -1,82 +1,93 @@
 meta:
-  title: "appmap-ruby PR 372: crypto in recordings"
-  description: "Describe appmap-ruby PR 372: crypto in recordings in a sentence."
+  title: "appmap-ruby PR 372: crypto keys in recordings"
+  description: appmap-ruby recordings stop carrying RSA and DSA private keys, describe keys, digests and ciphers by algorithm, and label crypto calls with the algorithms they use.
   loop: true
   template: code-change
   view: embed
   audience: Ruby developers who review appmap-ruby or record apps with it; they know AppMap recordings and OpenSSL, not this change
   goal: report
+  notes: |-
+    Pull request: https://github.com/getappmap/appmap-ruby/pull/372 (Rafał Rzepecki), three parts, reviewed commit by commit: refactor (registry of display-string formatters), fix (keys described, not exported), feat (algorithm labels and more OpenSSL hooks).
+    Issue it closes: https://github.com/getappmap/appmap-ruby/issues/371 — recordings should show which crypto algorithms an app uses at runtime.
+    The case the video follows: test/openssl_test.rb test_key_sign, which signs data with a 2048-bit RSA key and SHA-256. Its expectation file (test/expectations/openssl_test_key_sign2.json) changes in the PR: the digest argument and the receiver's labels. The PEM value before comes from the PR's own before/after table; the new assertion (no 'PRIVATE KEY' in appmap.json) fails on master.
+    What existed already: cipher calls were labeled crypto.algorithm.<cipher>; only PKey#sign and X509 signing were hooked; values were recorded with #to_s, which for an RSA or DSA key is its private key as PEM (truncated to 100 characters).
+    What's new: each kind of value can register its own formatter; keys show type, curve or size, and a SHA-256 fingerprint of the public key; signing calls get crypto.algorithm, crypto.curve and crypto.key_size labels; verify, encrypt, decrypt, derive and the PSS and raw variants are hooked too.
 
 scenes:
   - id: title
     theme: statement
     eyebrow: title
-    title: What the change does, in one plain sentence
-    note: The title scene, with what the change does, in one line. The pull request or branch can go in a support line.
-    captions:
-      - text: Say what the change does, in one plain sentence.
+    title: appmap-ruby recordings now name the crypto, not the key
+    note: "Statement slide: the title, and the repository and PR number as the support line."
+    captions: []
     media:
       kind: none
+    support: getappmap/appmap-ruby · pull request 372
   - id: problem
     theme: statement
     eyebrow: the problem
-    title: What should happen, and what happens instead
-    note: The issue it addresses, in one sentence. The issue link goes here, in the note.
-    captions:
-      - text: Say the problem in one sentence.
+    title: A recording should show which algorithms an app uses, but it shows the private key
+    note: "Issue 371 asked for key types, curves, sizes and digests. Looking into it found that RSA and DSA keys are recorded by #to_s, which is their private key as PEM. Statement slide, no picture."
+    captions: []
     media:
       kind: none
   - id: before
     theme: console
     eyebrow: before
-    title: The case going wrong, before the change
-    note: One case, on the code before the change.
-    captions:
-      - text: Say what goes wrong.
+    title: "Before: signing with an RSA key records the start of the private key"
+    note: "Graphic: the test_key_sign event as recorded on master, drawn as a JSON card. Receiver value '-----BEGIN RSA PRIVATE KEY----- MIIEpAIB…' marked red; the digest argument is a bare hash (the SHA-256 of nothing, e3b0c442…); receiver labels: none."
+    captions: []
     media:
       kind: none
   - id: change
     theme: console
     eyebrow: the change
-    title: What the code now does differently
-    note: A few lines of the diff, or a simple flow. The idea, not every file.
-    captions:
-      - text: Say what changed.
+    title: Each kind of value now registers its own formatter
+    note: "Graphic: a flow — a recorded value → the nearest registered class in its ancestors (File, Net::HTTP, OpenSSL::PKey::PKey, Digest, Cipher) → its description. Beside it, the few real lines of display_string/openssl.rb that build 'RSA[2048 bits, SHA256:…]'. One line marked: if a formatter fails, the class name is recorded, never #to_s."
+    captions: []
     media:
       kind: none
   - id: after
     theme: console
     eyebrow: after
-    title: The same case, now right
-    note: The same diagram or view as before, with what changed marked on it.
-    captions:
-      - text: Say what happens now.
+    title: "After: the same call records the key's size and fingerprint"
+    note: "The same JSON card as Before, same event. The receiver now reads OpenSSL::PKey::RSA[2048 bits, SHA256:<fingerprint>]; the digest reads OpenSSL::Digest::SHA256[SHA256, e3b0c442...]; three labels appear: crypto.algorithm.RSA, crypto.key_size.2048, crypto.algorithm.SHA256. Changed lines marked green."
+    captions: []
     media:
       kind: none
+  - id: labels
+    theme: console
+    eyebrow: after
+    title: Every key type gets a safe description and its own labels
+    note: "Graphic: a table, one row each for RSA, EC, Ed25519, a digest and a cipher: what the recording showed before, what it shows now, and the labels a signing call gets (EC P-256 with SHA-256: crypto.algorithm.EC, crypto.curve.prime256v1, crypto.algorithm.SHA256). The fingerprint is the public key's, the same for a private key and its public half."
+  - id: hooks
+    theme: console
+    eyebrow: the change
+    title: Verifying, encrypting and deriving keys are recorded too
+    note: "Graphic: the OpenSSL methods AppMap records, the ones before the PR (PKey#sign, X509 certificate and request sign) ticked as before, the new ones (verify, sign_raw, verify_raw, verify_recover, encrypt, decrypt, derive, RSA sign_pss and verify_pss, Certificate#verify, CRL sign and verify) marked new. Note: legacy methods like RSA#private_encrypt are recorded through these on openssl gem 3.0 and later."
   - id: check
     theme: console
     eyebrow: check it
-    title: How to see it yourself
-    note: The test to run, the command, or the screen to open.
-    captions:
-      - text: Say how to check it.
+    title: The openssl test now fails if a recording holds a private key
+    note: "Graphic: a terminal with the commands a reviewer types — the openssl test and the two new specs (spec/display_string_spec.rb, spec/handler/open_ssl_handler_spec.rb) — and the one new assertion in test/openssl_test.rb: refute_includes … 'PRIVATE KEY'. It fails on master and passes on the branch."
+    captions: []
     media:
       kind: none
   - id: watch
     theme: console
     eyebrow: look closely
-    title: What else it touches
-    note: What a reviewer should look at closely. Delete it if there is nothing.
-    captions:
-      - text: Say what else it touches.
+    title: Look closely at older Ruby and the calls still not recorded
+    note: "Graphic: three short items. Ruby 3.0 (openssl gem 2.2): no fingerprint, and the newer PKey methods aren't hooked; covered by CI only. Plain hashing and HMAC (Digest.hexdigest) aren't hooked: too noisy, left for another issue. The registry refactor replaces the File and Net::HTTP cases with no change in what they record."
+    captions: []
     media:
       kind: none
   - id: end
     theme: statement
     eyebrow: the end
-    title: The pull request and the issue it closes
-    note: The pull request, branch or commit, and the issue it closes. Add a cta.
-    captions:
-      - text: Say where to find the change.
+    title: Pull request 372 closes issue 371
+    note: Statement slide with a GitHub cta to the pull request.
+    captions: []
     media:
       kind: none
+    support: "Best reviewed commit by commit: refactor, fix, feat"
+    cta: { label: View pull request 372, url: https://github.com/getappmap/appmap-ruby/pull/372, kind: github }
