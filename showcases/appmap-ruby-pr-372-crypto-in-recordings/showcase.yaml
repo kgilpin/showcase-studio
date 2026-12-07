@@ -84,10 +84,10 @@ scenes:
   - id: end
     theme: statement
     eyebrow: the end
-    title: Pull request 372 closes issue 371
+    title: "Review pull request 372 one commit at a time: refactor, fix, then labels"
     note: Statement slide with a GitHub cta to the pull request.
     captions: []
     media:
       kind: none
-    support: "Best reviewed commit by commit: refactor, fix, feat"
+    support: "Closes issue 371: show the crypto algorithms an app uses"
     cta: { label: View pull request 372, url: https://github.com/getappmap/appmap-ruby/pull/372, kind: github }
