@@ -4,8 +4,8 @@
 const AMBER = "#fbbf24";
 
 const ITEMS = [
-  { cls: "wt-a", head: "Ruby 3.0", body: "No fingerprint (no PKey#public_to_der); the newer PKey methods don't exist, so aren't hooked. CI only." },
-  { cls: "wt-b", head: "Not recorded", body: "Plain hashing and HMAC: Digest::SHA256.hexdigest, OpenSSL::HMAC. Too noisy; a separate issue." },
+  { cls: "wt-a", head: "Ruby 3.0", body: "Ships openssl gem 2.2. No public_to_der, so keys have no fingerprint. encrypt, decrypt, derive, sign_raw don't exist yet. Tested in CI only (author ran Ruby 3.4)." },
+  { cls: "wt-b", head: "Not recorded", body: "Plain hashing and HMAC: Digest::SHA256.hexdigest, OpenSSL::HMAC. AppMap hashes too, so it would be noise. A separate issue." },
   { cls: "wt-c", head: "Moved, not changed", body: "File and Net::HTTP descriptions now live in their own formatters. Same output." },
 ];
 

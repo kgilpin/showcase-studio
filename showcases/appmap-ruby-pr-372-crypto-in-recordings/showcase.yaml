@@ -95,11 +95,11 @@ scenes:
     theme: console
     eyebrow: look closely
     title: "Still not covered: fingerprints on Ruby 3.0, and plain hashing and HMAC"
-    captions: [ { text: "On Ruby 3.0 there's no fingerprint, and the newer methods aren't recorded. Only CI covers that version." }, { id: hashing, text: "Plain hashing and HMAC still aren't recorded, because AppMap itself hashes things all the time." }, { id: moved, text: And the File and Net::HTTP descriptions now come from formatters too. What they record hasn't changed. } ]
+    captions: [ { text: "Some of this depends on the Ruby version. The fingerprint, and most of the newly recorded methods, need version 3.0 of the openssl gem, which comes with Ruby 3.1." }, { id: ruby30, text: "So on Ruby 3.0, keys are still described safely, but without a fingerprint, and methods like encrypt and derive don't exist to be recorded. The author tested that version only through the project's CI." }, { id: hashing, text: "Plain hashing and HMAC still aren't recorded. AppMap hashes things itself all the time, so recording every hash would bury the app's own calls." }, { id: moved, text: And the File and Net::HTTP descriptions now come from formatters too. What they record hasn't changed. } ]
     media:
       kind: graphic
       graphic: watch
-      alt: "Three things to review: Ruby 3.0 has no fingerprint and fewer hooks; hashing and HMAC aren't recorded; the File and Net::HTTP formats moved with no change"
+      alt: "Three things to review: on Ruby 3.0 (openssl gem 2.2) keys have no fingerprint and the newer methods don't exist; hashing and HMAC aren't recorded; the File and Net::HTTP formats moved with no change"
   - id: general
     theme: console
     eyebrow: beyond ruby
