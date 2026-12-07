@@ -54,7 +54,16 @@ export default function GateMarks() {
       />
       <g className="gm-label">
         <line x1={531} y1={477} x2={470} y2={477} stroke={CYAN} strokeWidth={4} />
-        <rect x={290} y={452} width={180} height={50} rx={10} fill={BG} stroke={CYAN} strokeWidth={3} />
+        <rect
+          x={290}
+          y={452}
+          width={180}
+          height={50}
+          rx={10}
+          fill={BG}
+          stroke={CYAN}
+          strokeWidth={3}
+        />
         <text
           x={380}
           y={478}
