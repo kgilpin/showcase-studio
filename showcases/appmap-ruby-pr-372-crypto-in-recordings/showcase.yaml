@@ -79,7 +79,7 @@ scenes:
       graphic: hooks
       alt: "The OpenSSL methods AppMap records: signing before, and now verifying, raw signing, encrypting, decrypting, deriving, PSS, and certificate and CRL verification too"
     captions:
-      - text: Before this change, AppMap only recorded signing.
+      - text: Before this change, AppMap recorded little more than signing.
       - id: new
         text: Now it records verifying, encrypting, decrypting and deriving keys as well, and they all get the same labels.
   - id: check

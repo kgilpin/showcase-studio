@@ -30,9 +30,10 @@ export default function CheckTest() {
       `}</style>
       <div className="ct-box">
         <div className="ct-h">in appmap-ruby, on the PR's branch</div>
+        <div><span className="ct-p">$</span> bundle exec rake compile</div>
         <div><span className="ct-p">$</span> bundle exec rspec spec/display_string_spec.rb \</div>
         <div>&nbsp;&nbsp;&nbsp;&nbsp;spec/handler/open_ssl_handler_spec.rb</div>
-        <div><span className="ct-p">$</span> bundle exec ruby -Itest test/openssl_test.rb</div>
+        <div><span className="ct-p">$</span> bundle exec ruby -Ilib -Itest test/openssl_test.rb</div>
       </div>
       <div className="ct-box ct-later">
         <div className="ct-h">test/openssl_test.rb · test_key_sign</div>
