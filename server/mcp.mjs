@@ -817,6 +817,9 @@ export const TOOLS = [
       "fast-forwards a pause the sound cuts out). Everything else is derived, so the picture " +
       "and the voice cannot drift apart — never pin durationMs by hand on a built showcase, " +
       "and never cut clips with your own ffmpeg calls or a script.\n" +
+      "To keep the recording's timing in another voice, add meta.voiceover {elevenlabs: " +
+      "{voice, voiceChanger: true}}: the joined voiceover goes through ElevenLabs' Voice " +
+      "Changer, on the user's own account (the guide says how). `force` calls it again.\n" +
       "Builds are idempotent: only outputs whose inputs changed are rebuilt. `force` rebuilds " +
       "everything; `only` limits it to those scene ids. studio_info's `media` says whether " +
       "a showcase is up to date.",
@@ -862,7 +865,8 @@ export const TOOLS = [
       "Idempotent: clips are cached by provider, voice, engine or model and the text sent, so " +
       "only captions that changed, or that hold a word whose say entry changed, call " +
       "the voice again. `force` makes every clip again. Polly needs the aws command signed in, " +
-      "ElevenLabs needs ELEVENLABS_API_KEY set; which account pays is the user's to say. Without " +
+      "ElevenLabs needs ELEVENLABS_API_KEY (in the environment, or a .env git ignores); which " +
+      "account pays is the user's to say. Without " +
       "whisper the words file falls back to estimated word times (the notes say so).\n" +
       "To voice some scenes and not others — try a voice on one scene, or voice one scene of a " +
       "showcase whose other scenes keep their own timing — pass `only`: it is written to " +
