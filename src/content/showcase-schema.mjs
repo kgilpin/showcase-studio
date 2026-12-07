@@ -399,7 +399,14 @@ const META = object(
           "ElevenLabs, on the account whose key is in ELEVENLABS_API_KEY.",
           {
             voice: string("The ElevenLabs voice id."),
-            model: string("The ElevenLabs model id (default eleven_multilingual_v2)."),
+            model: string(
+              "The ElevenLabs model id (default eleven_multilingual_v2; with voiceChanger, " +
+                "eleven_multilingual_sts_v2).",
+            ),
+            voiceChanger: boolean(
+              "true in a recorded showcase (meta.source): the recording's voiceover keeps its " +
+                "timing and goes through ElevenLabs' Voice Changer to take this voice.",
+            ),
           },
           ["voice"],
         ),

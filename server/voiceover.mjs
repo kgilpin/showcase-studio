@@ -76,13 +76,20 @@
  * `provider` naming the block they came from.
  *
  * It takes no engine, profile or region. The API key is the environment
- * variable ELEVENLABS_API_KEY and nothing else: it is never written to a
- * setting, the library, a log, the manifest or an error. No key is the
- * status's `problem`, said before any build, as a missing AWS profile is.
+ * variable ELEVENLABS_API_KEY, else that line in a .env file git ignores
+ * (elevenlabs-key.mjs): it is never written to a setting, the library, a
+ * log, the manifest or an error. No key is the status's `problem`, said
+ * before any build, as a missing AWS profile is.
  * Its clips are asked for as wav_24000 (16-bit PCM at the track's own
  * rate, in a WAV header, so ffmpeg reads them as it reads Polly's mp3s).
- * ElevenLabs is sent no SSML: its default model takes no phoneme tags,
- * so an ipa say entry's word goes as written, with a warning.
+ * ElevenLabs is sent no SSML. An ipa say entry is sent as a phoneme tag
+ * to eleven_flash_v2 and between slashes to eleven_v4, the models whose
+ * docs say they read IPA (ELEVENLABS_IPA); to any other model the word
+ * goes as written, with a warning.
+ *
+ * elevenlabs.voiceChanger is for a recorded showcase (meta.source), and
+ * build-media.mjs reads it, not this file: the recording's own voiceover
+ * goes through ElevenLabs' Voice Changer (voice-changer.mjs).
  *
  * The voice and the engine or model are what the showcase sounds like, so
  * they go with it. The profile and region are only how to reach Polly; leave them
@@ -142,6 +149,9 @@ import { transcribe as whisperTranscribe } from "./transcribe.mjs";
 import { transcriptJson } from "./transcript.mjs";
 import { editedText, parseEditable } from "./yaml-text.mjs";
 import { readSay, sayCaption } from "./voiceover-say.mjs";
+import { ELEVENLABS_KEY_VARIABLE, findElevenLabsKey } from "./elevenlabs-key.mjs";
+
+export { ELEVENLABS_KEY_VARIABLE };
 
 /* Bumped when the recipe changes in a way that makes old outputs wrong. */
 const RECIPE_VERSION = 1;
@@ -167,6 +177,10 @@ const ENGINES = VOICEOVER_ENGINES;
  *  default, and the one its models page recommends for video narration
  *  beside eleven_v4. */
 export const ELEVENLABS_DEFAULT_MODEL = "eleven_multilingual_v2";
+
+/** The ElevenLabs models that read IPA, and how (voiceover-say.mjs):
+ *  `tagged` is an inline phoneme tag, `slashed` the IPA between slashes. */
+export const ELEVENLABS_IPA = { eleven_flash_v2: "tagged", eleven_v4: "slashed" };
 
 /** Each voice block's own settings, typed: meta.voiceover.polly and
  *  meta.voiceover.elevenlabs each take these and no others. Read from the
@@ -268,10 +282,16 @@ export function readVoiceoverPlan(doc, { library = { entries: [], warnings: [] }
       errors: ["meta.voiceover must be a map — e.g. {polly: {voice: Matthew}}"],
     };
   }
-  if (doc.meta.source != null) {
+  if (raw.elevenlabs?.voiceChanger === true && doc.meta.source == null) {
+    errors.push(
+      "meta.voiceover.elevenlabs.voiceChanger changes the voice of a recording, and this " +
+        "showcase has none (meta.source) — leave it out to have the captions read aloud",
+    );
+  } else if (doc.meta.source != null) {
     errors.push(
       "meta.source and meta.voiceover both name a voiceover — a showcase is either cut from a " +
-        "recording (build_media) or read by a synthesized voice (build_voiceover), not both",
+        "recording (build_media) or read by a synthesized voice (build_voiceover), not both. " +
+        "To give the recording another voice, use {elevenlabs: {voice, voiceChanger: true}}",
     );
   }
   const settings = { ...VOICEOVER_DEFAULTS };
@@ -299,7 +319,7 @@ export function readVoiceoverPlan(doc, { library = { entries: [], warnings: [] }
       }
     }
     for (const key of own) {
-      if (block[key] == null) continue;
+      if (block[key] == null || key === "voiceChanger") continue;
       if (typeof block[key] !== "string" || !block[key].trim()) {
         errors.push(`${at}.${key} must be text`);
         continue;
@@ -369,11 +389,14 @@ export function readVoiceoverPlan(doc, { library = { entries: [], warnings: [] }
   }
   settings.track = settings.track.replace(/\.(m4a|mp3)$/i, "");
 
-  /* ElevenLabs is sent no SSML: an ipa entry's word goes as written. */
+  /* ElevenLabs is sent no SSML: an ipa entry goes in the form the model
+   * reads (ELEVENLABS_IPA), or as the word written. */
   const unsaid = new Set();
   const sayFor = (text) => {
     const say = sayCaption(text, sayLists);
     if (!say.ssml || settings.provider !== "elevenlabs") return say;
+    const form = ELEVENLABS_IPA[settings.model];
+    if (form) return { text: say[form], pieces: say.pieces, ipa: say.ipa };
     for (const name of say.ipa) unsaid.add(name);
     return { text: say.plain, pieces: say.pieces };
   };
@@ -392,8 +415,9 @@ export function readVoiceoverPlan(doc, { library = { entries: [], warnings: [] }
       ? [
           `The say ${unsaid.size === 1 ? "entry" : "entries"} ` +
             `${[...unsaid].map((name) => `"${name}"`).join(", ")} (ipa) can't be sent to ` +
-            "ElevenLabs, so the word is read as written. Give it a respelling instead " +
-            "(GitHub: Git Hub).",
+            `ElevenLabs' ${settings.model}, so the word is read as written. Give it a ` +
+            "respelling instead (GitHub: Git Hub), or use a model that reads IPA: " +
+            `${Object.keys(ELEVENLABS_IPA).join(", ")}.`,
         ]
       : [];
   for (const scene of scenes) {
@@ -894,27 +918,63 @@ export function pollySynthesizer({ aws = awsPath() } = {}) {
 
 /* ---------- ElevenLabs ---------- */
 
-export const ELEVENLABS_KEY_VARIABLE = "ELEVENLABS_API_KEY";
 const ELEVENLABS_URL = "https://api.elevenlabs.io/v1/text-to-speech";
 /** 16-bit PCM at the track's rate, in a WAV header ffmpeg reads. */
 export const ELEVENLABS_FORMAT = "wav_24000";
 
-const elevenLabsKey = (env) => env?.[ELEVENLABS_KEY_VARIABLE]?.trim() || undefined;
-
-/** Whether an ElevenLabs voice can be made here: `{ok: true}` when
- *  ELEVENLABS_API_KEY is set, else `{ok: false, problem}`, which says
- *  where the key goes and that the account is the user's to choose. The
- *  key itself is never in the answer. */
-export function resolveElevenLabs({ env = process.env } = {}) {
-  if (elevenLabsKey(env)) return { ok: true };
+/** Whether an ElevenLabs voice can be made here: `{ok: true}` when the
+ *  key is found (elevenlabs-key.mjs), else `{ok: false, problem}`, which
+ *  says where the key goes and that the account is the user's to
+ *  choose. The key itself is never in the answer. */
+export function resolveElevenLabs({ env = process.env, showcasesDir } = {}) {
+  const found = findElevenLabsKey({ env, showcasesDir });
+  if (found.key) return { ok: true };
   return {
     ok: false,
     problem:
+      found.problem ??
       `No ElevenLabs API key: set ${ELEVENLABS_KEY_VARIABLE} in the environment the studio ` +
-      "runs in (it is read from there only, never from a file in the library). Which " +
-      "ElevenLabs account pays for the voice is the user's choice: ask them for the key's " +
-      "account, never pick one yourself.",
+        "runs in, or in a .env file in the library that git ignores (what `npx " +
+        "@elevenlabs/cli onboard init` writes). Never in showcase.yaml or " +
+        `${SETTINGS_FILE}. Which ElevenLabs account pays for the voice is the user's choice: ` +
+        "ask them for the key's account, never pick one yourself.",
   };
+}
+
+/** The key, or an error saying where it goes. */
+export function elevenLabsKeyOrThrow({ env = process.env, showcasesDir } = {}) {
+  const found = findElevenLabsKey({ env, showcasesDir });
+  if (!found.key) throw new Error(resolveElevenLabs({ env, showcasesDir }).problem);
+  return found.key;
+}
+
+/** ElevenLabs' answer when it isn't ok, as an Error: what it said, with
+ *  `key` taken out should it ever be echoed, and a fix for a refused key
+ *  or an unknown voice (`voiceAt` names the setting). */
+export async function elevenLabsRefusal(response, key, { voiceAt }) {
+  const hide = (said) => said.split(key).join("[ELEVENLABS_API_KEY]");
+  let said = "";
+  try {
+    said = await response.text();
+    const detail = JSON.parse(said)?.detail;
+    said =
+      typeof detail === "string"
+        ? detail
+        : Array.isArray(detail)
+          ? detail.map((item) => item?.msg ?? JSON.stringify(item)).join("; ")
+          : (detail?.message ?? said);
+  } catch {
+    /* not JSON: the text as it came */
+  }
+  const fix =
+    response.status === 401
+      ? ` — check ${ELEVENLABS_KEY_VARIABLE}: ElevenLabs didn't accept the key`
+      : response.status === 404
+        ? ` — ${voiceAt} must be a voice id in the user's ElevenLabs voices`
+        : "";
+  return new Error(
+    `ElevenLabs answered ${response.status}: ${hide(String(said).trim().slice(0, 500))}${fix}`,
+  );
 }
 
 /** Synthesizes one clip with ElevenLabs' text-to-speech endpoint, on the
@@ -922,10 +982,13 @@ export function resolveElevenLabs({ env = process.env } = {}) {
  *  as the Polly synthesizer writes its mp3. `fetch` is replaceable for
  *  tests. An error says what ElevenLabs answered, with the key taken out
  *  of it should it ever be echoed. */
-export function elevenlabsSynthesizer({ fetch = globalThis.fetch, env = process.env } = {}) {
+export function elevenlabsSynthesizer({
+  fetch = globalThis.fetch,
+  env = process.env,
+  showcasesDir,
+} = {}) {
   return async function synthesize({ text, voice, model, out, signal }) {
-    const key = elevenLabsKey(env);
-    if (!key) throw new Error(resolveElevenLabs({ env }).problem);
+    const key = elevenLabsKeyOrThrow({ env, showcasesDir });
     const hide = (said) => said.split(key).join("[ELEVENLABS_API_KEY]");
     let response;
     try {
@@ -943,28 +1006,7 @@ export function elevenlabsSynthesizer({ fetch = globalThis.fetch, env = process.
       throw new Error(`ElevenLabs couldn't be reached: ${hide(String(error?.message ?? error))}`);
     }
     if (!response.ok) {
-      let said = "";
-      try {
-        said = await response.text();
-        const detail = JSON.parse(said)?.detail;
-        said =
-          typeof detail === "string"
-            ? detail
-            : Array.isArray(detail)
-              ? detail.map((item) => item?.msg ?? JSON.stringify(item)).join("; ")
-              : (detail?.message ?? said);
-      } catch {
-        /* not JSON: the text as it came */
-      }
-      const fix =
-        response.status === 401
-          ? ` — check ${ELEVENLABS_KEY_VARIABLE}: ElevenLabs didn't accept the key`
-          : response.status === 404
-            ? " — meta.voiceover.elevenlabs.voice must be a voice id in the user's ElevenLabs voices"
-            : "";
-      throw new Error(
-        `ElevenLabs answered ${response.status}: ${hide(String(said).trim().slice(0, 500))}${fix}`,
-      );
+      throw await elevenLabsRefusal(response, key, { voiceAt: "meta.voiceover.elevenlabs.voice" });
     }
     const audio = Buffer.from(await response.arrayBuffer());
     if (audio.length === 0) throw new Error("ElevenLabs answered with no audio");
@@ -976,7 +1018,7 @@ export function elevenlabsSynthesizer({ fetch = globalThis.fetch, env = process.
  *  Polly (resolveAws), the API key for ElevenLabs. */
 function resolveVoiceSetup({ settings, showcasesDir, env, aws }) {
   return settings.provider === "elevenlabs"
-    ? resolveElevenLabs({ ...(env ? { env } : {}) })
+    ? resolveElevenLabs({ ...(env ? { env } : {}), showcasesDir })
     : resolveAws({ settings, showcasesDir, env, ...(aws ? { aws } : {}) });
 }
 
@@ -1268,7 +1310,7 @@ export async function buildVoiceover({
   if (!setup.ok) return { ok: false, error: setup.problem };
   synthesize ??=
     settings.provider === "elevenlabs"
-      ? elevenlabsSynthesizer({ ...(env ? { env } : {}) })
+      ? elevenlabsSynthesizer({ ...(env ? { env } : {}), showcasesDir })
       : pollySynthesizer();
 
   const cacheDir = path.join(showcasesDir, CACHE_DIR, showcaseId);
