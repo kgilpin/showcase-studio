@@ -221,13 +221,16 @@ export const TOOLS = [
       "{top?, right?, bottom?, left?} insets in % of the frame), media (a map of the media " +
       "keys to change — kind, asset, graphic, alt, motion, frame, align, fit, speed, tiktok, " +
       "overlay, fadeTo; the keys you leave out stay as they are, and null removes one), or " +
+      "voiceover (this scene's own synthesized voice, over meta.voiceover's: one voice block, " +
+      "{polly: {voice?, engine?}} or {elevenlabs: {voice, model?}} — for a dialogue), or " +
       "titleDurationMs and captionsIn (obsolete: null removes them). null removes " +
       "an optional field.\n" +
       '- {field: "caption.set", sceneId, captionIndex, name, value} — a caption\'s text, ' +
       "durationMs, or position (top|center|lower|bottom — each format places these at its " +
       "own height, clear of TikTok's interface in the TikTok video — or an exact height " +
       'like "14%": the caption\'s top edge that far down, in every format), or id (a name, ' +
-      "so a graphic can start with the line: var(--caption-<id>-start)).\n" +
+      "so a graphic can start with the line: var(--caption-<id>-start)), or voiceover (this " +
+      "line's own synthesized voice, over its scene's: the same voice block as scene.set's).\n" +
       '- {field: "caption.insert", sceneId, captionIndex, caption: {text, ...}} and ' +
       '{field: "caption.delete", sceneId, captionIndex}\n' +
       '- {field: "scene.insert", index, scene: {id, theme, captions, media, ...}}, ' +
