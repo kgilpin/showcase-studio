@@ -93,6 +93,11 @@ async function startStudio({
   /* The aws command's configuration: a default profile with a region, so
    * a voiced showcase's build gets as far as calling aws. */
   aws = { profiles: () => ["default"], regionOf: () => "us-east-1" },
+  /* Polly, as a test meets it: it fails, so a voiced showcase's build
+   * fails without calling AWS, whatever this machine is signed in to. */
+  synthesize = async () => {
+    throw new Error("Polly isn't called in tests");
+  },
 } = {}) {
   const library = libraryWith(...ids);
   const exportDir = tempDir("studio-exports-");
@@ -111,6 +116,7 @@ async function startStudio({
     copyText,
     sendToPhone,
     aws,
+    synthesize,
     ...(buildDelayMs != null ? { buildDelayMs } : {}),
     /* No file watcher unless a test asks for one: its 250 ms reload timer
      * would race each test's end, and the gold traces would record it only
@@ -1195,35 +1201,10 @@ scenes:
 `;
 
 describe("the automatic build", () => {
-  /* These builds have to fail at the aws command, whatever this machine
-   * is signed in to: a developer with a default AWS profile would
-   * otherwise send the test lines to Polly, on their own account, and
-   * the build would succeed. So the aws command the build starts sees no
-   * configuration, no credentials and no instance metadata. */
-  const AWS_HIDDEN = {
-    AWS_CONFIG_FILE: path.join(tmpdir(), "no-aws-config"),
-    AWS_SHARED_CREDENTIALS_FILE: path.join(tmpdir(), "no-aws-credentials"),
-    AWS_EC2_METADATA_DISABLED: "true",
-    AWS_PROFILE: undefined,
-    AWS_DEFAULT_PROFILE: undefined,
-    AWS_ACCESS_KEY_ID: undefined,
-    AWS_SECRET_ACCESS_KEY: undefined,
-    AWS_SESSION_TOKEN: undefined,
-  };
-  let savedEnv;
-  beforeEach(() => {
-    savedEnv = Object.fromEntries(Object.keys(AWS_HIDDEN).map((key) => [key, process.env[key]]));
-    for (const [key, value] of Object.entries(AWS_HIDDEN)) {
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
-    }
-  });
-  afterEach(() => {
-    for (const [key, value] of Object.entries(savedEnv)) {
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
-    }
-  });
+  /* These builds have to fail, and never at Polly: startStudio's
+   * synthesize stand-in fails each clip, so no test line reaches AWS on
+   * this machine's account. server/test-setup.mjs hides the machine's
+   * AWS sign-in too, in case a test forgets the stand-in. */
 
   /* The build ends when the aws command has failed, which takes a few
    * seconds on Windows (it is installed there, signed in nowhere), so the
@@ -1292,6 +1273,8 @@ describe("the automatic build", () => {
     expect(job).toMatchObject({ kind: "voiceover", showcaseId: "talk", by: "studio" });
     expect(job.why).toContain("talk changed — ");
     expect(job.status).toBe("failed");
+    /* At the stand-in, not at AWS. */
+    expect(job.error).toContain("Polly isn't called in tests");
 
     /* An edit to a showcase that derives nothing starts nothing. */
     const plain = await post("scene-edit", {

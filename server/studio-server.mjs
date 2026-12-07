@@ -372,6 +372,10 @@ export function createStudio({
   /* The aws command's configuration (voiceover.mjs awsConfig), which the
    * voice build and its status read; tests pass a stand-in. */
   aws,
+  /* What makes each voice clip (voiceover.mjs's synthesize); left out,
+   * the build calls Polly or ElevenLabs. Tests pass a stand-in, so they
+   * never call a paid service. */
+  synthesize,
 }) {
   let showcasesDir = path.resolve(initialDir);
   /* Never make a library inside another one: scaffold() would write
@@ -800,6 +804,7 @@ add notes specific to this library below, and the studio won't touch them.
             signal,
             beforeWrite: recordSelfWrite,
             aws,
+            ...(synthesize ? { synthesize } : {}),
           })
         : buildMedia({
             showcasesDir,

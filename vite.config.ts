@@ -95,5 +95,8 @@ export default defineConfig(({ command, mode }) => ({
    * node --test, and the .claude/skills symlinks would double them). */
   test: {
     exclude: ["**/node_modules/**", "**/dist/**", "vendor/**", ".claude/**"],
+    /* Takes away the machine's AWS sign-in and ElevenLabs key: no test
+     * reaches a paid service. */
+    setupFiles: ["./server/test-setup.mjs"],
   },
 }));
