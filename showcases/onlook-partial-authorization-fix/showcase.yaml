@@ -7,6 +7,8 @@ meta:
   audience: Developers and engineering leads who review changes; they know tests and code review, but not how the AppMap gold traces workflow runs step by step
   goal: persuade
   notes: |-
+    The feature is the subject; the fix is there to illustrate it. One slide (case) covers the fix. Every other slide is a step of the gold traces workflow (record, compare, coverage, review), with the Onlook case as the example in its picture.
+
     The case: Onlook's PR 3062 (Dec 2025, CVE-2025-63783) added a project membership check (verifyProjectAccess) to 5 tRPC procedures. About 40 others still trusted the project id from the browser, so any signed-in stranger could read and change another person's project. Upstream fixed it seven months later in PR 3129 (Jul 2026).
 
     The one example that runs through the video: a signed-in stranger calling member.remove on someone else's project, which removes the owner. Before the fix and after it, the recording is byte for byte the same.
