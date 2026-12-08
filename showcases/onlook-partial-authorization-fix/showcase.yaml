@@ -1,82 +1,22 @@
 meta:
-  title: Onlook partial authorization fix
-  description: Describe Onlook partial authorization fix in a sentence.
+  title: Gold traces catch Onlook's partial security fix
+  description: How the AppMap gold traces workflow shows that Onlook's security fix (PR 3062) protected five operations and left the rest open to any signed-in user.
   loop: true
   template: worked-example
   view: embed
   audience: Developers and engineering leads who review changes; they know tests and code review, but not how the AppMap gold traces workflow runs step by step
   goal: persuade
+  notes: |-
+    The case: Onlook's PR 3062 (Dec 2025, CVE-2025-63783) added a project membership check (verifyProjectAccess) to 5 tRPC procedures. About 40 others still trusted the project id from the browser, so any signed-in stranger could read and change another person's project. Upstream fixed it seven months later in PR 3129 (Jul 2026).
 
-scenes:
-  - id: title
-    theme: statement
-    eyebrow: title
-    title: The feature's name and what it does
-    note: The title scene, with the feature's name and one line on what it does.
-    captions:
-      - text: Say the name and what it does, in one plain sentence.
-    media:
-      kind: none
-  - id: setup
-    theme: statement
-    eyebrow: the case
-    title: The case the video follows
-    note: The one case the video follows, stated plainly, before anything goes wrong.
-    captions:
-      - text: Replace this with the case, in one short sentence.
-    media:
-      kind: none
-  - id: problem
-    theme: console
-    eyebrow: the problem
-    title: What should happen, and what happens instead
-    note: The case going wrong, with the specific result.
-    captions:
-      - text: Say what happens, with the number.
-    media:
-      kind: none
-  - id: gap
-    theme: console
-    eyebrow: the gap
-    title: Why the usual tools miss it
-    note: Why tests, reviews or the usual tools don't catch this case.
-    captions:
-      - text: Say why it was missed.
-    media:
-      kind: none
-  - id: move
-    theme: console
-    eyebrow: the fix
-    title: What the product does to catch it
-    note: The product doing the one thing that catches this case.
-    captions:
-      - text: Say what the product does, for this case.
-    media:
-      kind: none
-  - id: proof
-    theme: console
-    eyebrow: the proof
-    title: The evidence for this same case
-    note: The proof on screen, for the same case.
-    captions:
-      - text: Say what the evidence shows.
-    media:
-      kind: none
-  - id: wider
-    theme: console
-    eyebrow: and also
-    title: One other thing it does
-    note: At most one slide on what else it does. Delete it if the case says enough.
-    captions:
-      - text: Say the one other thing.
-    media:
-      kind: none
-  - id: end
-    theme: statement
-    eyebrow: the end
-    title: The command or where to get it
-    note: The command, download or link. Add a cta if there is one.
-    captions:
-      - text: Say how to start.
-    media:
-      kind: none
+    The one example that runs through the video: a signed-in stranger calling member.remove on someone else's project, which removes the owner. Before the fix and after it, the recording is byte for byte the same.
+
+    Where it comes from: land-of-apps/onlook-gold-traces, case controls/onlook-partial-authorization-check (README.md, REVIEW.md, diagrams/). Reproduced locally on 2026-12-08: ~/source/land-of-apps/onlook-reproduction/README.md, with appmap-diagram pictures (update-compare, project-get-head, settings-upsert-head).
+
+    What already exists: the gold-traces showcase tells a short version of this case inside a pitch (hook, recordings, review scenes). This one is the longer companion: the gold traces workflow, step by step, on the same case.
+
+    Who does what: the viewer asks their AI agent to set up gold traces (the appmap-gold-traces skill from getappmap/skills); the agent writes the tests, records, compares and writes the review. The viewer reads the review.
+
+    Onlook is named on screen only, never in the voiceover (as in gold-traces). Pictures are TSX graphics drawn from the recordings, not screenshots of the diagrams. Theme: extend gold-traces.
+
+scenes: [ { id: title, theme: statement, eyebrow: title, title: AppMap Gold Traces caught what a security fix missed, note: "Statement slide: AppMap Gold Traces, and one line: recordings of how your code runs, compared on every change. Leads into the Onlook case." }, { id: problem, theme: console, eyebrow: the bug, title: "Onlook's fix should have locked strangers out of every project, but checked only 5 of about 45 operations", note: "Graphic: the fix (PR 3062) as one helper, verifyProjectAccess, wired into 5 operations; about 40 others beside it unmarked, member.remove among them. A stranger's member.remove still removes the owner. Open 7 months, until PR 3129." }, { id: gap, theme: console, eyebrow: the gap, title: "Its tests passed, because none of them called the server", note: "Graphic: Onlook's 16 test files, all on browser-side helpers, 0 reaching a server operation or the database; beside it the reviewer's view, a 41-line diff that looks complete." }, { id: baseline, theme: console, eyebrow: "step 1: baseline", title: "Before the fix, the baseline records an owner's and a stranger's calls through the real server", note: "The viewer asks their AI agent to set up gold traces. Graphic: 13 tests through the real server (owner flows, no session, a stranger on read, update, delete, settings, membership), each recorded and committed as a gold trace." }, { id: baseline-finding, theme: console, eyebrow: "step 1: baseline", title: "Before the fix, the stranger gets through every time", note: "Graphic: the 5 stranger calls on the commit before the fix, each a 200 with its SQL (UPDATE projects, DELETE FROM user_projects …). A finding before any change is compared." }, { id: rerecord, theme: console, eyebrow: "step 2: the change", title: "The fix arrives, and the same tests are recorded again", note: "Graphic: the 41-line diff (one helper, 5 call sites) feeding the same 13 tests, recorded on the new commit; nothing about the tests changes." }, { id: changed, theme: console, eyebrow: "step 3: compare", title: The stranger's update now runs a membership check and is refused, note: "Graphic drawn from the update-compare diagram: one sequence, the UPDATE struck out, the membership query and the refusal added. 4 traces changed, all on the 5 operations the fix touched." }, { id: unchanged, theme: console, eyebrow: "step 3: compare", title: "The stranger's read, settings and owner removal recordings don't change at all", note: "Graphic: member.remove (with get and settings.upsert beside it) on both commits, side by side, identical: same DELETE FROM user_projects, same 200, owner removed. The point of the video: a security fix that leaves a stranger's recording unchanged didn't reach that code." }, { id: coverage, theme: console, eyebrow: "step 4: coverage", title: "The fix touched three operations no recording ran, so the agent added tests for them", note: "Graphic: the diff's changed operations against the recordings that run them; addTag, removeTag and captureScreenshot with no recording, then 5 new tests filling the gaps." }, { id: screenshot-test, theme: console, eyebrow: "step 4: coverage", title: "One new test passes on both commits, and only its recording shows why", note: "Graphic: captureScreenshot by a stranger, success false on both commits. Before the fix it fails on a missing API key with no SQL; after it, on the membership check and its query." }, { id: review, theme: console, eyebrow: "step 5: review", title: "The review blocks the merge: strangers can still change projects the fix didn't touch", note: "The viewer reads the review their agent wrote. Graphic: findings ranked high, medium, low; the high one with its proof, the three unchanged recordings, and the fix it asks for: the check on every operation that takes a project id." }, { id: end, theme: statement, eyebrow: the end, title: Onlook shipped that fix seven months later; gold traces showed it before the merge, note: "Statement slide: PR 3129 (Jul 2026) added the check everywhere. CTA: the appmap-gold-traces skill, github.com/getappmap/skills (kind github)." } ]
