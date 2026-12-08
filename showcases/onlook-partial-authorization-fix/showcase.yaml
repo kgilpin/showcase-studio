@@ -1,0 +1,82 @@
+meta:
+  title: Onlook partial authorization fix
+  description: Describe Onlook partial authorization fix in a sentence.
+  loop: true
+  template: worked-example
+  view: embed
+  audience: Developers and engineering leads who review changes; they know tests and code review, but not how the AppMap gold traces workflow runs step by step
+  goal: persuade
+
+scenes:
+  - id: title
+    theme: statement
+    eyebrow: title
+    title: The feature's name and what it does
+    note: The title scene, with the feature's name and one line on what it does.
+    captions:
+      - text: Say the name and what it does, in one plain sentence.
+    media:
+      kind: none
+  - id: setup
+    theme: statement
+    eyebrow: the case
+    title: The case the video follows
+    note: The one case the video follows, stated plainly, before anything goes wrong.
+    captions:
+      - text: Replace this with the case, in one short sentence.
+    media:
+      kind: none
+  - id: problem
+    theme: console
+    eyebrow: the problem
+    title: What should happen, and what happens instead
+    note: The case going wrong, with the specific result.
+    captions:
+      - text: Say what happens, with the number.
+    media:
+      kind: none
+  - id: gap
+    theme: console
+    eyebrow: the gap
+    title: Why the usual tools miss it
+    note: Why tests, reviews or the usual tools don't catch this case.
+    captions:
+      - text: Say why it was missed.
+    media:
+      kind: none
+  - id: move
+    theme: console
+    eyebrow: the fix
+    title: What the product does to catch it
+    note: The product doing the one thing that catches this case.
+    captions:
+      - text: Say what the product does, for this case.
+    media:
+      kind: none
+  - id: proof
+    theme: console
+    eyebrow: the proof
+    title: The evidence for this same case
+    note: The proof on screen, for the same case.
+    captions:
+      - text: Say what the evidence shows.
+    media:
+      kind: none
+  - id: wider
+    theme: console
+    eyebrow: and also
+    title: One other thing it does
+    note: At most one slide on what else it does. Delete it if the case says enough.
+    captions:
+      - text: Say the one other thing.
+    media:
+      kind: none
+  - id: end
+    theme: statement
+    eyebrow: the end
+    title: The command or where to get it
+    note: The command, download or link. Add a cta if there is one.
+    captions:
+      - text: Say how to start.
+    media:
+      kind: none
