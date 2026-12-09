@@ -41,11 +41,11 @@ scenes:
     theme: statement
     eyebrow: Title
     title: Custom graphics and animations
-    captions: [ { text: "Ask for a diagram, a chart or an animation, and Showcase Studio draws it for your video.", durationMs: 6196 } ]
+    captions: [ { text: "Ask for a diagram, a chart or an animation, and Showcase Studio draws it for your video.", durationMs: 5995 } ]
     media:
       kind: none
     support: A feature of Showcase Studio
-    durationMs: 6196
+    durationMs: 5995
   - id: made-to-order
     theme: console
     eyebrow: Made to order
@@ -56,10 +56,10 @@ scenes:
       alt: "A request, show how a jump gate links two stars, beside the slide it made: Rasalhague and Situla joined by a glowing lane with a gate on it. A second request, make the lane pulse, and the lane starts pulsing."
     captions:
       - text: You describe the picture you want, it's drawn into your video.
-        durationMs: 3892
+        durationMs: 3766
       - id: change
         text: To change it, you just ask again, and the video updates.
-        durationMs: 3748
+        durationMs: 3673
   - id: in-your-style
     theme: console
     eyebrow: In your style
@@ -70,10 +70,10 @@ scenes:
       alt: The video's theme, a cyan main color, a dark panel color and a display font, with a line from each to where the jump gate diagram uses it. The main color then turns amber, and the diagram turns amber with it.
     captions:
       - text: Every graphic uses the colors and fonts from your video's theme.
-        durationMs: 4108
+        durationMs: 4369
       - id: recolor
         text: So when you change the theme, every graphic changes with it.
-        durationMs: 3892
+        durationMs: 3673
   - id: integrated
     theme: console
     eyebrow: Integrated with your media
@@ -87,17 +87,17 @@ scenes:
       overlay: gate-marks
     captions:
       - text: You can also put graphics on top of your own screenshots and clips.
-        durationMs: 4060
+        durationMs: 4369
       - id: ring
         text: Here, a ring and a label point to one part of the screen, right as the voice mentions it.
-        durationMs: 5596
+        durationMs: 5159
   - id: end
     theme: statement
     title: Showcase Studio
-    captions: [ { text: So every idea in your video can have a graphic of its own., durationMs: 5344 } ]
+    captions: [ { text: So every idea in your video can have a graphic of its own., durationMs: 5126 } ]
     media:
       kind: none
     eyebrow: End
     support: Product videos for your team, your website and your channel.
     cta: { label: showcasestudio.dev, url: https://showcasestudio.dev, kind: link }
-    durationMs: 5344
+    durationMs: 5126
