@@ -4,7 +4,7 @@
  * (COVER_DESTINATIONS). Drawn wide (1500x1000) for the 4:3 video, with
  * the bottom fifth left for the caption. Staged to the scene's
  * two captions: cover.yaml and the three portrait covers with the first,
- * then the YouTube thumbnail as that line reaches it (3.2 s); the Share
+ * then the YouTube thumbnail as that line reaches it (3.6 s); the Share
  * page card, which hands them over with the video, when the caption with
  * id "share" starts. CSS animation only; the resting state is the whole
  * diagram. */
@@ -82,7 +82,7 @@ export default function Destinations() {
         }
         .cvds-b, .cvds-c, .cvds-d { animation: cvds-in 0.6s ease-out both; }
         .cvds-b { animation-delay: 0.6s; }
-        .cvds-c { animation-delay: 3.2s; }
+        .cvds-c { animation-delay: 3.6s; }
         .cvds-d { animation-delay: var(--caption-share-start); }
       `}</style>
       <svg
