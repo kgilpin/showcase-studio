@@ -6,7 +6,7 @@ meta:
   view: embed
   audience: Visitors to the Showcase Studio website's Features page, who are considering the product and know roughly what it does
   goal: explain
-  targetMs: 40000
+  targetMs: 45000
   sceneMaxMs: 11000
   notes: |-
     This video is for the "Custom graphics and animations" section of the marketing site's Features page (site/content/features.yaml). It follows that section's three points, in order, with one scene each that shows the point working on the running example:
