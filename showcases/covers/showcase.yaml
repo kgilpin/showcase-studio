@@ -14,9 +14,9 @@ meta:
 
     Structure (the user's decision, 9 December 2026): the same shape as the Custom graphics and animations and Built on your code videos, so the Features page's videos match. A title slide, one slide per bullet, each shown working, and an end slide on the product name. The earlier version opened on the problem and had six points; the problem became point 1's second line and the Share page became point 3's second line. The crop (profile grids cut off a cover's top and bottom) and asking Claude were dropped (the user's decision, 9 December 2026). Titles say what the slide shows; the site's headings are the eyebrows.
 
-    The example: this showcase's own cover. Pictures: the studio's Cover page and the existing graphics (profile-grid, layouts, destinations); the grid-crop and ask-claude graphics and the shot-share-cover screenshot are left over, to delete when the slides are built if nothing uses them.
+    Pictures: point 1 is the studio's own Cover page (shot-cover-page, 2320x1450) with an overlay, cover-page-marks, drawn in its pixels: the picture setting and the headline marked from the start, then the designed cover ringed in the profile grid preview with the second line (caption id first). Its captions sit at the top, off the headline. Points 2 and 3 are the layouts and destinations graphics, staged to caption ids split and share. Take the screenshot again if the Cover page changes. graphics/profile-grid.tsx is kept because the cover's picture (assets/cover-profile-grid.png) is a still of it.
 
-    Layout: console slides, the title above a wide picture and the caption over its bottom. Length: about 40 seconds, against a 45 second target. Voice: ElevenLabs' Eric, the same as the other Features videos (to add when the captions are written).
+    Layout: console slides, the title above a wide picture and the caption over its bottom. Voice: ElevenLabs' Eric, the same as the other Features videos (the user's choice, 9 December 2026).
   view: embed
   template: feature-explainer
   audience: Visitors to the Showcase Studio website's Features page, who are considering the product and know roughly what it does
