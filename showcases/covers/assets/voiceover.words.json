@@ -499,151 +499,131 @@
    ]
   },
   {
-   "text": "Then the Share page gives you each cover along with its video, ready to post.",
+   "text": "Then the Share page gives you each cover with its video.",
    "startMs": 32067,
-   "endMs": 36901,
+   "endMs": 35600,
    "words": [
     {
      "text": "Then",
-     "startMs": 32396,
-     "endMs": 32545
+     "startMs": 32416,
+     "endMs": 32541
     },
     {
      "text": "the",
-     "startMs": 32545,
-     "endMs": 32715
+     "startMs": 32541,
+     "endMs": 32684
     },
     {
      "text": "Share",
-     "startMs": 32715,
-     "endMs": 33004
+     "startMs": 32702,
+     "endMs": 32980
     },
     {
      "text": "page",
-     "startMs": 33004,
-     "endMs": 33223
+     "startMs": 32980,
+     "endMs": 33123
     },
     {
      "text": "gives",
-     "startMs": 33303,
-     "endMs": 33522
+     "startMs": 33186,
+     "endMs": 33472
     },
     {
      "text": "you",
-     "startMs": 33522,
-     "endMs": 33691
+     "startMs": 33472,
+     "endMs": 33615
     },
     {
      "text": "each",
-     "startMs": 33691,
-     "endMs": 33920
+     "startMs": 33678,
+     "endMs": 33848
     },
     {
      "text": "cover",
-     "startMs": 33950,
-     "endMs": 34229
-    },
-    {
-     "text": "along",
-     "startMs": 34229,
-     "endMs": 34538
+     "startMs": 33848,
+     "endMs": 34125
     },
     {
      "text": "with",
-     "startMs": 34538,
-     "endMs": 34787
+     "startMs": 34125,
+     "endMs": 34340
     },
     {
      "text": "its",
-     "startMs": 34787,
-     "endMs": 34976
+     "startMs": 34340,
+     "endMs": 34492
     },
     {
      "text": "video",
-     "startMs": 34976,
-     "endMs": 35425
-    },
-    {
-     "text": "ready",
-     "startMs": 35425,
-     "endMs": 35724
-    },
-    {
-     "text": "to",
-     "startMs": 35724,
-     "endMs": 35843
-    },
-    {
-     "text": "post",
-     "startMs": 35843,
-     "endMs": 36162
+     "startMs": 34492,
+     "endMs": 34841
     }
    ]
   },
   {
    "text": "So every video you post can start with a cover you picked.",
-   "startMs": 36901,
-   "endMs": 42027,
+   "startMs": 35600,
+   "endMs": 40726,
    "words": [
     {
      "text": "So",
-     "startMs": 37165,
-     "endMs": 37184
+     "startMs": 35864,
+     "endMs": 35883
     },
     {
      "text": "every",
-     "startMs": 37184,
-     "endMs": 37506
+     "startMs": 35883,
+     "endMs": 36205
     },
     {
      "text": "video",
-     "startMs": 37506,
-     "endMs": 37828
+     "startMs": 36205,
+     "endMs": 36527
     },
     {
      "text": "you",
-     "startMs": 37828,
-     "endMs": 38018
+     "startMs": 36527,
+     "endMs": 36717
     },
     {
      "text": "post",
-     "startMs": 38018,
-     "endMs": 38293
+     "startMs": 36717,
+     "endMs": 36992
     },
     {
      "text": "can",
-     "startMs": 38293,
-     "endMs": 38416
+     "startMs": 36992,
+     "endMs": 37115
     },
     {
      "text": "start",
-     "startMs": 38463,
-     "endMs": 38653
+     "startMs": 37162,
+     "endMs": 37352
     },
     {
      "text": "with",
-     "startMs": 38653,
-     "endMs": 38871
+     "startMs": 37352,
+     "endMs": 37570
     },
     {
      "text": "a",
-     "startMs": 38871,
-     "endMs": 38918
+     "startMs": 37570,
+     "endMs": 37617
     },
     {
      "text": "cover",
-     "startMs": 38918,
-     "endMs": 39193
+     "startMs": 37617,
+     "endMs": 37892
     },
     {
      "text": "you",
-     "startMs": 39193,
-     "endMs": 39354
+     "startMs": 37892,
+     "endMs": 38053
     },
     {
      "text": "picked",
-     "startMs": 39354,
-     "endMs": 39828
+     "startMs": 38053,
+     "endMs": 38527
     }
    ]
   }
