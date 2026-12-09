@@ -3,138 +3,35 @@ meta:
   description: Showcase Studio makes product videos from your repository. It reads your code and docs to write the script, updates the video when your feature changes, and saves every version to git.
   loop: true
   template: feature-explainer
-  targetMs: 60000
+  targetMs: 45000
   sceneMaxMs: 11000
   notes: |-
-    This video is for the "Built on your code" section of the marketing site. It makes that section's three points, under the section's own headings, and follows each with a scene on how it works (the user's decision, 2 December 2026: make the video more informational, the way the Covers video is):
+    This video is for the "Built on your code" section of the marketing site's Features page (site/content/features.yaml). It follows that section's three points, in order, with one slide each that shows the point working on the running example:
 
-    1. Knows how your app works. Showcase Studio reads your code and docs, so the script describes your features correctly. How: before it builds anything, it shows you an outline, with a note of what it learned from the code, and you correct it.
-    2. Keeps up with your app. The site says: when you ship something new, ask for a scene about it. The video says it differently (the user's decision, 2 December 2026): a showcase is a video of one feature, so the scene shows that feature changing and the video being updated to match, with no starting over. How: only the scene that changed gets new captions, a new picture and a new voice line. The rest stays as it was.
-    3. Every version saved. Changes are saved to git as you go, each with a comment on what changed and who changed it. How you go back: you ask your AI agent, and it restores the version as a new saved change, so nothing is deleted. The viewer never runs git themselves (the user's correction, 2 December 2026: the earlier git log picture made it look as if they did).
+    1. Knows how your app works. Showcase Studio reads your code and docs, so the script describes your features correctly. Shown: it reads the code, then shows you an outline, with a note of what it learned, and you correct it.
+    2. Keeps up with your app. The site says: when you ship something new, ask for a scene about it. The video says it differently (the user's decision, 2 December 2026): a showcase is a video of one feature, so the slide shows that feature changing and the video being updated to match. Shown: only the scene that changed gets a new caption, picture and voice line; the rest stays as it was.
+    3. Every version saved. Changes are saved to git as you go, each with a note on what changed and who changed it. Shown: you ask your AI agent to go back, and it restores the version as a new saved change, so nothing is deleted. The viewer never runs git themselves (the user's correction, 2 December 2026).
 
-    No problem scene (the user's decision, 2 December 2026): this is not a pitch deck, and it does not explain what the product is for. It says what each feature does. Each point's scene gives the viewer a sense of why that feature matters, in its own captions. For point 1, that is the nearest thing to a problem: the person making a video should not have to work out exactly what a feature is and how it works. The studio investigates that in the code.
+    Structure (the user's decision, 9 December 2026): the same shape as the Custom graphics and animations and Covers videos, so the Features page's videos match. One slide per bullet, each shown working, instead of the earlier claim slide followed by a "how" slide for each point. Each point's two old pictures merge into one graphic, the second half animating in with the second line. Titles say what the slide shows; the site's headings are the eyebrows.
 
-    This video shows a person working with their AI agent, not a one-shot automated job such as CI.
+    No problem scene (the user's decision, 2 December 2026): this explains what each feature does; it is not a pitch.
 
-    The one example through the whole video: a repository called your-app, with src/ and README.md, and a video about one feature, jump gates, with three scenes: title, making a jump, end. The feature changes (jump gates cost fuel now), the user asks for the video to be updated, and the saved changes show "jump gates cost fuel" above "shorter title" and "first cut". Then the user asks to go back to the first cut.
+    The one example through the whole video: a repository called your-app, with src/ and README.md, and a video about one feature, jump gates, with three scenes: title, making a jump, end. The feature changes (jump gates cost fuel now), the user asks for the video to be updated, and the saved changes show "jump gates cost fuel" above "shorter title" and "first cut". Then the user asks to go back to the first cut. Game words stay in the pictures, as labels, and out of the narration.
 
-    Pictures: every scene between the title and the end is a drawn graphic from that example, one idea per slide. No real screenshots of the studio (the user's decision, 2 December 2026: they are too fine to read). The graphics are drawn the way the Covers video's are, as pictures and not as terminal text. A scene of the jump gates video is a small card with two stars and the gate between them; an amber "-1 fuel" mark is the change.
+    Pictures: drawn graphics, no screenshots of the studio (too fine to read). Layout: console slides, the title above a wide picture and the caption over its bottom.
 
-    Layout: two kinds of scene, mixed as in the Covers video (the user's decision, 2 December 2026). The three points are console slides: the site's heading as the title, a square drawing under it, the caption over its bottom. The three "how" scenes (outline, only-changed, go-back) are footage slides, which the 4:3 video draws side by side: the spoken line large on the left, a tall drawing (1080x1920) on the right, no title. Those tall drawings are centered for the 4:3 video; in the TikTok frame the bottom caption covers their lower part, so they would need moving up before this is posted to TikTok.
-
-    Length: about 57 seconds, against a 60 second target.
+    Length: about 40 seconds, against a 45 second target. Voice: ElevenLabs' Eric, the same as the other Features videos (to switch from Polly's Matthew when the captions are written).
   view: embed
   voiceover: { polly: { voice: Matthew, engine: generative }, track: voiceover }
   soundtrack: { src: voiceover, volume: 1, sync: true }
   embedCaptions: true
   captionStyle: karaoke
+  audience: Visitors to the Showcase Studio website's Features page, who are considering the product and know roughly what it does
+  goal: explain
 
 publish:
   caption: Showcase Studio makes your product video inside your repository. It reads your code and docs to write the script, shows you an outline before it builds anything, and redoes only the scenes that change when your feature does. Every change is saved to git, so you can ask to go back to any version.
   hashtags: [ showcasestudio, claudecode, videomarketing, indiedev ]
   title: "Built on your code: product videos that keep up with your app"
 
-scenes:
-  - id: title
-    theme: statement
-    title: Built on your code
-    captions: [ { text: "Showcase Studio makes your product video in your repository, right next to your code.", durationMs: 5404 } ]
-    media:
-      kind: none
-    eyebrow: Title
-    support: A feature of Showcase Studio
-    durationMs: 5404
-  - id: reads-code
-    theme: console
-    eyebrow: Reads your code
-    title: Knows how your app works
-    captions:
-      - text: First, it reads your code and docs.
-        durationMs: 3004
-      - id: writes
-        text: That way, it gets your features right, and you don't have to explain them.
-        durationMs: 4084
-    media:
-      kind: graphic
-      graphic: reads-code
-      alt: Two cards, src and README.md, each with an arrow marked reads pointing to a third card, showcase.yaml, the script of the jump gates video.
-  - id: outline
-    theme: footage
-    eyebrow: "How: the outline"
-    captions:
-      - text: Before it builds anything, it shows you an outline of the video.
-        durationMs: 3940
-      - id: fix
-        text: You can see what it understood, and fix anything it got wrong.
-        durationMs: 3868
-    media:
-      kind: graphic
-      graphic: outline
-      alt: What was learned from the code about jump gates, with one fact struck out and fixed by the user, above an outline of three scenes that are not built yet.
-  - id: feature-change
-    theme: console
-    eyebrow: Updates the video
-    title: Keeps up with your app
-    captions:
-      - text: When your feature changes, you ask it to update the video.
-        durationMs: 3700
-      - id: updated
-        text: It changes only the scenes that need it, so you never start over.
-        durationMs: 4060
-    media:
-      kind: graphic
-      graphic: feature-change
-      alt: A request saying jump gates cost fuel now and asking for the video to be updated, above the jump gates video's three scenes, with the middle one lit, showing a fuel cost and marked updated.
-  - id: only-changed
-    theme: footage
-    eyebrow: "How: what gets redone"
-    captions:
-      - text: Here, one scene gets a new caption, a new picture and a new voice line.
-        durationMs: 4948
-      - id: rest
-        text: Everything else in the video stays exactly as it was.
-        durationMs: 3436
-    media:
-      kind: graphic
-      graphic: only-changed
-      alt: The making a jump scene, now showing a fuel cost, above its caption, picture and voice, each ticked as made again. At the bottom the title and end scenes are dimmed and marked untouched.
-  - id: history
-    theme: console
-    eyebrow: Saves to git
-    title: Every version saved
-    captions:
-      - text: It also saves every change to git as you go.
-        durationMs: 3196
-      - id: who
-        text: Each save includes a comment on what changed, and who changed it.
-        durationMs: 4156
-    media:
-      kind: graphic
-      graphic: history
-      alt: "A timeline of the changes saved to git for the jump gates video, newest first: jump gates cost fuel by your AI agent, shorter title by you in the studio, first cut by your AI agent."
-  - id: go-back
-    theme: footage
-    eyebrow: "How: going back"
-    captions:
-      - text: To go back to a version you liked, you just ask.
-        durationMs: 3244
-      - id: kept
-        text: It brings that version back as a new change, so you never lose anything.
-        durationMs: 4348
-    media:
-      kind: graphic
-      graphic: go-back
-      alt: A request to go back to the first cut, above the timeline of saved changes. The first cut is back on top as a new change, with an arrow from the original, and jump gates cost fuel under it is marked still here.
-  - id: end
-    theme: statement
-    eyebrow: End
-    title: Showcase Studio
-    support: Product videos for your team, your website and your channel.
-    cta:
-      label: showcasestudio.dev
-      url: https://showcasestudio.dev
-      kind: link
-    captions:
-      - text: Your video stays next to your code, and stays up to date with it.
-        durationMs: 5320
-    durationMs: 5320
+scenes: [ { id: title, theme: statement, eyebrow: Title, title: Built on your code, support: A feature of Showcase Studio, note: "The title slide. Draft line: Showcase Studio makes your product video in your repository, right next to your code." }, { id: knows-your-app, theme: console, eyebrow: Knows how your app works, title: Knows how your app works, note: "One graphic, the reads-code and outline pictures merged: src and README.md feeding into an outline of the jump gates video's three scenes, with what it learned about jump gates above it, one fact struck out and fixed. The second half (the outline and the fix) animates in with the second line. Who: the product reads the code; the viewer corrects the outline. Draft lines: It reads your code and docs, then shows you an outline before it builds anything. / So you can see what it understood, and fix anything it got wrong." }, { id: keeps-up, theme: console, eyebrow: Keeps up with your app, title: "Change a feature, and its scene updates", note: "One graphic, the feature-change and only-changed pictures merged: a request saying jump gates cost fuel now, above the video's three scenes; the middle one lights up with a fuel cost and its caption, picture and voice ticked as made again, while the title and end scenes stay dimmed and marked untouched (with the second line). Who: the viewer asks their AI agent. Draft lines: When your feature changes, you ask your AI agent to update the video. / Only that scene gets a new caption, picture and voice line. The rest stays as it was." }, { id: every-version, theme: console, eyebrow: Every version saved, title: Every version saved, note: "One graphic, the history and go-back pictures merged: the timeline of saved changes (jump gates cost fuel, shorter title, first cut, each with who made it); with the second line, a request to go back to the first cut, and the first cut back on top as a new change with jump gates cost fuel still below it. Who: the product saves; the viewer asks to go back, and never runs git. Draft lines: Every change is saved to git as you go, with a note on what changed. / To go back to a version you liked, you just ask, and nothing is lost." }, { id: end, theme: statement, eyebrow: End, title: Showcase Studio, support: "Product videos for your team, your website and your channel.", cta: { label: showcasestudio.dev, url: https://showcasestudio.dev, kind: link }, note: "The end card, as in the Custom graphics and animations video. Draft line: Your video stays next to your code, and stays up to date with it." } ]
