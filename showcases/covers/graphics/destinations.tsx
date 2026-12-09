@@ -2,9 +2,11 @@
  * covers (TikTok, Instagram, YouTube Shorts) and the regular YouTube
  * video's 16:9 thumbnail. Sizes and file types are the studio's own
  * (COVER_DESTINATIONS). Drawn square (1000x1000). Staged to the scene's
- * two captions: the three portrait covers with the first, the YouTube
- * thumbnail with the second (4.6 s). CSS animation only; the resting
- * state is the whole diagram. */
+ * two captions: cover.yaml and the three portrait covers with the first,
+ * then the YouTube thumbnail as that line reaches it (3.2 s); the Share
+ * page card, which hands them over with the video, when the caption with
+ * id "share" starts. CSS animation only; the resting state is the whole
+ * diagram. */
 
 const PW = 200;
 const PH = 356;
@@ -77,10 +79,10 @@ export default function Destinations() {
           from { opacity: 0; transform: translateY(14px); }
           to { opacity: 1; transform: none; }
         }
-        .cvds-a, .cvds-b, .cvds-c { animation: cvds-in 0.6s ease-out both; }
-        .cvds-a { animation-delay: 0.3s; }
-        .cvds-b { animation-delay: 1s; }
-        .cvds-c { animation-delay: 4.6s; }
+        .cvds-b, .cvds-c, .cvds-d { animation: cvds-in 0.6s ease-out both; }
+        .cvds-b { animation-delay: 0.6s; }
+        .cvds-c { animation-delay: 3.2s; }
+        .cvds-d { animation-delay: var(--caption-share-start); }
       `}</style>
       <svg
         viewBox="0 0 1000 1000"
@@ -169,6 +171,30 @@ export default function Destinations() {
             </text>
             <text x={550} y={912} fill="var(--support)" fontSize={30}>
               1280 × 720 JPEG
+            </text>
+          </g>
+
+          {/* the Share page hands each cover over with its video */}
+          <g className="cvds-d">
+            <rect
+              x={800}
+              y={700}
+              width={200}
+              height={255}
+              rx={22}
+              fill="var(--muted)"
+              stroke="var(--primary)"
+              strokeWidth={4}
+            />
+            <text x={900} y={752} textAnchor="middle" fill="var(--foreground)" fontSize={36} fontWeight={700}>
+              Share
+            </text>
+            <rect x={826} y={778} width={68} height={110} rx={10} fill="#0b1020" stroke="var(--border)" strokeWidth={2} />
+            <path d="M850 816 l 24 17 l -24 17 z" fill="var(--foreground)" />
+            <rect x={906} y={778} width={68} height={110} rx={10} fill="url(#cvds-sky)" />
+            <rect x={906} y={848} width={68} height={40} fill="var(--primary)" />
+            <text x={900} y={930} textAnchor="middle" fill="var(--support)" fontSize={26}>
+              video + cover
             </text>
           </g>
         </g>

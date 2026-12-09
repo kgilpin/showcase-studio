@@ -2,8 +2,9 @@
  * over a dark fade), band (text in a band of the theme's color), split
  * (text above an app screenshot shown whole). Drawn square (1000x1000) so
  * it reads in the TikTok frame and the 4:3 embed alike. Staged to the
- * scene's two captions: fade and band with the first, split with the
- * second (3.4 s). CSS animation only; the resting state is all three. */
+ * scene's two captions: fade is there from the start and band follows,
+ * with the first; split comes in when the caption with id "split"
+ * starts. CSS animation only; the resting state is all three. */
 
 const W = 270;
 const H = 480;
@@ -77,10 +78,9 @@ export default function Layouts() {
           from { opacity: 0; transform: translateY(14px); }
           to { opacity: 1; transform: none; }
         }
-        .cvly-a, .cvly-b, .cvly-c { animation: cvly-in 0.6s ease-out both; }
-        .cvly-a { animation-delay: 0.3s; }
+        .cvly-b, .cvly-c { animation: cvly-in 0.6s ease-out both; }
         .cvly-b { animation-delay: 1.1s; }
-        .cvly-c { animation-delay: 3.4s; }
+        .cvly-c { animation-delay: var(--caption-split-start); }
       `}</style>
       <svg
         viewBox="0 0 1000 1000"
