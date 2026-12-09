@@ -57,8 +57,8 @@ export default function CoverPageMarks() {
         <Label x={180} y={735} w={380} lines={["your cover"]} />
       </g>
       <g className="cpm-first-2">
-        <line x1={560} y1={520} x2={628} y2={548} stroke={MARK} strokeWidth={6} />
-        <Label x={180} y={430} w={380} lines={["frames the", "platform picked"]} />
+        <line x1={560} y1={530} x2={628} y2={548} stroke={MARK} strokeWidth={6} />
+        <Label x={120} y={420} w={440} lines={["frames the", "platform picked"]} />
       </g>
     </svg>
   );

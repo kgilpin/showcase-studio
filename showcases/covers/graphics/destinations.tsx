@@ -1,7 +1,8 @@
 /* One cover, four images: cover.yaml at the top, then the three 9:16
  * covers (TikTok, Instagram, YouTube Shorts) and the regular YouTube
  * video's 16:9 thumbnail. Sizes and file types are the studio's own
- * (COVER_DESTINATIONS). Drawn square (1000x1000). Staged to the scene's
+ * (COVER_DESTINATIONS). Drawn wide (1500x1000) for the 4:3 video, with
+ * the bottom fifth left for the caption. Staged to the scene's
  * two captions: cover.yaml and the three portrait covers with the first,
  * then the YouTube thumbnail as that line reaches it (3.2 s); the Share
  * page card, which hands them over with the video, when the caption with
@@ -85,7 +86,7 @@ export default function Destinations() {
         .cvds-d { animation-delay: var(--caption-share-start); }
       `}</style>
       <svg
-        viewBox="0 0 1000 1000"
+        viewBox="-250 0 1500 1000"
         className="h-full w-full"
         style={{ fontFamily: "var(--font-body)" }}
         preserveAspectRatio="xMidYMid meet"
@@ -102,7 +103,7 @@ export default function Destinations() {
           </clipPath>
         </defs>
 
-        <g transform="translate(65 10) scale(0.87)">
+        <g transform="translate(100 -30) scale(0.8)">
           {/* the one file */}
           <g className="cvds-a">
             <rect
