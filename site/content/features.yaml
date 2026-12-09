@@ -87,14 +87,8 @@ stages:
         text: >-
           Custom graphics are overlaid on your screenshots and video, with perfect placement and timing.
     art:
-      type: graphics
-      label: >-
-        A request in Claude Code to circle the jump gate and label it, and the
-        result: a star map screenshot with an animated ring round the jump
-        gate and a label, in the game's own colors
-      you: Circle the jump gate and label it.
-      tool: Wrote graphics/gate-marks.tsx
-      mark: Jump gate
+      type: video
+      video: custom-graphics-and-animations
 
   - id: voice
     title: You on camera, or an AI voice
