@@ -60,7 +60,7 @@ export default function EveryVersion() {
         {/* the first cut, back on top as a new change */}
         <Row cls="ev-new" y={100} what="first cut, back again" who="your AI agent · just now" hot />
 
-        <line x1={96} y1={230} x2={96} y2={720} stroke="var(--border)" strokeWidth={4} />
+        <line x1={96} y1={230} x2={96} y2={520} stroke="var(--border)" strokeWidth={4} />
         <Row y={240} what="jump gates cost fuel" who="your AI agent" />
         <Row y={380} what="shorter title" who="you, in the studio" />
         <Row y={520} what="first cut" who="your AI agent" />
