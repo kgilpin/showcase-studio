@@ -94,14 +94,23 @@ export type StageArt =
       view: string;
     }
   | { type: "share"; label: string; exports: string[] }
-  /* One of the videos in content/videos.yaml, by its id. */
-  | { type: "video"; video: string };
+  | {
+      type: "covers";
+      label: string;
+      headline: string;
+      layouts: string[];
+      destinations: string[];
+      youtube: string;
+    };
 
 export type Stage = {
   id: string;
   title: string;
   items: { feature: string; text: string }[];
   art: StageArt;
+  /* One of the videos in content/videos.yaml, by its id: a button under
+   * the items opens it in a large player. */
+  video?: string;
 };
 
 export type FeaturesContent = { head: Head; title: string; stages: Stage[] };

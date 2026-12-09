@@ -5,14 +5,12 @@ import { Destinations } from "../components/Destinations";
 import { Markup } from "../components/Markup";
 import { PageIntro, SiteFooter, SiteHeader, TryIt } from "../components/Site";
 import { Window, WindowBar } from "../components/Window";
-import { YouTubeVideo } from "../components/YouTubeVideo";
+import { VideoButton } from "../components/VideoButton";
 import { FEATURES, pageHead, videoById, type Stage, type StageArt } from "../content";
 import { jsonLd, videoListData } from "../structured-data";
 
 /* The videos shown in the sections, for search engines. */
-const STAGE_VIDEOS = FEATURES.stages.flatMap(({ art }) =>
-  art.type === "video" ? [videoById(art.video)] : [],
-);
+const STAGE_VIDEOS = FEATURES.stages.flatMap(({ video }) => (video ? [videoById(video)] : []));
 
 export const Route = createFileRoute("/features")({
   head: () => ({
@@ -78,8 +76,8 @@ function Art({ art, pin }: { art: StageArt; pin: Pin }) {
       return <EditArt art={art} pin={pin} />;
     case "share":
       return <ShareArt art={art} pin={pin} />;
-    case "video":
-      return <YouTubeVideo video={videoById(art.video)} />;
+    case "covers":
+      return <CoversArt art={art} pin={pin} />;
   }
 }
 
@@ -365,9 +363,60 @@ function ShareArt({ art, pin }: { art: ArtOf<"share">; pin: Pin }) {
   );
 }
 
+/* "Covers": the three layouts, each a cover in the TikTok shape with
+ * the same headline (a drawn photo for fade and band, an app screenshot
+ * for split), and under them where a cover goes: the 9:16 destinations,
+ * and YouTube's widescreen thumbnail. */
+function CoversArt({ art, pin }: { art: ArtOf<"covers">; pin: Pin }) {
+  const [fade, band, split] = art.layouts;
+  return (
+    <div className="covers-art" role="img" aria-label={art.label}>
+      <div className="cv-layouts">
+        <figure>
+          <div className="cv-cover cv-fade">
+            <span className="cv-photo" />
+            <p className="cv-head">{art.headline}</p>
+          </div>
+          <figcaption>{fade}</figcaption>
+          <span className="fit-pin" style={{ left: "100%", top: "8%" }}>
+            {pin(1)}
+          </span>
+        </figure>
+        <figure>
+          <div className="cv-cover cv-band">
+            <span className="cv-photo" />
+            <p className="cv-head">{art.headline}</p>
+          </div>
+          <figcaption>{band}</figcaption>
+        </figure>
+        <figure>
+          <div className="cv-cover cv-split">
+            <p className="cv-head">{art.headline}</p>
+            <span className="cv-shot" />
+          </div>
+          <figcaption>{split}</figcaption>
+          <span className="fit-pin" style={{ left: "100%", top: "94%" }}>
+            {pin(2)}
+          </span>
+        </figure>
+      </div>
+      <div className="cv-dests">
+        <span className="cv-dest">{art.destinations.join(" · ")}</span>
+        <span className="cv-dest cv-yt">
+          <span className="cv-thumb">
+            <span className="cv-photo" />
+          </span>
+          {art.youtube}
+        </span>
+        {pin(3)}
+      </div>
+    </div>
+  );
+}
+
 /* One section. Pointing at an item (or tapping it) lights up its pin,
- * and pointing at a pin lights up its item. A video has no pins, so its
- * items are a plain list. */
+ * and pointing at a pin lights up its item. A section with a video has
+ * a button under its items that opens it in a large player. */
 function StageView({ stage }: { stage: Stage }) {
   const [active, setActive] = useState<number | null>(null);
   const pin = (n: number) => (
@@ -379,9 +428,8 @@ function StageView({ stage }: { stage: Stage }) {
       {n}
     </span>
   );
-  const pinned = stage.art.type !== "video";
   return (
-    <article className={pinned ? "stage numbered" : "stage numbered plain"} id={stage.id}>
+    <article className="stage numbered" id={stage.id}>
       <div className="stage-head">
         <h2>{stage.title}</h2>
       </div>
@@ -397,15 +445,18 @@ function StageView({ stage }: { stage: Stage }) {
             onMouseLeave={() => setActive(null)}
             onClick={() => setActive(i + 1)}
           >
-            {pinned && (
-              <span className="pin" aria-hidden="true">
-                {i + 1}
-              </span>
-            )}
+            <span className="pin" aria-hidden="true">
+              {i + 1}
+            </span>
             <strong>{feature}</strong> <Markup text={text} />
           </li>
         ))}
       </ul>
+      {stage.video && (
+        <div className="stage-watch">
+          <VideoButton video={videoById(stage.video)} />
+        </div>
+      )}
     </article>
   );
 }

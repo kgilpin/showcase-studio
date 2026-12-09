@@ -674,8 +674,15 @@ main {
 .stage.numbered {
   grid-template-areas:
     "head ."
-    "art list";
+    "art list"
+    "art watch";
+  grid-template-rows: auto auto 1fr;
   row-gap: 36px;
+}
+
+/* "Watch the video" (VideoButton.tsx), under the items */
+.stage-watch {
+  grid-area: watch;
 }
 
 .numbered .stage-head {
@@ -1481,16 +1488,6 @@ main {
   margin-top: 24px;
 }
 
-/* A section whose picture is a video has no pins: its items keep the
-   small highlight square. */
-.numbered.plain > ul > li {
-  padding-left: 22px;
-}
-
-.numbered.plain > ul > li::before {
-  content: "";
-}
-
 .numbered > ul > li.on {
   color: var(--text);
 }
@@ -2000,7 +1997,8 @@ footer .brand {
   }
 
   .stage.numbered {
-    grid-template-areas: "head" "art" "list";
+    grid-template-areas: "head" "art" "list" "watch";
+    grid-template-rows: none;
     row-gap: 24px;
   }
 
@@ -2252,4 +2250,221 @@ footer .brand {
   width: 18px;
   height: 18px;
   color: var(--mark);
+}
+
+/* "Watch the video" under a Features section, and the large player it
+   opens over the page (VideoButton.tsx). */
+.watch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px 0 12px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--mark);
+  color: var(--ink);
+  font: 700 16px var(--font);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.watch:hover {
+  transform: scale(1.04);
+}
+
+.watch svg {
+  width: 22px;
+  height: 22px;
+}
+
+.watch-length {
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.player {
+  position: fixed;
+  inset: 0;
+  height: fit-content;
+  margin: auto;
+  width: min(92vw, calc((100vh - 96px) * 4 / 3));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+}
+
+.player::backdrop {
+  background: rgba(10, 11, 14, 0.85);
+}
+
+.player-frame {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #000;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+}
+
+.player-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.player-close {
+  position: absolute;
+  top: -44px;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(244, 244, 241, 0.15);
+  color: #f4f4f1;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.player-close:hover {
+  background: rgba(244, 244, 241, 0.3);
+}
+
+/* The Covers picture: the three layouts, then where a cover goes. It is
+   sized from its column, so it never spills into the text beside it. */
+.covers-art {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 440px;
+}
+
+.cv-layouts {
+  display: flex;
+  gap: 6cqw;
+}
+
+.cv-layouts figure {
+  position: relative;
+  margin: 0;
+}
+
+.cv-layouts figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--soft);
+  text-align: center;
+}
+
+.cv-cover {
+  position: relative;
+  width: 25cqw;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--ink);
+  box-shadow: 0 12px 24px rgba(18, 19, 22, 0.22);
+}
+
+/* A sunset over hills, drawn, standing in for a photo */
+.cv-photo {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 70% 30%, #ffe9a8 0 10%, transparent 10.5%),
+    radial-gradient(ellipse 70% 22% at 25% 66%, #2a7f86 98%, transparent 100%),
+    radial-gradient(ellipse 80% 25% at 85% 72%, #1f6b73 98%, transparent 100%),
+    linear-gradient(#ff9455, #ffc785 60%, #1a5961 60%);
+}
+
+.cv-head {
+  position: absolute;
+  z-index: 1;
+  left: 8%;
+  right: 8%;
+  bottom: 9%;
+  margin: 0;
+  color: #fff;
+  font: 800 3.4cqw/1.15 var(--font);
+}
+
+.cv-fade::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+}
+
+.cv-band .cv-head {
+  left: 0;
+  right: 0;
+  bottom: 12%;
+  padding: 6% 8%;
+  background: var(--mark);
+  color: var(--ink);
+}
+
+.cv-split {
+  background: #12141b;
+}
+
+.cv-split .cv-head {
+  top: 8%;
+  bottom: auto;
+}
+
+.cv-shot {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 34%;
+  bottom: 6%;
+  border-radius: 3px;
+  background:
+    linear-gradient(#3b82f6, #3b82f6) 14% 12% / 72% 16% no-repeat,
+    linear-gradient(#6b7280, #6b7280) 14% 40% / 72% 6% no-repeat,
+    linear-gradient(#6b7280, #6b7280) 14% 56% / 50% 6% no-repeat,
+    linear-gradient(#6b7280, #6b7280) 14% 72% / 64% 6% no-repeat,
+    #252a38;
+}
+
+.cv-dests {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.cv-dest {
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cv-yt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 5px;
+}
+
+.cv-thumb {
+  position: relative;
+  display: block;
+  width: 56px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--ink);
+}
+
+.cv-thumb .cv-photo {
+  left: 50%;
 }

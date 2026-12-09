@@ -37,8 +37,14 @@ title: Features
 #             one shown on)
 #   share     the exports in a row (in order: the tall video, the 4:3
 #             video, the App Store screenshots) above the Share window
-#   video     one of the videos in videos.yaml, by its id (video: covers).
-#             It has no pins, so the items are a plain list.
+#   covers    a cover in each of the three layouts (layouts, in order:
+#             fade, band, split), all with one headline (headline), and
+#             where a cover goes (destinations, then youtube for the
+#             widescreen thumbnail)
+#
+# A section can also have a video: one of the videos in videos.yaml, by
+# its id (video: covers). A "Watch the video" button under the items
+# opens it in a large player over the page.
 stages:
   - id: code
     title: Built on your code
@@ -54,8 +60,23 @@ stages:
       - feature: Every version saved.
         text: Changes are saved to git as you go, so you can go back to any version.
     art:
-      type: video
-      video: built-on-your-code
+      type: window
+      title: your-app
+      label: >-
+        Your app's repository: its code and docs, the video's script with a
+        new scene added, and the git history of the video
+      text: |-
+        <dir>your-app/</dir>
+        ├── <dir>src/</dir>                  <pin>1</pin>
+        ├── README.md
+        └── <dir>showcases/launch/</dir>
+            └── showcase.yaml     <pin>2</pin>
+                <note>+ scene: jump-gates</note>
+
+        <note>$ git log --oneline</note>
+        <sha>a41c9e2</sha> add jump gates    <pin>3</pin>
+        <sha>7d03b1f</sha> first cut
+    video: built-on-your-code
 
   - id: screens
     title: Your real app on screen
@@ -87,8 +108,15 @@ stages:
         text: >-
           Custom graphics are overlaid on your screenshots and video, with perfect placement and timing.
     art:
-      type: video
-      video: custom-graphics-and-animations
+      type: graphics
+      label: >-
+        A request in Claude Code to circle the jump gate and label it, and the
+        result: a star map screenshot with an animated ring round the jump
+        gate and a label, in the game's own colors
+      you: Circle the jump gate and label it.
+      tool: Wrote graphics/gate-marks.tsx
+      mark: Jump gate
+    video: custom-graphics-and-animations
 
   - id: voice
     title: You on camera, or an AI voice
@@ -180,8 +208,17 @@ stages:
           gets its own widescreen thumbnail. The Share page hands the right
           one over with the video.
     art:
-      type: video
-      video: covers
+      type: covers
+      label: >-
+        Three covers with the same headline, one for each layout: fade and
+        band over a photo, and split above an app screenshot. Under them,
+        where a cover goes: TikTok, Instagram and Shorts, and a widescreen
+        YouTube thumbnail
+      headline: Ship it in 60 seconds
+      layouts: [fade, band, split]
+      destinations: [TikTok, Instagram, Shorts]
+      youtube: YouTube
+    video: covers
 
   - id: share
     title: Export and share
