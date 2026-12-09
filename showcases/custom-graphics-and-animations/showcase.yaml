@@ -25,10 +25,10 @@ meta:
 
     Layout: console slides, the title above a wide picture and the caption over its bottom. Points 1 and 2 are drawn graphics; point 3 is the NOVA screenshot. No screenshots of the studio (too fine to read).
 
-    Length: about 40 seconds. Voice: the same Polly voice as the Built on your code video (Matthew, generative).
+    Length: about 40 seconds. Voice: ElevenLabs' Eric ("Smooth, Trustworthy", a premade voice), on the default model, chosen by the user on 9 December 2026 after hearing Eric, Brian and Steve read the made-to-order lines beside Polly's Matthew, the voice it had before.
   captionStyle: karaoke
   embedCaptions: true
-  voiceover: { polly: { voice: Matthew, engine: generative }, track: voiceover }
+  voiceover: { track: voiceover, elevenlabs: { voice: cjVigY5qzO86Huf0OWal } }
   soundtrack: { src: voiceover, volume: 1, sync: true }
 
 publish:
