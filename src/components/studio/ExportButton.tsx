@@ -8,8 +8,13 @@
  *                 This frame as PNG             a PNG of the scrubber's moment
  *   4:3           Draft                         video-43-draft
  *                 Full quality… ─► confirm ─►   video-43
+ *                 Slides (one per scene)        screens-43
  *                 This frame as PNG             a PNG of the scrubber's moment
  *   App Screens   App Store screenshots         screens
+ *
+ * Each view exports its own stills (stillsKindFor). The view is the
+ * format menu's choice, not meta.view, which only picks the format a
+ * showcase opens in.
  *
  * A full-quality video needs a subscription once the computer's free ones
  * are used: then Full quality… opens SubscribeDialog instead of the
@@ -45,7 +50,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { barButtonClass } from "@/components/showcase/bar-button";
-import { exportKindFor, exportLabel, type PlayerView } from "@/lib/export-kinds.mjs";
+import { exportKindFor, exportLabel, stillsKindFor, type PlayerView } from "@/lib/export-kinds.mjs";
 import { studio, useExportJob, useLicense } from "@/lib/studio";
 import { SubscribeDialog } from "./SubscribeDialog";
 
@@ -146,7 +151,7 @@ export function ExportButton({
             <DropdownMenuItem
               disabled={running}
               className="flex-col items-start gap-0.5"
-              onSelect={() => void start("screens")}
+              onSelect={() => void start(stillsKindFor(view)!)}
             >
               <span>App Store screenshots</span>
               <span className="text-xs text-muted-foreground">One PNG per slide, 1320×2868</span>
@@ -175,6 +180,18 @@ export function ExportButton({
                   {SIZES[view]}, 30 fps · takes several minutes
                 </span>
               </DropdownMenuItem>
+              {view === "embed" && (
+                <DropdownMenuItem
+                  disabled={running}
+                  className="flex-col items-start gap-0.5"
+                  onSelect={() => void start(stillsKindFor(view)!)}
+                >
+                  <span>Slides (one per scene)</span>
+                  <span className="text-xs text-muted-foreground">
+                    One PNG per scene, {SIZES.embed}, for a slideshow
+                  </span>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 disabled={atMs == null}

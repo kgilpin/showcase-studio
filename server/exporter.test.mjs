@@ -6,6 +6,7 @@ import { clearPageError, recordPageError } from "../src/lib/page-error.mjs";
 import {
   coverFileName,
   exportScreens,
+  exportScreens43,
   formatClock,
   frameFileName,
   jpegSize,
@@ -13,6 +14,8 @@ import {
   pngSize,
   screenshotCover,
   screenshotFrame,
+  sceneStillName,
+  sceneStillTimes,
   screenshotSlide,
   seekScript,
   validateShowcases,
@@ -65,6 +68,79 @@ function readyRenderer(png) {
     }),
   };
 }
+
+describe("the 4:3 slides export", () => {
+  it("takes each scene's still 1 s before it ends, or halfway through a short one", () => {
+    const doc = {
+      meta: {},
+      scenes: [
+        { id: "title", durationMs: 4000 },
+        { id: "blink", durationMs: 1500 },
+        { id: "end", durationMs: 6000 },
+      ],
+    };
+    expect(sceneStillTimes(doc)).toEqual([
+      { sceneId: "title", atMs: 3000 },
+      { sceneId: "blink", atMs: 4750 },
+      { sceneId: "end", atMs: 10500 },
+    ]);
+    expect(sceneStillTimes({ meta: {}, scenes: [] })).toEqual([]);
+  });
+
+  it("names each still by its place and scene", () => {
+    expect(sceneStillName(0, "title")).toBe("01-title.png");
+    expect(sceneStillName(11, "review")).toBe("12-review.png");
+  });
+
+  it("captures every scene from the 4:3 record page, footage included, into screens-43/", async () => {
+    const root = mkdtempSync(path.join(tmpdir(), "exporter-"));
+    try {
+      const library = path.join(root, "library");
+      mkdirSync(path.join(library, "nova"), { recursive: true });
+      writeFileSync(
+        path.join(library, "nova", "showcase.yaml"),
+        "meta: {title: Nova}\nscenes:\n" +
+          "  - {id: intro, theme: statement, durationMs: 3000, export: false}\n" +
+          "  - {id: clip, theme: footage, durationMs: 5000}\n",
+      );
+      const outDir = path.join(root, "out");
+      mkdirSync(path.join(outDir, "screens-43"), { recursive: true });
+      writeFileSync(path.join(outDir, "screens-43", "01-old.png"), "old");
+      const visited = [];
+      const scripts = [];
+      const renderer = {
+        openPage: async (size) => {
+          visited.push(size);
+          return {
+            goto: async (url) => visited.push(url),
+            evaluate: async (script) => scripts.push(script),
+            capture: async () => pngHeader(1440, 1080),
+            close: async () => {},
+          };
+        },
+      };
+      const steps = [];
+      await exportScreens43({
+        renderer,
+        showcasesDir: library,
+        showcaseId: "nova",
+        appUrl: "http://studio",
+        outDir,
+        progress: (label, count) => steps.push([label, count]),
+      });
+      expect(visited[1]).toBe("http://studio/showcase/nova/record?controlled=1&canvas=embed");
+      expect(scripts.filter((s) => s === seekScript(2000) || s === seekScript(7000))).toHaveLength(
+        2,
+      );
+      expect(existsSync(path.join(outDir, "screens-43", "01-intro.png"))).toBe(true);
+      expect(existsSync(path.join(outDir, "screens-43", "02-clip.png"))).toBe(true);
+      expect(existsSync(path.join(outDir, "history", "screens-43.1", "01-old.png"))).toBe(true);
+      expect(steps.at(-1)).toEqual(["slide 2/2: 02-clip.png", { step: 2, steps: 2 }]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
 
 describe("capture size", () => {
   it("reads a PNG's size from its header", () => {

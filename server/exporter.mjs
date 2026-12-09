@@ -5,6 +5,11 @@
  *   exportScreens    screenshots each scene's /export/<sceneId> page at
  *                    1320×2868 (App Store 6.9") into screens/ — scenes
  *                    with `export: false` are skipped.
+ *   exportScreens43  one 4:3 still per scene at 1440×1080 into screens-43/,
+ *                    for a slideshow: the record page the video-43 export
+ *                    draws, frozen near each scene's end (sceneStillTimes)
+ *                    with animations finished, so the last caption shows
+ *                    unless the 4:3 view hides captions.
  *
  * Screens and videos are written under a partial name and moved into
  * place only when they finish; the previous export is kept, numbered, in
@@ -416,13 +421,81 @@ export async function exportScreens({
     await withPage(renderer, { width: WIDTH, height: HEIGHT }, async (page) => {
       for (const [i, scene] of scenes.entries()) {
         checkAborted(signal);
-        const name = `${String(i + 1).padStart(2, "0")}-${scene.id}.png`;
+        const name = sceneStillName(i, scene.id);
         await page.goto(`${appUrl}/showcase/${showcaseId}/export/${scene.id}`);
         await page.evaluate(EXPORT_PAGE_READY);
         writeFileSync(path.join(partial, name), await page.capture());
         progress?.(`screenshot ${i + 1}/${scenes.length}: ${name}`, {
           step: i + 1,
           steps: scenes.length,
+        });
+      }
+    });
+    checkAborted(signal);
+    return moveIntoPlace(partial, finalDir);
+  } catch (error) {
+    removePartial(partial);
+    throw error;
+  }
+}
+
+/* A 4:3 slide is taken this long before its scene ends: late enough that
+ * the scene's last caption and every animation are in, early enough to
+ * stay clear of the cut to the next scene. */
+const STILL_BEFORE_END_MS = 1000;
+
+/** Where each scene's 4:3 still is taken, in ms from the start of the
+ *  video: STILL_BEFORE_END_MS before the scene ends, or halfway through a
+ *  scene too short for that. Every scene, in order, as the video plays
+ *  them. */
+export function sceneStillTimes(doc) {
+  let startMs = 0;
+  return (doc.scenes ?? []).map((scene) => {
+    const { durationMs } = resolveSceneTiming(scene, doc.meta?.pace);
+    const offset =
+      durationMs > 2 * STILL_BEFORE_END_MS ? durationMs - STILL_BEFORE_END_MS : durationMs / 2;
+    const still = { sceneId: scene.id, atMs: Math.round(startMs + offset) };
+    startMs += durationMs;
+    return still;
+  });
+}
+
+/** The file a scene's still gets in a screens set: 03-fix.png. */
+export function sceneStillName(index, sceneId) {
+  return `${String(index + 1).padStart(2, "0")}-${sceneId}.png`;
+}
+
+export async function exportScreens43({
+  renderer,
+  showcasesDir,
+  showcaseId,
+  appUrl,
+  outDir,
+  progress,
+  signal,
+}) {
+  const doc = readDoc(showcasesDir, showcaseId);
+  const stills = sceneStillTimes(doc);
+  if (stills.length === 0) throw new Error(`"${showcaseId}" has no scenes`);
+  // The set goes in screens-43/; the previous set is kept as history/screens-43.1.
+  const finalDir = path.join(outDir, "screens-43");
+  const partial = partialPath(finalDir, { isDir: true });
+  removePartial(partial);
+  mkdirSync(partial, { recursive: true });
+  const { width, height } = VIDEO_FORMATS["video-43"];
+  try {
+    await withPage(renderer, { width, height }, async (page) => {
+      await page.goto(`${appUrl}/showcase/${showcaseId}/record?controlled=1&canvas=embed`);
+      requireRecordPage(await page.evaluate(RECORD_PAGE_READY), showcaseId);
+      for (const [i, { sceneId, atMs }] of stills.entries()) {
+        checkAborted(signal);
+        const name = sceneStillName(i, sceneId);
+        await page.evaluate(seekScript(atMs));
+        await page.evaluate(FINISH_ANIMATIONS);
+        writeFileSync(path.join(partial, name), await page.capture());
+        progress?.(`slide ${i + 1}/${stills.length}: ${name}`, {
+          step: i + 1,
+          steps: stills.length,
         });
       }
     });
@@ -562,7 +635,7 @@ export function videoFps(kind) {
   return Number(process.env.EXPORT_FPS ?? VIDEO_FORMATS[kind]?.fps ?? 30);
 }
 
-/** Runs one export. Kinds: screens, script, video, video-draft, and the
+/** Runs one export. Kinds: screens, screens-43, script, video, video-draft, and the
  *  4:3 embed canvas video-43 / video-43-draft. Drafts run 12fps at half
  *  size (EXPORT_FPS overrides the frame rate, for tuning). onProgress
  *  gets a label and, while there is something to count, { step, steps }. */
@@ -587,6 +660,7 @@ export function runExport({
     signal,
   };
   if (kind === "screens") return exportScreens(options);
+  if (kind === "screens-43") return exportScreens43(options);
   if (kind === "script") return exportScript(options);
   return exportVideo({
     ...options,

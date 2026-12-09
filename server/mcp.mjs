@@ -1047,16 +1047,18 @@ export const TOOLS = [
       '"video" is the full-quality 1080×1920 (9:16) TikTok render and takes minutes — confirm with the user ' +
       'before starting one; "video-43" / "video-43-draft" render the 4:3 embed canvas ' +
       "(1440×1080, for YouTube and desktop embeds — feature and footage scenes show text " +
-      'beside the media); "screens" captures the App Store screenshot set; "script" ' +
+      'beside the media); "screens" captures the App Store screenshot set; "screens-43" ' +
+      "saves one 4:3 still per scene (1440×1080, as the 4:3 video draws it near the " +
+      'scene\'s end, animations finished) for a slideshow; "script" ' +
       "writes the narration as <id>_script.txt (instant). Output lands in " +
       "~/Downloads/showcase-exports/<id>, named <id>[_43][_draft].mp4 (screenshots in " +
-      "screens/); older exports move to history/ in that folder, numbered " +
-      "(history/<id>_draft.1.mp4, history/screens.1/). One " +
+      "screens/, 4:3 slides in screens-43/, each NN-<sceneId>.png); older exports move to " +
+      "history/ in that folder, numbered (history/<id>_draft.1.mp4, history/screens.1/). One " +
       "export runs at a time, shared with the studio's Export button. Full-quality videos " +
       '("video", "video-43") need a subscription after the computer\'s 2 free ones — ' +
       "studio_info's license says how many are left; when none are, the job fails with a " +
       "message to pass on: the user subscribes from the studio's Trial button. Drafts, " +
-      "screens and script are always free.",
+      "screens, screens-43 and script are always free.",
     inputSchema: {
       type: "object",
       properties: {

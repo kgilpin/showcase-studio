@@ -200,17 +200,21 @@ ${whisperAdvice(platform)}
   confirm with the user before starting; "video-43" / "video-43-draft" —
   the 4:3 embed canvas (1440×1080, for YouTube and desktop embeds:
   feature and footage scenes put the text beside the media);
-  "screens" — the App Store screenshot set; "script" — the narration as
-  plain text (instant). Output lands in ~/Downloads/showcase-exports/<id>,
-  named for the showcase: <id>[_43][_draft].mp4, <id>_script.txt, and
-  screens/ (numbered scene PNGs). A new export takes the plain name and
+  "screens" — the App Store screenshot set; "screens-43" — one 4:3
+  still per scene (1440×1080) for a slideshow, each scene as the 4:3
+  video draws it 1 s before it ends, animations finished, with its last
+  caption unless meta.embedCaptions hides captions; "script" — the
+  narration as plain text (instant). Output lands in
+  ~/Downloads/showcase-exports/<id>, named for the showcase:
+  <id>[_43][_draft].mp4, <id>_script.txt, screens/ and screens-43/
+  (numbered scene PNGs, NN-<sceneId>.png). A new export takes the plain name and
   moves older ones to history/ there, numbered (history/<id>_draft.1.mp4,
   history/screens.1/). One
   export runs at a time — the user's Export button in the studio shares
   the same queue, so an export may already be running when you start one. (The repo's npm export scripts only cover the showcases bundled
   in the app repo — for this folder, use the MCP tools.)
 - Full-quality videos ("video", "video-43") need a subscription once
-  this computer's 2 free ones are used; drafts, "screens" and "script"
+  this computer's 2 free ones are used; drafts, "screens", "screens-43" and "script"
   are always free. studio_info's license says where the user stands:
   state "trial" with freeLeft, "subscribed", "payment" (a failed card),
   or "waiting" (a checkout is open). Say so before starting a full

@@ -185,7 +185,7 @@ The marketing site (`site/`) is its own npm package:
   | Changes the video            | the edit menu (✎ ▾), while paused; play closes what it opens | Change picture…. Picture fit (`PictureFitPanel.tsx`, TikTok view only): fill or fit, focus, bands. Style (`StylePanel.tsx`): caption style, captions in the 4:3 video, colors |
   | Picks the format             | the top bar's format menu (`FormatMenu.tsx`), every page     | TikTok / App Screens / 4:3, saved as `meta.view` so the showcase reopens in it                                                                                                |
   | Draws a guide on the picture | a small button on the stage                                  | TikTok safe area (TikTok view only)                                                                                                                                           |
-  | Makes a file                 | the top bar's Export menu (`ExportButton.tsx`), every page   | Draft, Full quality, App Store screenshots, This frame as PNG                                                                                                                 |
+  | Makes a file                 | the top bar's Export menu (`ExportButton.tsx`), every page   | Draft, Full quality, App Store screenshots (App Screens), Slides (4:3, `screens-43`), This frame as PNG                                                                       |
   | Playback                     | the row under the stage, left of the scrubber                | Previous, play, next, the soundtrack                                                                                                                                          |
 
   A new control joins one of these. It doesn't get a button of its own.
