@@ -187,10 +187,26 @@ export default function Destinations() {
               stroke="var(--primary)"
               strokeWidth={4}
             />
-            <text x={900} y={752} textAnchor="middle" fill="var(--foreground)" fontSize={36} fontWeight={700}>
+            <text
+              x={900}
+              y={752}
+              textAnchor="middle"
+              fill="var(--foreground)"
+              fontSize={36}
+              fontWeight={700}
+            >
               Share
             </text>
-            <rect x={826} y={778} width={68} height={110} rx={10} fill="#0b1020" stroke="var(--border)" strokeWidth={2} />
+            <rect
+              x={826}
+              y={778}
+              width={68}
+              height={110}
+              rx={10}
+              fill="#0b1020"
+              stroke="var(--border)"
+              strokeWidth={2}
+            />
             <path d="M850 816 l 24 17 l -24 17 z" fill="var(--foreground)" />
             <rect x={906} y={778} width={68} height={110} rx={10} fill="url(#cvds-sky)" />
             <rect x={906} y={848} width={68} height={40} fill="var(--primary)" />

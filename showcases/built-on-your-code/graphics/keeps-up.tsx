@@ -10,21 +10,68 @@
 
 type Kind = "title" | "jump" | "end";
 
-function Thumb({ x, y, w, kind, fuel }: { x: number; y: number; w: number; kind: Kind; fuel?: boolean }) {
+function Thumb({
+  x,
+  y,
+  w,
+  kind,
+  fuel,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  kind: Kind;
+  fuel?: boolean;
+}) {
   const h = w * 0.62;
   return (
     <g transform={`translate(${x} ${y})`}>
-      <rect width={w} height={h} rx={w * 0.07} fill="#0b1020" stroke="var(--border)" strokeWidth={2} />
+      <rect
+        width={w}
+        height={h}
+        rx={w * 0.07}
+        fill="#0b1020"
+        stroke="var(--border)"
+        strokeWidth={2}
+      />
       {kind === "title" && (
         <g>
-          <rect x={w * 0.25} y={h * 0.36} width={w * 0.5} height={h * 0.12} rx={h * 0.06} fill="#e8e8ea" />
-          <rect x={w * 0.33} y={h * 0.58} width={w * 0.34} height={h * 0.07} rx={h * 0.035} fill="#8b8d98" />
+          <rect
+            x={w * 0.25}
+            y={h * 0.36}
+            width={w * 0.5}
+            height={h * 0.12}
+            rx={h * 0.06}
+            fill="#e8e8ea"
+          />
+          <rect
+            x={w * 0.33}
+            y={h * 0.58}
+            width={w * 0.34}
+            height={h * 0.07}
+            rx={h * 0.035}
+            fill="#8b8d98"
+          />
         </g>
       )}
       {kind === "end" && (
         <g>
-          <rect x={w * 0.3} y={h * 0.3} width={w * 0.4} height={h * 0.1} rx={h * 0.05} fill="#e8e8ea" />
-          <rect x={w * 0.34} y={h * 0.54} width={w * 0.32} height={h * 0.18} rx={h * 0.09} fill="var(--primary)" />
+          <rect
+            x={w * 0.3}
+            y={h * 0.3}
+            width={w * 0.4}
+            height={h * 0.1}
+            rx={h * 0.05}
+            fill="#e8e8ea"
+          />
+          <rect
+            x={w * 0.34}
+            y={h * 0.54}
+            width={w * 0.32}
+            height={h * 0.18}
+            rx={h * 0.09}
+            fill="var(--primary)"
+          />
         </g>
       )}
       {kind === "jump" && (
@@ -43,7 +90,14 @@ function Thumb({ x, y, w, kind, fuel }: { x: number; y: number; w: number; kind:
       )}
       {fuel && (
         <g>
-          <rect x={w * 0.52} y={h * 0.68} width={w * 0.42} height={h * 0.22} rx={h * 0.11} fill="#f5b942" />
+          <rect
+            x={w * 0.52}
+            y={h * 0.68}
+            width={w * 0.42}
+            height={h * 0.22}
+            rx={h * 0.11}
+            fill="#f5b942"
+          />
           <text
             x={w * 0.73}
             y={h * 0.79}
@@ -64,7 +118,15 @@ function Thumb({ x, y, w, kind, fuel }: { x: number; y: number; w: number; kind:
 function Tick({ x, y, label }: { x: number; y: number; label: string }) {
   return (
     <g>
-      <circle cx={x} cy={y} r={20} fill="#34d399" fillOpacity={0.18} stroke="#34d399" strokeWidth={4} />
+      <circle
+        cx={x}
+        cy={y}
+        r={20}
+        fill="#34d399"
+        fillOpacity={0.18}
+        stroke="#34d399"
+        strokeWidth={4}
+      />
       <path
         d={`M${x - 10} ${y + 1} l 8 8 l 13 -16`}
         fill="none"
@@ -143,7 +205,14 @@ export default function KeepsUp() {
             stroke="var(--primary)"
             strokeWidth={6}
           />
-          <rect x={XS[1] + W / 2 - 80} y={Y - 30} width={160} height={46} rx={23} fill="var(--primary)" />
+          <rect
+            x={XS[1] + W / 2 - 80}
+            y={Y - 30}
+            width={160}
+            height={46}
+            rx={23}
+            fill="var(--primary)"
+          />
           <text
             x={XS[1] + W / 2}
             y={Y - 7}

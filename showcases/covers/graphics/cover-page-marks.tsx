@@ -9,13 +9,33 @@
 const MARK = "#f5b942";
 const BG = "#0b1020";
 
-function Label({ x, y, w, lines, cls }: { x: number; y: number; w: number; lines: string[]; cls?: string }) {
+function Label({
+  x,
+  y,
+  w,
+  lines,
+  cls,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  lines: string[];
+  cls?: string;
+}) {
   const h = 30 + lines.length * 62;
   return (
     <g className={cls}>
       <rect x={x} y={y} width={w} height={h} rx={18} fill={BG} stroke={MARK} strokeWidth={5} />
       {lines.map((line, i) => (
-        <text key={line} x={x + w / 2} y={y + 64 + i * 62} textAnchor="middle" fill={MARK} fontSize={52} fontWeight={800}>
+        <text
+          key={line}
+          x={x + w / 2}
+          y={y + 64 + i * 62}
+          textAnchor="middle"
+          fill={MARK}
+          fontSize={52}
+          fontWeight={800}
+        >
           {line}
         </text>
       ))}
@@ -52,7 +72,16 @@ export default function CoverPageMarks() {
 
       {/* your cover, among frames the platform picked */}
       <g className="cpm-first">
-        <rect x={786} y={651} width={203} height={260} rx={22} fill="none" stroke={MARK} strokeWidth={10} />
+        <rect
+          x={786}
+          y={651}
+          width={203}
+          height={260}
+          rx={22}
+          fill="none"
+          stroke={MARK}
+          strokeWidth={10}
+        />
         <line x1={560} y1={780} x2={786} y2={780} stroke={MARK} strokeWidth={6} />
         <Label x={180} y={735} w={380} lines={["your cover"]} />
       </g>

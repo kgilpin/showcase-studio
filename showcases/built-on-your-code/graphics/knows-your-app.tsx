@@ -9,7 +9,15 @@
 
 const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
 
-function FileCard({ y, name, bars }: { y: number; name: string; bars: [number, number, string][] }) {
+function FileCard({
+  y,
+  name,
+  bars,
+}: {
+  y: number;
+  name: string;
+  bars: [number, number, string][];
+}) {
   return (
     <g>
       <rect
@@ -22,7 +30,14 @@ function FileCard({ y, name, bars }: { y: number; name: string; bars: [number, n
         stroke="var(--border)"
         strokeWidth={2}
       />
-      <text x={94} y={y + 60} fill="var(--foreground)" fontSize={38} fontWeight={700} style={{ fontFamily: MONO }}>
+      <text
+        x={94}
+        y={y + 60}
+        fill="var(--foreground)"
+        fontSize={38}
+        fontWeight={700}
+        style={{ fontFamily: MONO }}
+      >
         {name}
       </text>
       {bars.map(([dx, w, fill], i) => (
@@ -32,7 +47,21 @@ function FileCard({ y, name, bars }: { y: number; name: string; bars: [number, n
   );
 }
 
-function Pill({ x, y, w, h = 48, text, cls }: { x: number; y: number; w: number; h?: number; text: string; cls?: string }) {
+function Pill({
+  x,
+  y,
+  w,
+  h = 48,
+  text,
+  cls,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h?: number;
+  text: string;
+  cls?: string;
+}) {
   return (
     <g className={cls}>
       <rect x={x} y={y} width={w} height={h} rx={h / 2} fill="var(--primary)" />
@@ -69,7 +98,15 @@ export default function KnowsYourApp() {
         preserveAspectRatio="xMidYMid meet"
       >
         <defs>
-          <marker id="kya-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <marker
+            id="kya-head"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="5"
+            markerHeight="5"
+            orient="auto"
+          >
             <path d="M0 0 L10 5 L0 10 z" fill="var(--primary)" />
           </marker>
         </defs>
@@ -117,7 +154,15 @@ export default function KnowsYourApp() {
         <text x={560} y={132} fill="var(--support)" fontSize={34}>
           what it learned
         </text>
-        <circle cx={580} cy={202} r={20} fill="#34d399" fillOpacity={0.18} stroke="#34d399" strokeWidth={4} />
+        <circle
+          cx={580}
+          cy={202}
+          r={20}
+          fill="#34d399"
+          fillOpacity={0.18}
+          stroke="#34d399"
+          strokeWidth={4}
+        />
         <path
           d="M570 203 l 8 8 l 13 -16"
           fill="none"
@@ -126,7 +171,15 @@ export default function KnowsYourApp() {
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx={580} cy={322} r={20} fill="#f5b942" fillOpacity={0.18} stroke="#f5b942" strokeWidth={4} />
+        <circle
+          cx={580}
+          cy={322}
+          r={20}
+          fill="#f5b942"
+          fillOpacity={0.18}
+          stroke="#f5b942"
+          strokeWidth={4}
+        />
         <g fontSize={44} style={{ fontFamily: MONO }}>
           <text x={624} y={218} fill="var(--foreground)">
             Jump gates link two stars.
@@ -141,7 +194,15 @@ export default function KnowsYourApp() {
             no time.
           </text>
         </g>
-        <rect className="kya-strike" x={954} y={321} width={222} height={5} rx={2.5} fill="var(--support)" />
+        <rect
+          className="kya-strike"
+          x={954}
+          y={321}
+          width={222}
+          height={5}
+          rx={2.5}
+          fill="var(--support)"
+        />
         <Pill cls="kya-fix" x={1200} y={352} w={200} h={60} text="your fix" />
 
         {/* the outline: three scenes, none built yet */}
@@ -171,7 +232,14 @@ export default function KnowsYourApp() {
               >
                 {i + 1}
               </text>
-              <text x={145} y={746 - 540} textAnchor="middle" fill="var(--foreground)" fontSize={32} fontWeight={600}>
+              <text
+                x={145}
+                y={746 - 540}
+                textAnchor="middle"
+                fill="var(--foreground)"
+                fontSize={32}
+                fontWeight={600}
+              >
                 {title}
               </text>
             </g>

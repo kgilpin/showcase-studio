@@ -7,7 +7,19 @@
  * fifth is left for the caption. CSS animation only; the saved changes
  * are there from the start, and the resting state is the whole picture. */
 
-function Row({ y, what, who, hot, cls }: { y: number; what: string; who: string; hot?: boolean; cls?: string }) {
+function Row({
+  y,
+  what,
+  who,
+  hot,
+  cls,
+}: {
+  y: number;
+  what: string;
+  who: string;
+  hot?: boolean;
+  cls?: string;
+}) {
   return (
     <g className={cls}>
       <rect
@@ -48,7 +60,15 @@ export default function EveryVersion() {
         preserveAspectRatio="xMidYMid meet"
       >
         <defs>
-          <marker id="ev-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <marker
+            id="ev-head"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="5"
+            markerHeight="5"
+            orient="auto"
+          >
             <path d="M0 0 L10 5 L0 10 z" fill="var(--primary)" />
           </marker>
         </defs>
@@ -66,8 +86,26 @@ export default function EveryVersion() {
         <Row y={520} what="first cut" who="your AI agent" />
 
         <g className="ev-kept">
-          <rect x={700} y={270} width={150} height={48} rx={24} fill="#34d399" fillOpacity={0.18} stroke="#34d399" strokeWidth={3} />
-          <text x={775} y={294} textAnchor="middle" dominantBaseline="central" fill="#34d399" fontSize={26} fontWeight={800}>
+          <rect
+            x={700}
+            y={270}
+            width={150}
+            height={48}
+            rx={24}
+            fill="#34d399"
+            fillOpacity={0.18}
+            stroke="#34d399"
+            strokeWidth={3}
+          />
+          <text
+            x={775}
+            y={294}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill="#34d399"
+            fontSize={26}
+            fontWeight={800}
+          >
             still here
           </text>
         </g>
