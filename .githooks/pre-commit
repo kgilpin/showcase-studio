@@ -1,13 +1,46 @@
 #!/bin/sh
-# Stops a commit that adds something that looks like a secret: an API key,
-# a token, a private key. scan-secrets (@siteforward/secret-not-secret)
-# scores each staged file's strings by how random they look.
+# Two checks on the files being committed:
 #
-# A flagged value that is safe to publish goes in not-secret-strings.txt;
-# a file to skip entirely goes in not-secret-paths.txt.
+# 1. Formatting. Code files (.ts, .tsx, .js, .jsx, .mjs, .cjs) must pass
+#    Prettier, as CI's lint step requires. Other files aren't checked:
+#    CI doesn't check them, and the studio writes showcase.yaml and the
+#    build's JSON in its own layout. Fix with `npm run format`, or
+#    `npx prettier --write <file>`.
+#
+# 2. Secrets. Stops a commit that adds something that looks like a
+#    secret: an API key, a token, a private key. scan-secrets
+#    (@siteforward/secret-not-secret) scores each staged file's strings by
+#    how random they look. A flagged value that is safe to publish goes in
+#    not-secret-strings.txt; a file to skip entirely goes in
+#    not-secret-paths.txt.
 #
 # git uses this folder because `npm install` sets core.hooksPath to
 # .githooks (scripts/postinstall.mjs).
+
+# No file-name expansion: the patterns below go to git as they are.
+set -f
+code='*.ts *.tsx *.js *.jsx *.mjs *.cjs'
+if [ -x node_modules/.bin/prettier ]; then
+  # Added, copied, modified or renamed files; NUL-separated so names with
+  # spaces survive. Prettier reads the file on disk, so a file staged in
+  # part is checked as it is in the working folder. With no code files
+  # staged, Prettier isn't run at all: given no files, it fails.
+  unformatted=
+  # shellcheck disable=SC2086 # $code is meant to split into patterns
+  if ! git diff --cached --quiet --diff-filter=ACMR -- $code; then
+    unformatted=$(git diff --cached --name-only --diff-filter=ACMR -z -- $code |
+      xargs -0 node_modules/.bin/prettier --list-different --ignore-unknown 2>&1)
+  fi
+  if [ -n "$unformatted" ]; then
+    echo "pre-commit: these files aren't formatted, so CI's lint step would fail:" >&2
+    echo "$unformatted" | sed 's/^/  /' >&2
+    echo "Run: npx prettier --write <file>   (or npm run format), then stage and commit again." >&2
+    exit 1
+  fi
+else
+  echo "pre-commit: format check skipped; run npm install to turn it on." >&2
+fi
+
 if [ ! -x node_modules/.bin/scan-secrets ]; then
   echo "pre-commit: secret scan skipped; run npm install to turn it on." >&2
   exit 0

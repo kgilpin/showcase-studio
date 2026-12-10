@@ -21,8 +21,13 @@ phase by phase, is in [docs/ui-plan.md](docs/ui-plan.md).
   (`electron/node_modules`), which only `dev:electron`, `package:desktop`
   and `release:desktop` need. Electron fetches its 300 MB binary on first
   use.
-- `npm i` also turns on the pre-commit hook (`.githooks/pre-commit`), which
-  scans staged files for secrets with `scan-secrets`. The repo is public.
+- `npm i` also turns on the pre-commit hook (`.githooks/pre-commit`). It
+  stops a commit whose code files (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`,
+  `.cjs`) aren't formatted by Prettier, since CI's lint step would fail on
+  them; `npx prettier --write <file>` fixes one. That includes the TSX
+  graphics in `showcases/`, so the studio's own commits can stop there
+  too. It also scans staged files for secrets with `scan-secrets`. The
+  repo is public.
   A flagged value that is safe goes in `not-secret-strings.txt`, with a
   comment saying what it is; a file to skip goes in `not-secret-paths.txt`.
   Never bypass it with `--no-verify`.
