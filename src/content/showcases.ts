@@ -586,19 +586,27 @@ function resolveAsset(showcaseId: string, key: string): ShowcaseAsset {
   return entry;
 }
 
-/** A stand-in image for a missing asset or graphic: renders the missing
- *  key on a dashed frame, so the slide keeps working while its files are
- *  still arriving (a new showcase's YAML often lands before its media). */
-function placeholderAsset(key: string): ShowcaseAsset {
+/** A stand-in image for a missing asset or graphic: the usual placeholder
+ *  of a box with an X through it, with the missing key small underneath, so
+ *  the slide keeps working while its files are still arriving (a new
+ *  showcase's YAML often lands before its media). A graphic's stand-in is
+ *  landscape, the shape of a console panel; an asset's is portrait, the
+ *  shape of a phone screenshot. */
+function placeholderAsset(key: string, shape: "portrait" | "landscape" = "portrait"): ShowcaseAsset {
+  const [w, h] = shape === "landscape" ? [1280, 560] : [660, 1434];
+  const m = 40;
+  const label = key.replace(/[<>&]/g, "");
+  const lw = Math.min(w - 2 * m - 40, label.length * 19 + 48);
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="660" height="1434" viewBox="0 0 660 1434">` +
-    `<rect width="660" height="1434" fill="#0b101d"/>` +
-    `<rect x="40" y="40" width="580" height="1354" fill="none" stroke="#3a4358" ` +
-    `stroke-width="3" stroke-dasharray="16 14" rx="24"/>` +
-    `<text x="330" y="690" fill="#8b93a7" font-family="ui-monospace,Menlo,monospace" ` +
-    `font-size="30" text-anchor="middle">missing asset</text>` +
-    `<text x="330" y="740" fill="#c7cddb" font-family="ui-monospace,Menlo,monospace" ` +
-    `font-size="34" text-anchor="middle">${key.replace(/[<>&]/g, "")}</text>` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
+    `<rect width="${w}" height="${h}" fill="#0b101d"/>` +
+    `<rect x="${m}" y="${m}" width="${w - 2 * m}" height="${h - 2 * m}" fill="none" ` +
+    `stroke="#3a4358" stroke-width="4" rx="12"/>` +
+    `<path d="M ${m} ${m} L ${w - m} ${h - m} M ${w - m} ${m} L ${m} ${h - m}" ` +
+    `stroke="#3a4358" stroke-width="4"/>` +
+    `<rect x="${w / 2 - lw / 2}" y="${h / 2 - 32}" width="${lw}" height="64" rx="10" fill="#0b101d"/>` +
+    `<text x="${w / 2}" y="${h / 2 + 11}" fill="#8b93a7" font-family="ui-monospace,Menlo,monospace" ` +
+    `font-size="30" text-anchor="middle">${label}</text>` +
     `</svg>`;
   return { url: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`, file: `${key} (missing)` };
 }
@@ -633,7 +641,7 @@ function resolveMedia(
       };
     } catch (error) {
       warn(String(error instanceof Error ? error.message : error));
-      const stand = placeholderAsset(media.graphic);
+      const stand = placeholderAsset(media.graphic, "landscape");
       return { kind: "image", src: stand.url, file: stand.file, alt: media.alt };
     }
   }
