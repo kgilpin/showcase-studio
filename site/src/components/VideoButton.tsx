@@ -35,7 +35,7 @@ export function VideoButton({ video }: { video: Video }) {
       </button>
       <dialog
         ref={dialog}
-        className="player"
+        className="video-dialog"
         aria-label={video.title}
         onClose={() => setOpen(false)}
         // A click on the backdrop lands on the dialog itself; a click in
@@ -49,7 +49,7 @@ export function VideoButton({ video }: { video: Video }) {
             player instead, and the ✕ or a click outside closes it. */}
         <button
           type="button"
-          className="player-close"
+          className="video-dialog-close"
           aria-label="Close the video"
           autoFocus
           onClick={() => setOpen(false)}
@@ -57,7 +57,7 @@ export function VideoButton({ video }: { video: Video }) {
           ✕
         </button>
         {open && (
-          <div className="player-frame">
+          <div className="video-dialog-frame">
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${video.youtube}?autoplay=1&rel=0`}
               title={video.title}
