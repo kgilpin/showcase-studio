@@ -2,7 +2,13 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { moveIntoPlace, partialPath, revealCommand } from "./export-output.mjs";
+import {
+  exportOutputPath,
+  latestExports,
+  moveIntoPlace,
+  partialPath,
+  revealCommand,
+} from "./export-output.mjs";
 
 const dirs = [];
 afterEach(() => {
@@ -89,6 +95,37 @@ describe("moving a finished export into place", () => {
   it("writes partials under a hidden name that keeps the extension", () => {
     expect(path.basename(partialPath("/x/nova_43.mp4"))).toBe(".nova_43.partial.mp4");
     expect(path.basename(partialPath("/x/screens", { isDir: true }))).toBe(".screens.partial");
+  });
+});
+
+describe("the newest export of each kind", () => {
+  it("names each kind's file the way the exporter writes it", () => {
+    expect(exportOutputPath("/e", "video", "nova")).toBe(path.join("/e", "nova.mp4"));
+    expect(exportOutputPath("/e", "video-draft", "nova")).toBe(path.join("/e", "nova_draft.mp4"));
+    expect(exportOutputPath("/e", "video-43", "nova")).toBe(path.join("/e", "nova_43.mp4"));
+    expect(exportOutputPath("/e", "video-43-draft", "nova")).toBe(
+      path.join("/e", "nova_43_draft.mp4"),
+    );
+    expect(exportOutputPath("/e", "screens-43", "nova")).toBe(path.join("/e", "screens-43"));
+    expect(exportOutputPath("/e", "script", "nova")).toBe(path.join("/e", "nova_script.txt"));
+    expect(exportOutputPath("/e", "../x", "nova")).toBeNull();
+  });
+
+  it("lists only the kinds there are, with sizes, leaving out history", () => {
+    const dir = outDir();
+    expect(latestExports(dir, "nova")).toEqual([]);
+    finish(dir, "nova_43_draft.mp4", "old");
+    finish(dir, "nova_43_draft.mp4", "newer");
+    mkdirSync(path.join(dir, "screens-43"));
+    writeFileSync(path.join(dir, "screens-43", "01.png"), "1234");
+    writeFileSync(path.join(dir, "screens-43", "02.png"), "56");
+    const found = latestExports(dir, "nova");
+    expect(found.map(({ kind, folder, bytes }) => ({ kind, folder, bytes }))).toEqual([
+      { kind: "video-43-draft", folder: false, bytes: 5 },
+      { kind: "screens-43", folder: true, bytes: 6 },
+    ]);
+    expect(found[0].file).toBe(path.join(dir, "nova_43_draft.mp4"));
+    expect(Date.parse(found[0].modifiedAt)).not.toBeNaN();
   });
 });
 

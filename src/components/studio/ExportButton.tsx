@@ -26,11 +26,17 @@
  * isn't an export job (the studio renders it on request, GET
  * /studio/api/frame, the way the export renders that frame, with the
  * safe area shaded when that switch is on), so it stays available.
- * Progress shows in the top bar (StudioActivity) and the result as a
- * notice (ExportNotices). Renders nothing when no studio serves the
- * page. */
+ * Progress shows in the top bar (StudioActivity), and the finished
+ * files are listed at the foot of this menu, under Last exports: the
+ * newest export of each kind the showcase has, newest first, each with
+ * Show in Finder and, for a video, Play (a dialog with the video). The
+ * list is read when the menu opens and again when an export finishes,
+ * so the file is one click away from where the export was started, on
+ * every page. Both go through the studio (export-reveal, export-file),
+ * so they work in a browser and in Claude Code's preview. Renders
+ * nothing when no studio serves the page. */
 import { useEffect, useState } from "react";
-import { ChevronDown, Share } from "lucide-react";
+import { ChevronDown, FolderOpen, Play, Share } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -43,15 +49,24 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { barButtonClass } from "@/components/showcase/bar-button";
 import { exportKindFor, exportLabel, stillsKindFor, type PlayerView } from "@/lib/export-kinds.mjs";
-import { studio, useExportJob, useLicense } from "@/lib/studio";
+import { studio, useExportJob, useLicense, type LatestExport } from "@/lib/studio";
+import { lastExportRows, showLabel, type LastExportRow } from "./last-exports";
 import { SubscribeDialog } from "./SubscribeDialog";
 
 const SIZES: Record<Exclude<PlayerView, "screens">, string> = {
@@ -115,6 +130,20 @@ export function ExportButton({
   const [subscribing, setSubscribing] = useState(false);
   const license = useLicense();
   const onTrial = license?.state === "trial" || license?.state === "waiting";
+  const [latest, setLatest] = useState<LatestExport[]>([]);
+  const [playing, setPlaying] = useState<LastExportRow | null>(null);
+  const finished = job?.status === "done" && job.showcaseId === showcaseId ? job.jobId : null;
+
+  const readLatest = () =>
+    void studio()
+      ?.exports.latest(showcaseId)
+      .then((result) => setLatest(result.ok ? (result.exports ?? []) : []));
+  /* Read on the way in, when the showcase changes, and when one of its
+   * exports finishes (whoever started it). */
+  useEffect(() => {
+    if (inStudio) readLatest();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inStudio, showcaseId, finished]);
 
   if (!inStudio) return null;
 
@@ -130,12 +159,18 @@ export function ExportButton({
    * player's shortcuts on window. */
   const keepKeys = (e: React.KeyboardEvent) => e.stopPropagation();
   const label = view === "embed" ? "4:3 video" : "TikTok video";
+  const rows = lastExportRows(latest, Date.now());
+  const platform = typeof navigator === "undefined" ? "" : navigator.platform;
+  const showInFileManager = async (kind: string) => {
+    const result = await studio()!.exports.reveal({ showcaseId, kind });
+    if (!result.ok) toast.error("Couldn't show the export", { description: result.error });
+  };
 
   return (
     <>
       {/* Not modal: a modal menu that opens a dialog leaves the page
        * unclickable after the dialog closes. */}
-      <DropdownMenu modal={false}>
+      <DropdownMenu modal={false} onOpenChange={(open) => open && readLatest()}>
         <DropdownMenuTrigger asChild>
           <button type="button" title="Make a file" className={barButtonClass}>
             <Share className="size-3.5" />{" "}
@@ -145,7 +180,7 @@ export function ExportButton({
             <ChevronDown className="size-3.5 opacity-70" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent side={side} align="end" className="w-64" onKeyDown={keepKeys}>
+        <DropdownMenuContent side={side} align="end" className="w-72" onKeyDown={keepKeys}>
           {busyNote && <p className="px-2 py-1.5 text-xs text-amber-400/90">{busyNote}</p>}
           {view === "screens" ? (
             <DropdownMenuItem
@@ -219,6 +254,40 @@ export function ExportButton({
               </DropdownMenuItem>
             </>
           )}
+          {rows.length > 0 && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                Last exports
+              </DropdownMenuLabel>
+              {rows.map((row) => (
+                <div key={row.kind} className="px-2 pb-1.5">
+                  <p className="flex items-baseline justify-between gap-2 text-sm">
+                    <span>{row.label}</span>
+                    <span className="truncate text-xs text-muted-foreground" title={row.name}>
+                      {row.detail}
+                    </span>
+                  </p>
+                  <div className="mt-0.5 flex gap-1">
+                    {row.playable && (
+                      <DropdownMenuItem
+                        className="gap-1 px-1.5 py-0.5 text-xs"
+                        onSelect={() => setPlaying(row)}
+                      >
+                        <Play className="size-3" /> Play
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem
+                      className="gap-1 px-1.5 py-0.5 text-xs"
+                      onSelect={() => void showInFileManager(row.kind)}
+                    >
+                      <FolderOpen className="size-3" /> {showLabel(platform)}
+                    </DropdownMenuItem>
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
@@ -241,6 +310,31 @@ export function ExportButton({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <Dialog open={playing != null} onOpenChange={(open) => !open && setPlaying(null)}>
+        <DialogContent className="max-w-3xl" onKeyDown={keepKeys}>
+          <DialogHeader>
+            <DialogTitle>{playing?.label}</DialogTitle>
+            <DialogDescription>{playing?.name}</DialogDescription>
+          </DialogHeader>
+          {playing && (
+            <video
+              key={`${playing.kind}-${playing.detail}`}
+              src={studio()!.exports.fileUrl(showcaseId, playing.kind)}
+              controls
+              autoPlay
+              playsInline
+              className="max-h-[70vh] w-full rounded bg-black object-contain"
+            />
+          )}
+          <button
+            type="button"
+            className="justify-self-start text-xs text-muted-foreground underline-offset-2 hover:underline"
+            onClick={() => playing && void showInFileManager(playing.kind)}
+          >
+            {showLabel(platform)}
+          </button>
+        </DialogContent>
+      </Dialog>
       <SubscribeDialog
         open={subscribing}
         onOpenChange={setSubscribing}

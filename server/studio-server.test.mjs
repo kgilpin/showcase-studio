@@ -2157,6 +2157,50 @@ describe("sharing", () => {
     expect(revealed).toEqual([video.file]);
   });
 
+  it("lists the newest export of each kind, plays a video and reveals one by kind", async () => {
+    const revealed = [];
+    const { url, exportDir, post } = await startStudio({ reveal: (p) => revealed.push(p) });
+    expect(await post("export-latest", { showcaseId: "nova" })).toEqual({ ok: true, exports: [] });
+    const dir = path.join(exportDir, "nova");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path.join(dir, "nova_43_draft.mp4"), "0123456789");
+    writeFileSync(path.join(dir, "nova_script.txt"), "Hi there.");
+
+    const { exports } = await post("export-latest", { showcaseId: "nova" });
+    expect(exports.map(({ kind, bytes }) => [kind, bytes])).toEqual([
+      ["video-43-draft", 10],
+      ["script", 9],
+    ]);
+
+    // Play: the newest video of a kind, in byte ranges; nothing else.
+    const src = `${url}/studio/api/export-file?showcase=nova&kind=video-43-draft`;
+    const part = await fetch(src, { headers: { range: "bytes=2-4" } });
+    expect(part.status).toBe(206);
+    expect(await part.text()).toBe("234");
+    for (const query of [
+      "showcase=nova&kind=script",
+      "showcase=nova&kind=video",
+      "showcase=..&kind=video-43-draft",
+    ]) {
+      expect((await fetch(`${url}/studio/api/export-file?${query}`)).status).toBe(404);
+    }
+
+    // Show in Finder, by kind: the studio's own path, never the request's.
+    expect(await post("export-reveal", { showcaseId: "nova", kind: "video-43-draft" })).toEqual({
+      ok: true,
+      path: path.join(dir, "nova_43_draft.mp4"),
+    });
+    expect(await post("export-reveal", { showcaseId: "nova", kind: "video" })).toEqual({
+      ok: false,
+      error: "nova has no TikTok video export",
+    });
+    expect(await post("export-reveal", { showcaseId: "nova", kind: "../../etc" })).toMatchObject({
+      ok: false,
+    });
+    expect(await post("export-latest", { showcaseId: "../nova" })).toMatchObject({ ok: false });
+    expect(revealed).toEqual([path.join(dir, "nova_43_draft.mp4")]);
+  });
+
   it("gives Claude the share tools", async () => {
     const opened = [];
     const copied = [];

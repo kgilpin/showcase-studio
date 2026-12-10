@@ -48,7 +48,7 @@ import os from "node:os";
 import path from "node:path";
 import { parse } from "yaml";
 import { resolveSceneTiming } from "../src/content/timing.mjs";
-import { moveIntoPlace, partialPath, removePartial } from "./export-output.mjs";
+import { exportOutputPath, moveIntoPlace, partialPath, removePartial } from "./export-output.mjs";
 import { findTemplate } from "./showcase-templates.mjs";
 import { currentPageError, pageLoadFailureMessage } from "../src/lib/page-error.mjs";
 import { VIDEO_FORMATS } from "../src/lib/export-kinds.mjs";
@@ -367,7 +367,7 @@ export function scriptCheck(showcasesDir, showcaseId) {
 /** Writes the narration script as <id>_script.txt — the instant export. */
 export async function exportScript({ showcasesDir, showcaseId, outDir }) {
   mkdirSync(outDir, { recursive: true });
-  const outPath = path.join(outDir, `${showcaseId}_script.txt`);
+  const outPath = exportOutputPath(outDir, "script", showcaseId);
   writeFileSync(outPath, scriptText(showcasesDir, showcaseId));
   return outPath;
 }
@@ -413,7 +413,7 @@ export async function exportScreens({
     );
   }
   // The set goes in screens/; the previous set is kept as history/screens.1.
-  const finalDir = path.join(outDir, "screens");
+  const finalDir = exportOutputPath(outDir, "screens", showcaseId);
   const partial = partialPath(finalDir, { isDir: true });
   removePartial(partial);
   mkdirSync(partial, { recursive: true });
@@ -478,7 +478,7 @@ export async function exportScreens43({
   const stills = sceneStillTimes(doc);
   if (stills.length === 0) throw new Error(`"${showcaseId}" has no scenes`);
   // The set goes in screens-43/; the previous set is kept as history/screens-43.1.
-  const finalDir = path.join(outDir, "screens-43");
+  const finalDir = exportOutputPath(outDir, "screens-43", showcaseId);
   const partial = partialPath(finalDir, { isDir: true });
   removePartial(partial);
   mkdirSync(partial, { recursive: true });
@@ -563,9 +563,8 @@ export async function exportVideo({
     });
     checkAborted(signal);
     progress?.(`encoding ${frameCount} frames…`);
-    // Artifacts are named to survive leaving their folder.
-    const suffix = `${embed ? "_43" : ""}${draft ? "_draft" : ""}`;
-    const outPath = path.join(outDir, `${showcaseId}${suffix}.mp4`);
+    const kind = `${embed ? "video-43" : "video"}${draft ? "-draft" : ""}`;
+    const outPath = exportOutputPath(outDir, kind, showcaseId);
     // Encoded under a partial name; the previous export is kept as .1.
     const partial = partialPath(outPath);
     const audio = soundtrackInput({

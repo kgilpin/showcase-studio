@@ -24,6 +24,9 @@
  *   GET  /studio/api/export-video?showcase=<id>&id=<record id>
  *                               a recorded export's video, for the Share
  *                               page's preview (byte ranges, so it seeks)
+ *   GET  /studio/api/export-file?showcase=<id>&kind=<video kind>
+ *                               the newest video of that kind, for the
+ *                               Export menu's Play
  *   GET  /studio/api/frame?showcase=<id>&at=<ms>[&view=tiktok|43][&safeArea=1]
  *                               one frame of the video at that time, as a
  *                               PNG to save (the player's This frame as PNG;
@@ -85,7 +88,12 @@ import { createActionsLog } from "./actions-log.mjs";
 import { createChangeLog, editForLog } from "./change-log.mjs";
 import { watchStudioCode } from "./code-changes.mjs";
 import { createExportJobs } from "./export-jobs.mjs";
-import { DEFAULT_EXPORT_DIR, revealInFileManager } from "./export-output.mjs";
+import {
+  DEFAULT_EXPORT_DIR,
+  exportOutputPath,
+  latestExports,
+  revealInFileManager,
+} from "./export-output.mjs";
 import { createExportRecords, RECORDED_KINDS, showcaseDurationMs } from "./export-records.mjs";
 import {
   coverFileName,
@@ -863,18 +871,41 @@ add notes specific to this library below, and the studio won't touch them.
     log,
   });
 
+  /** A showcase id from a request, checked to name one folder: no path
+   *  separators, no "..", no hidden folder. Null when it doesn't. */
+  const plainShowcaseId = (value) => {
+    const id = String(value ?? "");
+    return id && id === path.basename(id) && !id.startsWith(".") ? id : null;
+  };
+
+  /** The newest export of `kind` for a showcase, or null when there is
+   *  none. The path is the studio's own (exportOutputPath), never one
+   *  from the request. */
+  function latestExportOf(showcaseId, kind) {
+    const id = plainShowcaseId(showcaseId);
+    if (!id) return null;
+    const file = exportOutputPath(exportFolder(id), String(kind ?? ""), id);
+    return file && existsSync(file) ? file : null;
+  }
+
   /** Opens the file manager on a showcase's exports: the job's output
-   *  when `jobId` names a finished job, else the showcase's export
-   *  folder. Paths come from the studio, never from the request. */
-  function revealExport({ showcaseId, jobId } = {}) {
+   *  when `jobId` names a finished job, the newest export of `kind` when
+   *  one is named (the Export menu's Show in Finder), else the
+   *  showcase's export folder. Paths come from the studio, never from
+   *  the request. */
+  function revealExport({ showcaseId, jobId, kind } = {}) {
     const job = jobId ? exportJobs.status(String(jobId)) : undefined;
     if (job?.status === "done" && job.out && existsSync(job.out)) {
       reveal(job.out);
       return { ok: true, path: job.out };
     }
-    const id = String(showcaseId ?? job?.showcaseId ?? "");
-    if (!id || id !== path.basename(id) || id.startsWith(".")) {
-      return { ok: false, error: `No showcase named "${id}"` };
+    const id = plainShowcaseId(showcaseId ?? job?.showcaseId);
+    if (!id) return { ok: false, error: `No showcase named "${showcaseId ?? ""}"` };
+    if (kind != null) {
+      const file = latestExportOf(id, kind);
+      if (!file) return { ok: false, error: `${id} has no ${exportLabel(String(kind))} export` };
+      reveal(file);
+      return { ok: true, path: file };
     }
     const dir = exportFolder(id);
     if (!existsSync(dir)) return { ok: false, error: `${id} has no exports yet` };
@@ -1445,6 +1476,13 @@ add notes specific to this library below, and the studio won't touch them.
     "license-remove": () => license.removeKey(),
     "license-key-get": () => ({ ok: true, key: license.savedKey() }),
     "export-reveal": revealExport,
+    /* The newest export of each kind, for the Export menu's list of
+     * finished files (server/export-output.mjs latestExports). */
+    "export-latest": ({ showcaseId } = {}) => {
+      const id = plainShowcaseId(showcaseId);
+      if (!id) return { ok: false, error: `No showcase named "${showcaseId ?? ""}"` };
+      return { ok: true, exports: latestExports(exportFolder(id), id) };
+    },
     "share-status": shareAction(({ showcaseId }) => ({
       status: share.status(String(showcaseId ?? "")),
     })),
@@ -1627,6 +1665,20 @@ add notes specific to this library below, and the studio won't touch them.
           return;
         }
         sendVideo(req, res, record.file);
+        return;
+      }
+      /* The newest video of a kind, by showcase and kind (the Export
+       * menu's Play): unlike export-video it needs no record, so a
+       * video from before records were kept plays too. */
+      if (req.method === "GET" && action === "export-file") {
+        const query = new URLSearchParams((req.url ?? "").split("?")[1] ?? "");
+        const kind = query.get("kind") ?? "";
+        const file = kind.startsWith("video") ? latestExportOf(query.get("showcase"), kind) : null;
+        if (!file) {
+          sendJson(res, 404, { ok: false, error: "No such export" });
+          return;
+        }
+        sendVideo(req, res, file);
         return;
       }
       if (req.method === "GET" && action === "frame") {
