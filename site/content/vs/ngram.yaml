@@ -1,0 +1,164 @@
+# The "Showcase Studio vs. ngram" page, at /vs/ngram. Every file in
+# content/vs/ is one comparison page, at /vs/<file name>; the page layout
+# is src/routes/vs.$name.tsx. A new one also needs its path in the pages
+# list in vite.config.ts and a line in public/sitemap.xml.
+#
+# Every fact about ngram here was read from ngram's own pages on the date
+# in `checked`. Check them again, and update `checked`, before changing a
+# number. Every fact about Showcase Studio must be true of the studio
+# today. The inline tags allowed in text are listed at the top of
+# shared.yaml.
+
+head:
+  title: Showcase Studio vs. ngram
+  description: >-
+    ngram makes product videos with its own AI and charges by the second.
+    Showcase Studio uses the Claude subscription you already have, for a
+    flat $9.50 a month with no limit on videos.
+
+# Their name, as they write it, for the footer link.
+name: ngram
+# The day the facts about ngram were read (YYYY-MM-DD), and where.
+checked: 2026-12-13
+sources:
+  - https://www.ngram.com/pricing
+  - https://www.ngram.com/use-cases/product-demo-video
+
+title: Showcase Studio vs. ngram
+lede: >-
+  ngram runs its own AI and bills you for it by the second of video.
+  Showcase Studio uses the Claude subscription you already pay for. You
+  don't pay for AI twice.
+
+# The two prices at the top, side by side: just the price and what it
+# buys. The details go in the table below.
+cards:
+  them:
+    name: ngram
+    price: $59
+    per: / month
+    buys: for <strong>1,000 seconds</strong> of 1080p video
+  us:
+    name: Showcase Studio
+    price: $9.50
+    per: / month
+    buys: for <strong>unlimited</strong> full-quality video
+
+# Why the prices differ: a short text beside two receipts, theirs then
+# ours. Each receipt is a list of lines (what, then how much) and a last
+# line in bold. Keep the amounts true to the pricing pages.
+why:
+  title: One AI bill, not two
+  text:
+    - >-
+      ngram runs its own AI and charges for it in credits. Every second of
+      video uses them up, and so does every redo.
+    - >-
+      Showcase Studio doesn't sell AI. Your Claude Code does that work, on
+      the subscription you already have. So the price is flat, and a redo
+      costs nothing.
+  receipts:
+    them:
+      title: With ngram
+      lines:
+        - [Claude subscription, already paid]
+        - [ngram Premium, $59 / mo]
+        - [First cut (30 s), 300 credits]
+        - [Redo, 300 credits]
+        - [Redo, 300 credits]
+      total: [You pay for AI, twice]
+    us:
+      title: With Showcase Studio
+      lines:
+        - [Claude subscription, already paid]
+        - [Showcase Studio, $9.50 / mo]
+        - [First cut (30 s), $0]
+        - [Redo, $0]
+        - [Redo, $0]
+      total: [You pay for AI, once]
+
+# The table: one row per question, ngram's answer, then ours.
+table:
+  title: Side by side
+  them: ngram
+  us: Showcase Studio
+  rows:
+    - label: Who it's made for
+      them: Marketing, sales and customer success teams
+      us: Developers and technical product people who use Claude Code
+    - label: Where the AI comes from
+      them: ngram's own models, paid for with credits, 10 a second of video
+      us: Your Claude Code subscription
+    - label: Price
+      them: $29, $59 or $299 a month, 20% less a year at a time
+      us: $9.50 a month
+    - label: Video quality
+      them: 720p at $29, 1080p at $59, 4K at $299
+      us: 1080×1920 and 1440×1080, in the trial too
+    - label: How much video
+      them: 300, 1,000 or 5,000 seconds a month, then more credits
+      us: No limit
+    - label: Free
+      them: One video a month, up to 60 seconds, 720p, with a watermark and no download
+      us: Two full-quality videos on each computer, no watermark, and unlimited drafts
+    - label: Where you start
+      them: A web address, a screen recording or a document
+      us: Any of those, plus your code repo, in Claude Code
+    - label: Where the video lives
+      them: Your ngram account
+      us: A <code>showcases</code> folder in your git repo
+    - label: When the app changes
+      them: Edit the video again in ngram
+      us: Ask Claude to update the scenes that changed
+    - label: Voice
+      them: AI voices, a custom voice and AI avatars
+      us: Your own voice through the teleprompter, or a voice from Amazon Polly or ElevenLabs on your own account, including a voice you cloned in ElevenLabs
+    - label: Shapes
+      them: 16:9 first, other shapes as separate edits
+      us: 9:16 for TikTok, Reels and Shorts, 4:3 for YouTube, and App Store screenshots
+    - label: Your files
+      them: Uploaded to ngram
+      us: Stay on your computer
+
+# When each one is the better choice. Be fair here: a reader who knows
+# ngram should agree with its column.
+choose:
+  us:
+    title: Choose Showcase Studio if
+    items:
+      - You already pay for Claude and don't want another AI bill.
+      - You already use Claude Code.
+      - You post short videos on TikTok, Reels or Shorts, or need App Store screenshots.
+      - You want to be in the video yourself, not an avatar.
+      - You want your videos in git, next to the code, and updated when the app changes.
+  them:
+    title: Choose ngram if
+    items:
+      - Your video makers don't use Claude Code.
+      - You want AI presenters, or one video translated into many languages.
+      - You need team seats, brand kits, hosted links or course exports.
+      - You mostly make long 16:9 demos for sales or onboarding.
+
+questions_title: Questions
+questions:
+  - q: Do I need a Claude subscription?
+    a: >-
+      Yes. Showcase Studio runs in Claude Code, on the subscription you
+      already have. You don't need an API key, and there are no AI credits
+      to buy.
+  - q: Can I make a video from my web address, like ngram?
+    a: >-
+      Yes. Give Claude the address, or a section of the page, and it
+      follows its points, scene by scene. Claude can also read your code,
+      so it knows how each feature works, not just what the page says.
+      Add your own screenshots and recordings too.
+  - q: Does ngram work with Claude too?
+    a: >-
+      Yes, ngram has a Claude connector. The difference is where the work
+      is done and who pays for the AI. With ngram, the video is made on
+      ngram's servers and uses ngram credits. With Showcase Studio, it's
+      made on your computer, by your own Claude Code.
+  - q: What does it cost to redo a video?
+    a: >-
+      Nothing. Drafts are always free, and the subscription has no limit
+      on full-quality videos. See <a href="/pricing">Pricing</a>.

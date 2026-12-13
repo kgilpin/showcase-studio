@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { SITE, type Page } from "../content";
+import { SITE, VS, type Page } from "../content";
 import { PORTAL_SIGN_IN_URL } from "../license-service";
 
 /* The pages in the top bar and the footer, in order. On a narrow screen
@@ -46,6 +46,12 @@ export function SiteFooter() {
       {PAGES.map((page) => (
         <a key={page} href={`/${page}`}>
           {SITE.nav[page]}
+        </a>
+      ))}
+      {/* The comparison pages, one per file in content/vs/. */}
+      {Object.entries(VS).map(([name, page]) => (
+        <a key={name} href={`/vs/${name}`}>
+          vs. {page.name}
         </a>
       ))}
       <a href={PORTAL_SIGN_IN_URL}>{SITE.nav.manage}</a>

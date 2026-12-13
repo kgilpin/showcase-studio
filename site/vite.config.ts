@@ -66,6 +66,8 @@ export default defineConfig({
         { path: "/faq" },
         { path: "/pricing" },
         { path: "/download" },
+        // One per file in content/vs/.
+        { path: "/vs/ngram" },
         { path: "/404", prerender: { outputPath: "/404.html" } },
       ],
     }),
