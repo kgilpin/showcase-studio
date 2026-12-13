@@ -1,6 +1,7 @@
 /* Opening, the cost: the same two windows as separate-tool, your code
- * and your video in a video editor, with nothing joining them. The only
- * way across is you: three notes (what it does, what changed, the new
+ * on your laptop and your video in a video editor on a website, with
+ * nothing joining them. The only way across is you: three notes (what
+ * it does, what changed, the new
  * screens) are carried by hand from the code to the video, one after
  * another. Drawn wide (1500x1000); the bottom fifth is left for the
  * caption. CSS animation only; the resting state is every note across. */
@@ -12,7 +13,7 @@ const CW = 610;
 const TOP = 110;
 const CH = 560;
 
-function Card({ x, title }: { x: number; title: string }) {
+function Card({ x, title, url }: { x: number; title?: string; url?: string }) {
   return (
     <g>
       <rect
@@ -29,9 +30,25 @@ function Card({ x, title }: { x: number; title: string }) {
       {[0, 1, 2].map((i) => (
         <circle key={i} cx={x + 36 + i * 30} cy={TOP + 35} r={9} fill="#3a3d4a" />
       ))}
-      <text x={x + 140} y={TOP + 46} fill="#8b8d98" fontSize={30} style={MONO}>
-        {title}
-      </text>
+      {url ? (
+        <g>
+          <rect x={x + 130} y={TOP + 14} width={CW - 160} height={42} rx={21} fill="#1b2135" />
+          <rect x={x + 152} y={TOP + 30} width={14} height={12} rx={2} fill="#8b8d98" />
+          <path
+            d={`M${x + 155} ${TOP + 30} v -4 a 4 4 0 0 1 8 0 v 4`}
+            fill="none"
+            stroke="#8b8d98"
+            strokeWidth={2.5}
+          />
+          <text x={x + 180} y={TOP + 45} fill="#c9cbd3" fontSize={24} style={MONO}>
+            {url}
+          </text>
+        </g>
+      ) : (
+        <text x={x + 140} y={TOP + 46} fill="#8b8d98" fontSize={30} style={MONO}>
+          {title}
+        </text>
+      )}
     </g>
   );
 }
@@ -40,9 +57,9 @@ function Repo() {
   return (
     <g>
       <text x={LX} y={TOP - 30} fill="var(--support)" fontSize={34}>
-        your code
+        your code, on your laptop
       </text>
-      <Card x={LX} title="your-app" />
+      <Card x={LX} title="~/your-app" />
       {["src/", "README.md", "package.json"].map((name, i) => (
         <text
           key={name}
@@ -60,6 +77,7 @@ function Repo() {
 }
 
 function Editor({ file }: { file: string }) {
+  // file is the project's name on the video site, shown in its address.
   const tracks = [
     {
       y: 0,
@@ -85,9 +103,9 @@ function Editor({ file }: { file: string }) {
   return (
     <g>
       <text x={RX} y={TOP - 30} fill="var(--support)" fontSize={34}>
-        your video
+        your video, on a website
       </text>
-      <Card x={RX} title={file} />
+      <Card x={RX} url={`videotool.com/${file}`} />
       <rect x={RX + 150} y={TOP + 100} width={310} height={250} rx={12} fill="#141a2e" />
       <path d={`M${RX + 280} ${TOP + 185} l 60 40 l -60 40 z`} fill="#3a3d4a" />
       {tracks.map((t) =>
@@ -161,14 +179,7 @@ export default function ByHand() {
             </text>
           </g>
         ))}
-        <rect
-          x={midX - 70}
-          y={TOP + 350}
-          width={140}
-          height={56}
-          rx={28}
-          fill="var(--primary)"
-        />
+        <rect x={midX - 70} y={TOP + 350} width={140} height={56} rx={28} fill="var(--primary)" />
         <text
           x={midX}
           y={TOP + 378}
