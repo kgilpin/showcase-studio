@@ -37,10 +37,16 @@ guidance: |
     situation the viewer is in, in their words ("When you post a video,
     the site guesses a cover."). The second says what the feature does
     about it ("Showcase Studio lets you design it yourself."). The
-    picture is the example, where the viewer meets the problem.
+    picture is the example, where the viewer meets the problem. Its
+    title says what the picture shows, as it is now ("Your code here,
+    your video over there"), never the feature's name.
   - problem: the bad case, shown large, from the same example, with one
     short caption ("And it's often a bad one."). Keep it when the problem
-    is easy to see; delete it when it is obvious.
+    is easy to see; delete it when it is obvious. Its title says what
+    goes wrong ("The video only knows what you tell it").
+  - answer: the same example, fixed by the feature. Its title says what
+    the viewer does instead, starting with a verb ("Keep your video next
+    to your code", "Design your own cover").
   - point-1 to point-4: one point each, shown working. The first caption
     says what the viewer sees happening; the second says why it matters
     to them, or the next step. Delete the slides you don't need.
@@ -104,12 +110,15 @@ titles:
     - Your notes, sorted while you sleep
     - Knows how your app works
     - "Ask for a diagram, and it's drawn"
+    - Your code here, your video over there
+    - Keep your video next to your code
   bad:
     - Introducing Smart Search 2.0
     - Powerful AI-driven organization
     - Ever lost a receipt?
     - Made to order
     - Version control, reimagined
+    - The video is a folder in your repo
 
 captions:
   good:
@@ -127,17 +136,22 @@ scenes:
   - id: title
     theme: console
     eyebrow: title
-    title: Where the viewer meets the problem
-    note: A picture of the example at the moment the viewer meets the problem (not a slide of text). The first caption names that situation in the viewer's words; the second says what the feature does about it.
+    title: What the picture shows, as things are now
+    note: A picture of the example at the moment the viewer meets the problem (not a slide of text). The caption names that situation in the viewer's words. The title says what the picture shows, not the feature's name.
     captions:
       - text: Name the situation the viewer recognizes, in their words.
-      - text: Say what the feature does about it.
   - id: problem
     theme: console
-    title: The problem, shown
+    title: What goes wrong
     note: The bad case, large, from the same example, so the points that follow fix this same thing. Delete it when the problem is obvious.
     captions:
       - text: Say what is wrong with it, in one short sentence.
+  - id: answer
+    theme: console
+    title: What the viewer does instead, starting with a verb
+    note: The same example, fixed by the feature. The title asks the viewer to do something ("Keep your video next to your code"); the caption says what the product does.
+    captions:
+      - text: Say what the feature does about it.
   - id: point-1
     theme: console
     eyebrow: first point

@@ -503,6 +503,17 @@ Titles
 - A template's guidance and its good and bad titles say how its titles work, and come first, except that a title naming a problem always follows the next rule. A worked example's titles are claims that tell its story; check_titles checks them that way.
 - A title that names a problem says what should happen and what happens instead, in words the viewer already knows: "Failed requests should be retried, but aren't". Describe the behavior. Don't name the function, loop or class that causes it. Put counts, error messages and other evidence in the picture. TikTok videos don't show titles, so say the problem in the scene's first caption too.
 - Otherwise, a title says what is on screen, names the feature, or states a benefit. A clever phrase that says nothing is wrong.
+- In an opening that shows the situation, the problem and the answer, each scene's title has its own job:
+
+      Scene          Its title                                Example
+      the situation  says what the picture shows, as it is     "Your code here, your video over there"
+      the problem    says what goes wrong                      "The video only knows what you tell it"
+      the answer     says what the viewer does instead,        "Keep your video next to your code"
+                     starting with a verb
+      each point     says what the viewer gets, shown working  "Reads your code, then shows you an outline"
+
+- The situation's title must be true of its picture. Don't put the feature's name there when the picture shows the world before the feature ("Your video lives in your repo" over a video in a separate editor): it contradicts the picture and gives away the answer.
+- The answer is something you ask the viewer to do, so say it as an action, not a fact about the product: "Keep your video next to your code", not "The video is a folder in your repo".
 
     Avoid                                  Write instead
     "From one recording to one page"       what happens, the feature's name, or a benefit

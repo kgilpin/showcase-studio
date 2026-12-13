@@ -23,11 +23,14 @@ guidance: |
   but it still makes one promise and shows two or three things that keep
   it.
 
-  - title: opens on a picture, not text. The first caption names the
-    situation the viewer is in, in their words; the second names the
-    product and what it does about it.
+  - title: opens on a picture, not text. The caption names the situation
+    the viewer is in, in their words. Its title says what the picture
+    shows, as it is now, not the product's name.
   - problem: what goes wrong or takes too long without it, shown on the
-    same example, with one plain caption.
+    same example, with one plain caption. Its title says what goes wrong.
+  - answer: the same example, fixed. The caption names the product and
+    what it does; the title says what the viewer does instead, starting
+    with a verb ("Photograph the receipt and you're done").
   - proof-1, proof-2, proof-3: one feature each, shown working, each tied
     back to the promise. Use the strongest first. Two is fine; never more
     than three. They are separate features, not several results of one
@@ -48,6 +51,7 @@ titles:
   good:
     - Tally fills in your budget from your bank statements
     - Tally files every receipt you photograph
+    - Photograph the receipt and you're done
   bad:
     - Stop retyping your week
     - Tired of budgeting?
@@ -66,17 +70,22 @@ scenes:
   - id: title
     theme: console
     eyebrow: title
-    title: The product's name and what it does
-    note: A picture of the example at the moment the viewer meets the problem (not a slide of text). The first caption names that situation in the viewer's words; the second names the product and what it does about it.
+    title: What the picture shows, as things are now
+    note: A picture of the example at the moment the viewer meets the problem (not a slide of text). The caption names that situation in the viewer's words. The title says what the picture shows, not the product's name.
     captions:
       - text: Name the situation the viewer recognizes, in their words.
-      - text: Say the product's name and what it does about it.
   - id: problem
     theme: console
-    title: The problem it solves
+    title: What goes wrong
     note: What goes wrong or takes too long without it, shown on the same example.
     captions:
       - text: Say the problem in one plain sentence.
+  - id: answer
+    theme: console
+    title: What the viewer does instead, starting with a verb
+    note: The same example, fixed by the product. The title asks the viewer to do something; the caption names the product and what it does.
+    captions:
+      - text: Say the product's name and what it does about it.
   - id: proof-1
     theme: feature
     title: The strongest feature
