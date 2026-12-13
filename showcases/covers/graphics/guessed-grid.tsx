@@ -96,9 +96,9 @@ function GuessTile() {
           strokeWidth={7}
         />
         <rect
-          x={x + 30}
+          x={x + 5}
           y={y - 36}
-          width={W - 60}
+          width={W - 10}
           height={60}
           rx={14}
           fill="#0b1020"
@@ -107,10 +107,10 @@ function GuessTile() {
         />
         <text
           x={x + W / 2}
-          y={y + 6}
+          y={y + 5}
           textAnchor="middle"
           fill={MARK}
-          fontSize={34}
+          fontSize={32}
           fontWeight={800}
         >
           the site's guess
