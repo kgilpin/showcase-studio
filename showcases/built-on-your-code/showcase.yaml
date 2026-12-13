@@ -34,6 +34,8 @@ meta:
   captionStyle: karaoke
   audience: Visitors to the Showcase Studio website's Features page, who are considering the product and know roughly what it does
   goal: explain
+  voiceover: { elevenlabs: { voice: cjVigY5qzO86Huf0OWal }, track: voiceover }
+  soundtrack: { src: voiceover, volume: 1, sync: true }
 
 publish:
   caption: Showcase Studio makes your product video inside your repository. It reads your code and docs to write the script, shows you an outline before it builds anything, and redoes only the scenes that change when your feature does. Every change is saved to git, so you can ask to go back to any version.
