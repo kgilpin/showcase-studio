@@ -6,6 +6,8 @@ meta:
   sceneMaxMs: 11000
   targetMs: 45000
   notes: |-
+    What the viewer can do afterward: open the Cover page, pick a picture and write a headline, and get the right cover for each platform from the Share page. Every slide should help with that.
+
     This video is for the "Covers" section of the marketing site's Features page (site/content/features.yaml). It follows that section's three points, in order, with one slide each that shows the point working:
 
     1. A cover for every video. Pick a picture and write a headline. That still is what people see before your video plays, instead of a frame the platform picked.
@@ -13,6 +15,8 @@ meta:
     3. Every destination. One cover fits TikTok, Instagram and YouTube Shorts, and YouTube gets its own widescreen thumbnail. The Share page hands the right one over with the video.
 
     Structure (the user's decision, 9 December 2026): the same shape as the Custom graphics and animations and Built on your code videos, so the Features page's videos match. A title slide, one slide per bullet, each shown working, and an end slide on the product name. The earlier version opened on the problem and had six points; the problem became point 1's second line and the Share page became point 3's second line. The crop (profile grids cut off a cover's top and bottom) and asking Claude were dropped (the user's decision, 9 December 2026). Titles say what the slide shows; the site's headings are the eyebrows.
+
+    Opening (13 December 2026, from product demo best practices): the title slide shows the subject from the first frame, the profile grid (assets/cover-profile-grid.png) dimmed behind the title, instead of an empty background. Its "A feature of Showcase Studio" line was dropped: the caption already names the product, and the line sat on the cover's headline.
 
     Pictures: point 1 is the studio's own Cover page (shot-cover-page, 2320x1450) with an overlay, cover-page-marks, drawn in its pixels: the picture setting and the headline marked from the start, then the designed cover ringed in the profile grid preview with the second line (caption id first). Its captions sit at the top, off the headline. Points 2 and 3 are the layouts and destinations graphics, staged to caption ids split and share. Take the screenshot again if the Cover page changes. graphics/profile-grid.tsx is kept because the cover's picture (assets/cover-profile-grid.png) is a still of it.
 
