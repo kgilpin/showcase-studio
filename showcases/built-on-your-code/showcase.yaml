@@ -14,21 +14,20 @@ meta:
     2. Keeps up with your app. The site says: when you ship something new, ask for a scene about it. The video says it differently (the user's decision, 2 December 2026): a showcase is a video of one feature, so the slide shows that feature changing and the video being updated to match. Shown: only the scene that changed gets a new caption, picture and voice line; the rest stays as it was.
     3. Every version saved. Changes are saved to git as you go, each with a note on what changed and who changed it. Shown: you ask your AI agent to go back, and it restores the version as a new saved change, so nothing is deleted. The viewer never runs git themselves (the user's correction, 2 December 2026).
 
-    Opening (the user's decision, 13 December 2026, from the guide's new opening, the same pattern as the Covers video): picture scenes instead of a text title slide. It names where product videos usually live, so it frames all three points, not just one.
-    - separate-tool: "You make your product in one place, and its video in another." Your code (your-app) in one window, the video in a video editor in another.
-    - out-of-step: "So when your product changes, the video doesn't know." The same two windows weeks later: three new changes in the code, the video dimmed, renamed launch-video-final-v3 and tagged last edited 6 weeks ago.
-    - title: the earlier title caption, kept ("Showcase Studio makes a video of your product, and keeps that video in your repo, right next to your code."), over your repository's folders with the video's folder ringed: the video moved in beside the code.
-    The 2 December decision of no problem scene was about a pitch slide; this opening names the viewer's situation in one line over a picture, which the user accepted on Covers. An earlier draft framed only point 2 (one scene going out of date) and was replaced.
+    Opening (13 December 2026, being reworked): picture scenes instead of a text title slide. The script is being rethought from the name: the cause is that the video and the product are kept apart, and each point says how it follows from the video living in the repo. The user's line for scene 1: "When you build your product in one place, and make your videos in another,". Drafts that framed one cost only (upkeep, then explaining the product yourself) were turned down: the audience cares first about making a video, and the opening should show the one cause.
+    - separate-tool: your code in one window, the video in a video editor in another.
+    - out-of-step: the same two windows weeks later (upkeep: to be redrawn for the new line).
+    - title: your repository's folders with the video's folder ringed: the video moved in beside the code.
 
-    Ending: a second caption, "Try it at showcasestudio.dev.", so the last line names the same place as the button.
+    Ending: the last line names the same place as the button ("Try it at showcasestudio.dev.").
+
+    Voice detached (the user's decision, 13 December 2026) while the script changes, so caption edits don't call ElevenLabs each time. The old track (assets/voiceover.m4a) and the clip cache stay; scenes time themselves by the reading model. To put it back, set meta.voiceover to {elevenlabs: {voice: cjVigY5qzO86Huf0OWal}, track: voiceover, say: {showcasestudio.dev: showcase studio dot dev}} and meta.soundtrack to {src: voiceover, volume: 1, sync: true}; only lines whose text changed are voiced again. Voice: ElevenLabs' Eric, the same as the other Features videos (the user's choice, 9 December 2026).
 
     Structure (the user's decision, 9 December 2026): the same shape as the Custom graphics and animations and Covers videos, so the Features page's videos match. One slide per bullet, each shown working. Each point's picture is one graphic (knows-your-app, keeps-up, every-version), the second half starting with the second line's caption id (fix, redone, back). Titles say what the slide shows; the site's headings are the eyebrows.
 
     The one example through the whole video: a repository called your-app, with src/ and README.md, and a video about one feature, jump gates, with three scenes: title, making a jump, end. The feature changes (jump gates cost fuel now), the user asks for the video to be updated, and the saved changes show "jump gates cost fuel" above "shorter title" and "first cut". Then the user asks to go back to the first cut. Game words stay in the pictures, as labels, and out of the narration.
 
     Pictures: drawn graphics, 1500x1000 with the bottom fifth clear for the caption; no screenshots of the studio (too fine to read). Layout: console slides, the title above a wide picture and the caption over its bottom.
-
-    Voice: ElevenLabs' Eric, the same as the other Features videos (the user's choice, 9 December 2026).
   view: embed
   embedCaptions: true
   captionStyle: karaoke
