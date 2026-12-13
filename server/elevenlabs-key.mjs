@@ -8,7 +8,9 @@
  *   ELEVENLABS_API_KEY= in a .env file             the library folder's,
  *   that git ignores                               then the top folder of
  *                                                  the git repository the
- *                                                  library is in
+ *                                                  library is in, then, in
+ *                                                  a git worktree, the main
+ *                                                  checkout's top folder
  *
  * The .env is what ElevenLabs' own setup command
  * (`npx @elevenlabs/cli onboard init`) writes. A library is usually a
@@ -16,6 +18,13 @@
  * committed with the key in it: the studio won't read that one, and the
  * problem says to add .env to .gitignore. A folder that isn't in a git
  * repository has nothing to commit, so its .env is read.
+ *
+ * A library in a git worktree (a second checkout of the same repository,
+ * such as one under .claude/worktrees/) has no .env of its own, since git
+ * ignores it and so never copies it. The main checkout's is the same
+ * repository's key, so it is read too. Folders above the repository are
+ * never read: a .env there could be another project's, and so another
+ * account, which is the user's to choose.
  *
  * Only the ELEVENLABS_API_KEY line is read; every other line in the file
  * is left alone. The answers are kept for 30 s, since the status asks on
@@ -47,8 +56,9 @@ export function keyInEnvText(text) {
 }
 
 /** What git says about a folder and a file in it: the repository's top
- *  folder (undefined when the folder isn't in one) and whether git
- *  ignores the file. Tests pass their own. */
+ *  folder (undefined when the folder isn't in one), the main checkout's
+ *  top folder when the folder is in a git worktree (else undefined), and
+ *  whether git ignores the file. Tests pass their own. */
 export function gitAnswers(folder, file) {
   const git = gitProgram();
   const top = spawnSync(git, ["rev-parse", "--show-toplevel"], {
@@ -56,19 +66,37 @@ export function gitAnswers(folder, file) {
     encoding: "utf8",
     timeout: 5_000,
   });
-  if (top.status !== 0) return { top: undefined, ignored: false };
+  if (top.status !== 0) return { top: undefined, main: undefined, ignored: false };
+  const dirs = spawnSync(
+    git,
+    ["rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir"],
+    { cwd: folder, encoding: "utf8", timeout: 5_000 },
+  );
+  const [gitDir, commonDir] = dirs.status === 0 ? dirs.stdout.trim().split(/\r?\n/) : [];
+  /* A worktree's own git folder is inside the main one's (.git/worktrees/<name>);
+   * the main checkout is the folder holding the shared .git. A bare
+   * repository has no checkout to look in. */
+  const main =
+    gitDir &&
+    commonDir &&
+    path.resolve(gitDir) !== path.resolve(commonDir) &&
+    path.basename(commonDir) === ".git"
+      ? path.dirname(path.resolve(commonDir))
+      : undefined;
   const ignored =
     file != null &&
     spawnSync(git, ["check-ignore", "-q", file], { cwd: folder, timeout: 5_000 }).status === 0;
-  return { top: top.stdout.trim(), ignored };
+  return { top: top.stdout.trim(), main, ignored };
 }
 
 /** The .env files to look in for a library, nearest first. */
 function envFiles(showcasesDir, git) {
   const own = path.resolve(showcasesDir);
-  const { top } = git(own);
+  const { top, main } = git(own);
   const folders = [own];
-  if (top && path.resolve(top) !== own) folders.push(path.resolve(top));
+  for (const folder of [top, main]) {
+    if (folder && !folders.includes(path.resolve(folder))) folders.push(path.resolve(folder));
+  }
   return folders.map((folder) => path.join(folder, ENV_FILE));
 }
 

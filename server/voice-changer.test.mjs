@@ -3,7 +3,7 @@
  * stood in for: no network, no key. */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, realpath, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { parse } from "yaml";
@@ -183,6 +183,23 @@ describe("the key in a .env file", () => {
     expect(findElevenLabsKey({ env: {}, showcasesDir: showcases, git }).key).toBe(KEY);
   });
 
+  it("reads the main checkout's .env for a library in a git worktree", () => {
+    const main = path.join(library, "main");
+    const worktree = path.join(main, ".claude", "worktrees", "wt");
+    const showcases = path.join(worktree, "showcases");
+    mkdirSync(showcases, { recursive: true });
+    writeFileSync(path.join(main, ".env"), `ELEVENLABS_API_KEY=${KEY}\n`);
+    const git = (folder) => ({
+      top: folder.startsWith(worktree) ? worktree : main,
+      main: folder.startsWith(worktree) ? main : undefined,
+      ignored: true,
+    });
+    expect(findElevenLabsKey({ env: {}, showcasesDir: showcases, git })).toEqual({
+      key: KEY,
+      from: path.join(main, ".env"),
+    });
+  });
+
   it("won't read a .env git would commit, and says so without the key", () => {
     writeFileSync(path.join(library, ".env"), `ELEVENLABS_API_KEY=${KEY}\n`);
     const git = () => ({ top: library, ignored: false });
@@ -202,6 +219,24 @@ describe("the key in a .env file", () => {
     clearElevenLabsKeyCache();
     writeFileSync(path.join(library, ".gitignore"), ".env\n");
     expect(resolveElevenLabs({ env: {}, showcasesDir: library })).toEqual({ ok: true });
+  });
+
+  it("is found from a real git worktree, in the main checkout", async () => {
+    const { spawnSync } = await import("node:child_process");
+    const run = (args, cwd) => spawnSync("git", args, { cwd, encoding: "utf8" }).status === 0;
+    const main = path.join(library, "main");
+    mkdirSync(main);
+    if (!run(["init", "-q"], main)) return;
+    writeFileSync(path.join(main, ".gitignore"), ".env\n");
+    run(["add", ".gitignore"], main);
+    if (!run(["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "x"], main))
+      return;
+    const worktree = path.join(library, "wt");
+    if (!run(["worktree", "add", "-q", worktree], main)) return;
+    writeFileSync(path.join(main, ".env"), `ELEVENLABS_API_KEY=${KEY}\n`);
+    const found = findElevenLabsKey({ env: {}, showcasesDir: worktree });
+    expect(found.key).toBe(KEY);
+    expect(await realpath(found.from)).toBe(await realpath(path.join(main, ".env")));
   });
 });
 

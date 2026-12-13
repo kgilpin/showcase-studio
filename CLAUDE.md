@@ -129,8 +129,9 @@ The marketing site (`site/`) is its own npm package:
   a shared file is the user's to remove, so the rule on rewriting older
   files doesn't apply. The ElevenLabs key is read from
   `ELEVENLABS_API_KEY` in the environment, or else from that line in a
-  `.env` file in the library folder or its git repository's top folder,
-  only when git ignores that file (`server/elevenlabs-key.mjs`). It is
+  `.env` file in the library folder, its git repository's top folder,
+  or (in a git worktree) the main checkout's, only when git ignores that
+  file (`server/elevenlabs-key.mjs`). It is
   never written to a setting, the library, a `.env`, a log, the manifest
   or an error.
 - Everything the studio serves answers only requests from this machine.
