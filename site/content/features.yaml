@@ -47,7 +47,7 @@ title: Features
 # opens it in a large player over the page.
 stages:
   - id: code
-    title: Built on your code
+    title: Your video lives in your repo
     items:
       - feature: Knows how your app works.
         text: >-

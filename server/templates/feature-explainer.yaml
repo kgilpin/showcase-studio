@@ -17,7 +17,7 @@ picker:
     - a product the viewer hasn't heard of (product-launch)
   examples:
     - "A quick video of the new search"
-    - "Make a video for the 'Built on your code' section of the site"
+    - "Make a video for the 'Your video lives in your repo' section of the site"
     - "A video of what's new in 2.0"
 
 meta:
