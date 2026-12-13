@@ -3,8 +3,6 @@ meta:
   description: Showcase Studio makes product videos from your repository. It reads your code and docs to write the script, updates the video when your feature changes, and saves every version to git.
   loop: true
   template: feature-explainer
-  targetMs: 45000
-  sceneMaxMs: 11000
   notes: |-
     What the viewer can do afterward: ask their AI agent for a video of a feature, correct its outline, ask for the video to be updated when the feature changes, and ask for an earlier version back. Every slide should help with that.
 
