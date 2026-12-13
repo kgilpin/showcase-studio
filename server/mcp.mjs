@@ -658,6 +658,8 @@ export const TOOLS = [
       "meta.targetMs sets one), the warnings (per scene: a field that isn't one or is in the " +
       "wrong place, against .studio/showcase.schema.json; a wrong value; themes and media; " +
       "a graphic timed to a caption id its scene doesn't have; " +
+      "a picture or graphic a scene names that has no file yet, with `file`, where to put it " +
+      "in the showcase's folder (graphics/<key>.tsx, assets/<key>.*); " +
       "length — a scene over its maxMs or meta.sceneMaxMs says how far over and why, a " +
       "showcase over meta.targetMs names its longest scenes), and, for any showcase that " +
       "failed, the error message; a warning with an empty showcaseId is about the library's " +
@@ -677,10 +679,11 @@ export const TOOLS = [
       "counted as left to do), exported, for the video of the showcase's format, and posted; " +
       "each state ok, warn, todo or busy, with a few words and a tip naming what's left), " +
       '`length` {durationMs, targetMs, over}, `checks` (everything left: its scene, or "" ' +
-      "for the whole video; kind captions, picture, faces, warning, build or length; level " +
+      "for the whole video; kind captions, picture, graphic, faces, warning, build or length; level " +
       '"warn" for a problem to fix, "todo" for work not done yet, such as a slide with no ' +
       "captions — a title card, a statement slide with a title and a picture, needs none; " +
-      "the message; where it came from), `toFix` and `toDo` (how many of each), and " +
+      "the message; where it came from; for a picture or graphic with no file yet, `file`, " +
+      "where it goes in the showcase's folder), `toFix` and `toDo` (how many of each), and " +
       "`scenes` (each scene's state). It reads what is already known — validate's warnings, the build, the " +
       "export records, the post links, and the last check_framing result while it still fits " +
       '— and runs nothing. Use it to answer "what\'s left?" and before telling the user a ' +

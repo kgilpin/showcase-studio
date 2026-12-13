@@ -17,12 +17,26 @@ export type StatusStep = {
 export type StatusCheck = {
   /** The scene it's about, or "" for the whole video. */
   sceneId: string;
-  kind: "captions" | "picture" | "faces" | "warning" | "build" | "length";
+  kind: "captions" | "picture" | "graphic" | "faces" | "warning" | "build" | "length";
   /** "warn": a problem to fix. "todo": work not done yet. */
   level: "warn" | "todo";
+  /** The sentence a person reads. */
   message: string;
   /** Where it came from, in words: "validate", "the build", … */
   source: string;
+  /** For a missing picture or graphic: where its file goes, in the
+   *  showcase's folder. For Claude; the page doesn't show it. */
+  file?: string;
+  /** What to do, when the page has no button for it: "Ask Claude to draw it." */
+  hint?: string;
+};
+
+/** A picture or graphic a scene names that has no file yet. */
+export type MissingFileFact = {
+  kind: "picture" | "graphic";
+  key: string;
+  message: string;
+  file: string;
 };
 
 export type ShowcaseStatus = {
@@ -55,6 +69,7 @@ export type ContentFacts = {
     /** A statement slide with a title and a picture: no captions needed. */
     titleCard: boolean;
     warnings: string[];
+    missing?: MissingFileFact[];
   }[];
 };
 
@@ -83,6 +98,7 @@ type SceneLike = {
   captions: readonly unknown[];
   media?: { kind: string } | undefined;
   warnings?: string[] | undefined;
+  missing?: MissingFileFact[] | undefined;
 };
 
 export function contentFacts(

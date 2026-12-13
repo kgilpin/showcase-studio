@@ -6,8 +6,10 @@ import { StateIcon } from "./StateIcon";
  * (src/content/status-rules.mjs).
  *
  *   CHECKS · SCENE 4
- *   ! Unknown asset "shot-recall" …        From validate
+ *   ! Picture "shot-recall" isn't in …     From validate
  *     [Change picture…]
+ *   ! Graphic "flow" isn't drawn yet.      From validate
+ *     Ask Claude to draw it.
  *   ─ ─ ─ ─ ─ ─ ─ ─ ─ ─
  *   ! The video runs 31.0s, 1.0s over …    From the length target
  *
@@ -74,6 +76,9 @@ function Check({
       </span>
       <div className="min-w-0">
         <p className="leading-snug text-foreground/85">{check.message}</p>
+        {!fix && check.hint && (
+          <p className="mt-0.5 leading-snug text-foreground/70">{check.hint}</p>
+        )}
         <p className="mt-0.5 text-[11px] text-support">From {check.source}</p>
         {fix && (
           <button

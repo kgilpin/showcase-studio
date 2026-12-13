@@ -81,7 +81,7 @@ describe("a showcase's cover", () => {
     expect(coverFor(showcase)).toMatchObject({ layout: "fade", headline: "Hi" });
     expect(showcaseLevel()).toEqual([
       'showcases/covered/cover.yaml: layout must be one of fade, band, split (not "poster") — it is left out',
-      'showcases/covered/cover.yaml: no asset named "gone" in assets/ — the cover shows a stand-in',
+      'showcases/covered/cover.yaml: picture "gone" isn\'t in assets/ yet — the cover shows a stand-in',
     ]);
   });
 });

@@ -95,14 +95,37 @@ describe("showcaseStatus", () => {
   });
 
   it("calls a missing asset a picture to fix", () => {
+    const message = 'Picture "shot-recall" isn\'t in assets/ yet.';
     const missing = scene("b", {
       media: { kind: "image", file: "shot-recall (missing)" },
-      warnings: ['Unknown asset "shot-recall" in showcase "x" — expected a file'],
+      warnings: [message],
+      missing: [{ kind: "picture", key: "shot-recall", message, file: "assets/shot-recall.*" }],
     });
     const status = showcaseStatus(contentFacts(showcase([scene("a"), missing])), done);
     expect(status.scenes["b"]).toBe("warn");
     expect(status).toMatchObject({ toFix: 1, toDo: 0 });
     expect(status.checks[0]).toMatchObject({ sceneId: "b", kind: "picture", source: "validate" });
+  });
+
+  it("lists a graphic not drawn yet once, with its file and a hint", () => {
+    const message = 'Graphic "flow" isn\'t drawn yet.';
+    const missing = scene("b", {
+      warnings: [message, "media.speed only applies to a video — remove it from this image"],
+      missing: [{ kind: "graphic", key: "flow", message, file: "graphics/flow.tsx" }],
+    });
+    const status = showcaseStatus(contentFacts(showcase([missing])), done);
+    expect(status.checks).toEqual([
+      {
+        sceneId: "b",
+        kind: "graphic",
+        level: "warn",
+        message,
+        source: "validate",
+        file: "graphics/flow.tsx",
+        hint: "Ask Claude to draw it.",
+      },
+      expect.objectContaining({ kind: "warning", message: expect.stringContaining("media.speed") }),
+    ]);
   });
 
   it("reports the length over the target once, as its own check", () => {
