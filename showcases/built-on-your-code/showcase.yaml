@@ -14,12 +14,13 @@ meta:
     2. Keeps up with your app. The site says: when you ship something new, ask for a scene about it. The video says it differently (the user's decision, 2 December 2026): a showcase is a video of one feature, so the slide shows that feature changing and the video being updated to match. Shown: only the scene that changed gets a new caption, picture and voice line; the rest stays as it was.
     3. Every version saved. Changes are saved to git as you go, each with a note on what changed and who changed it. Shown: you ask your AI agent to go back, and it restores the version as a new saved change, so nothing is deleted. The viewer never runs git themselves (the user's correction, 2 December 2026).
 
-    Opening (13 December 2026, being reworked): picture scenes instead of a text title slide. The script is being rethought from the name: the cause is that the video and the product are kept apart, and each point says how it follows from the video living in the repo. The user's line for scene 1: "When you build your product in one place, and make your videos in another,". Drafts that framed one cost only (upkeep, then explaining the product yourself) were turned down: the audience cares first about making a video, and the opening should show the one cause.
-    - separate-tool: your code in one window, the video in a video editor in another.
-    - out-of-step: the same two windows weeks later (upkeep: to be redrawn for the new line).
-    - title: your repository's folders with the video's folder ringed: the video moved in beside the code.
+    Opening and script (the user's decisions, 13 December 2026), worked out from the name: the one cause is that the video and the product are kept apart, so the opening shows that cause, and each point's first line says how it follows from the video living in the repo ("Since it's next to your code", "And when your feature changes", "And because it's in git"). Drafts that framed one cost only (upkeep, then explaining the product yourself) were turned down. The opening is one sentence across two scenes:
+    - separate-tool: "When you build your product in one place, and make your videos in another," (the user's line). Your code in one window, the video in a video editor in another.
+    - by-hand: "the video knows nothing about your product, except what you tell it." The same two windows with a dashed gap; three notes (what it does, what changed, new screens) carried across by you.
+    - title: "Showcase Studio keeps your video in your repo, right next to your code." Your repository's folders with the video's folder ringed.
+    Point 3 says no more than "every change is saved as you work": the user cut "with a short note on what changed", since everyone knows a commit has a message.
 
-    Ending: the last line names the same place as the button ("Try it at showcasestudio.dev.").
+    Ending: "So your video lives right next to the code it's about.", ending on the name, then a line naming the same place as the button ("Try it at showcasestudio.dev.").
 
     Voice detached (the user's decision, 13 December 2026) while the script changes, so caption edits don't call ElevenLabs each time. The old track (assets/voiceover.m4a) and the clip cache stay; scenes time themselves by the reading model. To put it back, set meta.voiceover to {elevenlabs: {voice: cjVigY5qzO86Huf0OWal}, track: voiceover, say: {showcasestudio.dev: showcase studio dot dev}} and meta.soundtrack to {src: voiceover, volume: 1, sync: true}; only lines whose text changed are voiced again. Voice: ElevenLabs' Eric, the same as the other Features videos (the user's choice, 9 December 2026).
 

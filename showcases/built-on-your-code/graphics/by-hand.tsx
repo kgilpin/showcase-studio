@@ -142,7 +142,7 @@ export default function ByHand() {
           <g key={n} className={`bh-n${i}`}>
             <rect
               x={midX - 175}
-              y={TOP + 330 + i * 78}
+              y={TOP + 110 + i * 78}
               width={350}
               height={60}
               rx={14}
@@ -150,7 +150,7 @@ export default function ByHand() {
             />
             <text
               x={midX}
-              y={TOP + 360 + i * 78}
+              y={TOP + 140 + i * 78}
               textAnchor="middle"
               dominantBaseline="central"
               fill="#14151a"
@@ -163,7 +163,7 @@ export default function ByHand() {
         ))}
         <rect
           x={midX - 70}
-          y={TOP + CH + 20}
+          y={TOP + 350}
           width={140}
           height={56}
           rx={28}
@@ -171,7 +171,7 @@ export default function ByHand() {
         />
         <text
           x={midX}
-          y={TOP + CH + 48}
+          y={TOP + 378}
           textAnchor="middle"
           dominantBaseline="central"
           fill="var(--primary-foreground)"
