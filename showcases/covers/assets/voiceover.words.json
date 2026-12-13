@@ -2,695 +2,695 @@
  "source": "ElevenLabs eleven_multilingual_v2 cjVigY5qzO86Huf0OWal, built by build_voiceover: one segment per caption window; word times from whisper.cpp hearing each caption's clip, fitted to where the clip is voiced; spelling from the captions",
  "segments": [
   {
-   "text": "When you post a video, the platform guesses a cover, and it's often a bad choice.",
+   "text": "When you post a video, the site guesses a cover, and it's often a bad one.",
    "startMs": 0,
-   "endMs": 5298,
+   "endMs": 4834,
    "words": [
     {
      "text": "When",
-     "startMs": 360,
-     "endMs": 485
+     "startMs": 354,
+     "endMs": 495
     },
     {
      "text": "you",
-     "startMs": 485,
-     "endMs": 658
+     "startMs": 495,
+     "endMs": 673
     },
     {
      "text": "post",
-     "startMs": 658,
-     "endMs": 889
+     "startMs": 673,
+     "endMs": 908
     },
     {
      "text": "a",
-     "startMs": 889,
-     "endMs": 947
+     "startMs": 908,
+     "endMs": 964
     },
     {
      "text": "video",
-     "startMs": 947,
-     "endMs": 1245
+     "startMs": 964,
+     "endMs": 1368
     },
     {
      "text": "the",
-     "startMs": 1351,
-     "endMs": 1486
+     "startMs": 1368,
+     "endMs": 1556
     },
     {
-     "text": "platform",
-     "startMs": 1582,
-     "endMs": 1986
+     "text": "site",
+     "startMs": 1556,
+     "endMs": 1781
     },
     {
      "text": "guesses",
-     "startMs": 1986,
-     "endMs": 2390
+     "startMs": 1791,
+     "endMs": 2204
     },
     {
      "text": "a",
-     "startMs": 2390,
-     "endMs": 2438
+     "startMs": 2204,
+     "endMs": 2223
     },
     {
      "text": "cover",
-     "startMs": 2438,
-     "endMs": 2794
+     "startMs": 2223,
+     "endMs": 2664
     },
     {
      "text": "and",
-     "startMs": 2910,
-     "endMs": 3016
+     "startMs": 2739,
+     "endMs": 2833
     },
     {
      "text": "it's",
-     "startMs": 3016,
-     "endMs": 3304
+     "startMs": 2833,
+     "endMs": 3059
     },
     {
      "text": "often",
-     "startMs": 3304,
-     "endMs": 3680
+     "startMs": 3059,
+     "endMs": 3350
     },
     {
      "text": "a",
-     "startMs": 3680,
-     "endMs": 3747
+     "startMs": 3350,
+     "endMs": 3369
     },
     {
      "text": "bad",
-     "startMs": 3747,
-     "endMs": 3959
+     "startMs": 3406,
+     "endMs": 3575
     },
     {
-     "text": "choice",
-     "startMs": 3959,
-     "endMs": 4507
+     "text": "one",
+     "startMs": 3575,
+     "endMs": 3979
     }
    ]
   },
   {
    "text": "Showcase Studio lets you design it yourself.",
-   "startMs": 5298,
-   "endMs": 8553,
+   "startMs": 4834,
+   "endMs": 8089,
    "words": [
     {
      "text": "Showcase",
-     "startMs": 5549,
-     "endMs": 5953
+     "startMs": 5085,
+     "endMs": 5489
     },
     {
      "text": "Studio",
-     "startMs": 5962,
-     "endMs": 6310
+     "startMs": 5498,
+     "endMs": 5846
     },
     {
      "text": "lets",
-     "startMs": 6310,
-     "endMs": 6521
+     "startMs": 5846,
+     "endMs": 6057
     },
     {
      "text": "you",
-     "startMs": 6549,
-     "endMs": 6714
+     "startMs": 6085,
+     "endMs": 6250
     },
     {
      "text": "design",
-     "startMs": 6714,
-     "endMs": 7026
+     "startMs": 6250,
+     "endMs": 6562
     },
     {
      "text": "it",
-     "startMs": 7090,
-     "endMs": 7182
+     "startMs": 6626,
+     "endMs": 6718
     },
     {
      "text": "yourself",
-     "startMs": 7182,
-     "endMs": 7815
+     "startMs": 6718,
+     "endMs": 7351
     }
    ]
   },
   {
    "text": "On the Cover page, you choose a picture, from your video or your own, and write a headline.",
-   "startMs": 8553,
-   "endMs": 14176,
+   "startMs": 8089,
+   "endMs": 13712,
    "words": [
     {
      "text": "On",
-     "startMs": 8834,
-     "endMs": 8894
+     "startMs": 8370,
+     "endMs": 8430
     },
     {
      "text": "the",
-     "startMs": 8894,
-     "endMs": 9023
+     "startMs": 8430,
+     "endMs": 8559
     },
     {
      "text": "Cover",
-     "startMs": 9063,
-     "endMs": 9312
+     "startMs": 8599,
+     "endMs": 8848
     },
     {
      "text": "page",
-     "startMs": 9382,
-     "endMs": 9701
+     "startMs": 8918,
+     "endMs": 9237
     },
     {
      "text": "you",
-     "startMs": 9701,
-     "endMs": 9881
+     "startMs": 9237,
+     "endMs": 9417
     },
     {
      "text": "choose",
-     "startMs": 9891,
-     "endMs": 10279
+     "startMs": 9427,
+     "endMs": 9815
     },
     {
      "text": "a",
-     "startMs": 10279,
-     "endMs": 10329
+     "startMs": 9815,
+     "endMs": 9865
     },
     {
      "text": "picture",
-     "startMs": 10359,
-     "endMs": 10618
+     "startMs": 9895,
+     "endMs": 10154
     },
     {
      "text": "from",
-     "startMs": 10907,
-     "endMs": 11057
+     "startMs": 10443,
+     "endMs": 10593
     },
     {
      "text": "your",
-     "startMs": 11057,
-     "endMs": 11157
+     "startMs": 10593,
+     "endMs": 10693
     },
     {
      "text": "video",
-     "startMs": 11157,
-     "endMs": 11555
+     "startMs": 10693,
+     "endMs": 11091
     },
     {
      "text": "or",
-     "startMs": 11555,
-     "endMs": 11655
+     "startMs": 11091,
+     "endMs": 11191
     },
     {
      "text": "your",
-     "startMs": 11655,
-     "endMs": 11815
+     "startMs": 11191,
+     "endMs": 11351
     },
     {
      "text": "own",
-     "startMs": 11815,
-     "endMs": 12144
+     "startMs": 11351,
+     "endMs": 11680
     },
     {
      "text": "and",
-     "startMs": 12453,
-     "endMs": 12612
+     "startMs": 11989,
+     "endMs": 12148
     },
     {
      "text": "write",
-     "startMs": 12612,
-     "endMs": 12762
+     "startMs": 12148,
+     "endMs": 12298
     },
     {
      "text": "a",
-     "startMs": 12762,
-     "endMs": 12831
+     "startMs": 12298,
+     "endMs": 12367
     },
     {
      "text": "headline",
-     "startMs": 12831,
-     "endMs": 13290
+     "startMs": 12367,
+     "endMs": 12826
     }
    ]
   },
   {
    "text": "That's what people see first, instead of a frame the platform picked for you.",
-   "startMs": 14176,
-   "endMs": 18731,
+   "startMs": 13712,
+   "endMs": 18267,
    "words": [
     {
      "text": "That's",
-     "startMs": 14513,
-     "endMs": 14741
+     "startMs": 14049,
+     "endMs": 14277
     },
     {
      "text": "what",
-     "startMs": 14741,
-     "endMs": 14950
+     "startMs": 14277,
+     "endMs": 14486
     },
     {
      "text": "people",
-     "startMs": 14999,
-     "endMs": 15277
+     "startMs": 14535,
+     "endMs": 14813
     },
     {
      "text": "see",
-     "startMs": 15277,
-     "endMs": 15436
+     "startMs": 14813,
+     "endMs": 14972
     },
     {
      "text": "first",
-     "startMs": 15436,
-     "endMs": 15803
+     "startMs": 14972,
+     "endMs": 15339
     },
     {
      "text": "instead",
-     "startMs": 15803,
-     "endMs": 16051
+     "startMs": 15339,
+     "endMs": 15587
     },
     {
      "text": "of",
-     "startMs": 16051,
-     "endMs": 16220
+     "startMs": 15587,
+     "endMs": 15756
     },
     {
      "text": "a",
-     "startMs": 16220,
-     "endMs": 16240
+     "startMs": 15756,
+     "endMs": 15776
     },
     {
      "text": "frame",
-     "startMs": 16398,
-     "endMs": 16746
+     "startMs": 15934,
+     "endMs": 16282
     },
     {
      "text": "the",
-     "startMs": 16746,
-     "endMs": 16855
+     "startMs": 16282,
+     "endMs": 16391
     },
     {
      "text": "platform",
-     "startMs": 16954,
-     "endMs": 17331
+     "startMs": 16490,
+     "endMs": 16867
     },
     {
      "text": "picked",
-     "startMs": 17331,
-     "endMs": 17530
+     "startMs": 16867,
+     "endMs": 17066
     },
     {
      "text": "for",
-     "startMs": 17698,
-     "endMs": 17807
+     "startMs": 17234,
+     "endMs": 17343
     },
     {
      "text": "you",
-     "startMs": 17807,
-     "endMs": 17996
+     "startMs": 17343,
+     "endMs": 17532
     }
    ]
   },
   {
    "text": "Some layouts put your headline right over a photo, on a soft fade or a solid band.",
-   "startMs": 18731,
-   "endMs": 24168,
+   "startMs": 18267,
+   "endMs": 23704,
    "words": [
     {
      "text": "Some",
-     "startMs": 19003,
-     "endMs": 19163
+     "startMs": 18539,
+     "endMs": 18699
     },
     {
      "text": "layouts",
-     "startMs": 19163,
-     "endMs": 19543
+     "startMs": 18699,
+     "endMs": 19079
     },
     {
      "text": "put",
-     "startMs": 19543,
-     "endMs": 19632
+     "startMs": 19079,
+     "endMs": 19168
     },
     {
      "text": "your",
-     "startMs": 19742,
-     "endMs": 19962
+     "startMs": 19278,
+     "endMs": 19498
     },
     {
      "text": "headline",
-     "startMs": 19962,
-     "endMs": 20432
+     "startMs": 19498,
+     "endMs": 19968
     },
     {
      "text": "right",
-     "startMs": 20432,
-     "endMs": 20681
+     "startMs": 19968,
+     "endMs": 20217
     },
     {
      "text": "over",
-     "startMs": 20681,
-     "endMs": 20891
+     "startMs": 20217,
+     "endMs": 20427
     },
     {
      "text": "a",
-     "startMs": 20891,
-     "endMs": 20931
+     "startMs": 20427,
+     "endMs": 20467
     },
     {
      "text": "photo",
-     "startMs": 21051,
-     "endMs": 21491
+     "startMs": 20587,
+     "endMs": 21027
     },
     {
      "text": "on",
-     "startMs": 21491,
-     "endMs": 21571
+     "startMs": 21027,
+     "endMs": 21107
     },
     {
      "text": "a",
-     "startMs": 21571,
-     "endMs": 21611
+     "startMs": 21107,
+     "endMs": 21147
     },
     {
      "text": "soft",
-     "startMs": 21611,
-     "endMs": 21920
+     "startMs": 21147,
+     "endMs": 21456
     },
     {
      "text": "fade",
-     "startMs": 22100,
-     "endMs": 22410
+     "startMs": 21636,
+     "endMs": 21946
     },
     {
      "text": "or",
-     "startMs": 22410,
-     "endMs": 22530
+     "startMs": 21946,
+     "endMs": 22066
     },
     {
      "text": "a",
-     "startMs": 22530,
-     "endMs": 22600
+     "startMs": 22066,
+     "endMs": 22136
     },
     {
      "text": "solid",
-     "startMs": 22600,
-     "endMs": 22969
+     "startMs": 22136,
+     "endMs": 22505
     },
     {
      "text": "band",
-     "startMs": 22969,
-     "endMs": 23449
+     "startMs": 22505,
+     "endMs": 22985
     }
    ]
   },
   {
    "text": "Another one, split, keeps an app screenshot whole and puts the headline above it.",
-   "startMs": 24168,
-   "endMs": 29280,
+   "startMs": 23704,
+   "endMs": 28816,
    "words": [
     {
      "text": "Another",
-     "startMs": 24485,
-     "endMs": 24863
+     "startMs": 24021,
+     "endMs": 24399
     },
     {
      "text": "one",
-     "startMs": 24863,
-     "endMs": 25174
+     "startMs": 24399,
+     "endMs": 24710
     },
     {
      "text": "split",
-     "startMs": 25174,
-     "endMs": 25591
+     "startMs": 24710,
+     "endMs": 25127
     },
     {
      "text": "keeps",
-     "startMs": 25629,
-     "endMs": 25920
+     "startMs": 25165,
+     "endMs": 25456
     },
     {
      "text": "an",
-     "startMs": 25920,
-     "endMs": 26046
+     "startMs": 25456,
+     "endMs": 25582
     },
     {
      "text": "app",
-     "startMs": 26046,
-     "endMs": 26231
+     "startMs": 25582,
+     "endMs": 25767
     },
     {
      "text": "screenshot",
-     "startMs": 26231,
-     "endMs": 26803
+     "startMs": 25767,
+     "endMs": 26339
     },
     {
      "text": "whole",
-     "startMs": 26948,
-     "endMs": 27220
+     "startMs": 26484,
+     "endMs": 26756
     },
     {
      "text": "and",
-     "startMs": 27220,
-     "endMs": 27365
+     "startMs": 26756,
+     "endMs": 26901
     },
     {
      "text": "puts",
-     "startMs": 27365,
-     "endMs": 27559
+     "startMs": 26901,
+     "endMs": 27095
     },
     {
      "text": "the",
-     "startMs": 27559,
-     "endMs": 27705
+     "startMs": 27095,
+     "endMs": 27241
     },
     {
      "text": "headline",
-     "startMs": 27705,
-     "endMs": 28093
+     "startMs": 27241,
+     "endMs": 27629
     },
     {
      "text": "above",
-     "startMs": 28093,
-     "endMs": 28335
+     "startMs": 27629,
+     "endMs": 27871
     },
     {
      "text": "it",
-     "startMs": 28335,
-     "endMs": 28529
+     "startMs": 27871,
+     "endMs": 28065
     }
    ]
   },
   {
    "text": "The same cover works for TikTok, Instagram and YouTube Shorts. Regular YouTube gets its own widescreen thumbnail.",
-   "startMs": 29280,
-   "endMs": 36343,
+   "startMs": 28816,
+   "endMs": 35879,
    "words": [
     {
      "text": "The",
-     "startMs": 29635,
-     "endMs": 29700
+     "startMs": 29171,
+     "endMs": 29236
     },
     {
      "text": "same",
-     "startMs": 29700,
-     "endMs": 29904
+     "startMs": 29236,
+     "endMs": 29440
     },
     {
      "text": "cover",
-     "startMs": 29932,
-     "endMs": 30182
+     "startMs": 29468,
+     "endMs": 29718
     },
     {
      "text": "works",
-     "startMs": 30182,
-     "endMs": 30451
+     "startMs": 29718,
+     "endMs": 29987
     },
     {
      "text": "for",
-     "startMs": 30451,
-     "endMs": 30609
+     "startMs": 29987,
+     "endMs": 30145
     },
     {
      "text": "TikTok",
-     "startMs": 30609,
-     "endMs": 30971
+     "startMs": 30145,
+     "endMs": 30507
     },
     {
      "text": "Instagram",
-     "startMs": 31100,
-     "endMs": 31583
+     "startMs": 30636,
+     "endMs": 31119
     },
     {
      "text": "and",
-     "startMs": 31583,
-     "endMs": 31805
+     "startMs": 31119,
+     "endMs": 31341
     },
     {
      "text": "YouTube",
-     "startMs": 31805,
-     "endMs": 32306
+     "startMs": 31341,
+     "endMs": 31842
     },
     {
      "text": "Shorts",
-     "startMs": 32306,
-     "endMs": 32826
+     "startMs": 31842,
+     "endMs": 32362
     },
     {
      "text": "Regular",
-     "startMs": 32918,
-     "endMs": 33234
+     "startMs": 32454,
+     "endMs": 32770
     },
     {
      "text": "YouTube",
-     "startMs": 33252,
-     "endMs": 33651
+     "startMs": 32788,
+     "endMs": 33187
     },
     {
      "text": "gets",
-     "startMs": 33651,
-     "endMs": 33892
+     "startMs": 33187,
+     "endMs": 33428
     },
     {
      "text": "its",
-     "startMs": 33892,
-     "endMs": 34059
+     "startMs": 33428,
+     "endMs": 33595
     },
     {
      "text": "own",
-     "startMs": 34068,
-     "endMs": 34245
+     "startMs": 33604,
+     "endMs": 33781
     },
     {
      "text": "widescreen",
-     "startMs": 34245,
-     "endMs": 34829
+     "startMs": 33781,
+     "endMs": 34365
     },
     {
      "text": "thumbnail",
-     "startMs": 34829,
-     "endMs": 35571
+     "startMs": 34365,
+     "endMs": 35107
     }
    ]
   },
   {
    "text": "Then the Share page gives you each cover with its video.",
-   "startMs": 36343,
-   "endMs": 39876,
+   "startMs": 35879,
+   "endMs": 39412,
    "words": [
     {
      "text": "Then",
-     "startMs": 36692,
-     "endMs": 36817
+     "startMs": 36228,
+     "endMs": 36353
     },
     {
      "text": "the",
-     "startMs": 36817,
-     "endMs": 36960
+     "startMs": 36353,
+     "endMs": 36496
     },
     {
      "text": "Share",
-     "startMs": 36978,
-     "endMs": 37256
+     "startMs": 36514,
+     "endMs": 36792
     },
     {
      "text": "page",
-     "startMs": 37256,
-     "endMs": 37399
+     "startMs": 36792,
+     "endMs": 36935
     },
     {
      "text": "gives",
-     "startMs": 37462,
-     "endMs": 37748
+     "startMs": 36998,
+     "endMs": 37284
     },
     {
      "text": "you",
-     "startMs": 37748,
-     "endMs": 37891
+     "startMs": 37284,
+     "endMs": 37427
     },
     {
      "text": "each",
-     "startMs": 37954,
-     "endMs": 38124
+     "startMs": 37490,
+     "endMs": 37660
     },
     {
      "text": "cover",
-     "startMs": 38124,
-     "endMs": 38401
+     "startMs": 37660,
+     "endMs": 37937
     },
     {
      "text": "with",
-     "startMs": 38401,
-     "endMs": 38616
+     "startMs": 37937,
+     "endMs": 38152
     },
     {
      "text": "its",
-     "startMs": 38616,
-     "endMs": 38768
+     "startMs": 38152,
+     "endMs": 38304
     },
     {
      "text": "video",
-     "startMs": 38768,
-     "endMs": 39117
+     "startMs": 38304,
+     "endMs": 38653
     }
    ]
   },
   {
    "text": "So every video you post can start with a cover you designed.",
-   "startMs": 39876,
-   "endMs": 44895,
+   "startMs": 39412,
+   "endMs": 44431,
    "words": [
     {
      "text": "So",
-     "startMs": 40159,
-     "endMs": 40213
+     "startMs": 39695,
+     "endMs": 39749
     },
     {
      "text": "every",
-     "startMs": 40213,
-     "endMs": 40522
+     "startMs": 39749,
+     "endMs": 40058
     },
     {
      "text": "video",
-     "startMs": 40522,
-     "endMs": 40831
+     "startMs": 40058,
+     "endMs": 40367
     },
     {
      "text": "you",
-     "startMs": 40831,
-     "endMs": 41013
+     "startMs": 40367,
+     "endMs": 40549
     },
     {
      "text": "post",
-     "startMs": 41013,
-     "endMs": 41185
+     "startMs": 40549,
+     "endMs": 40721
     },
     {
      "text": "can",
-     "startMs": 41276,
-     "endMs": 41403
+     "startMs": 40812,
+     "endMs": 40939
     },
     {
      "text": "start",
-     "startMs": 41403,
-     "endMs": 41612
+     "startMs": 40939,
+     "endMs": 41148
     },
     {
      "text": "with",
-     "startMs": 41621,
-     "endMs": 41766
+     "startMs": 41157,
+     "endMs": 41302
     },
     {
      "text": "a",
-     "startMs": 41803,
-     "endMs": 41821
+     "startMs": 41339,
+     "endMs": 41357
     },
     {
      "text": "cover",
-     "startMs": 41848,
-     "endMs": 42039
+     "startMs": 41384,
+     "endMs": 41575
     },
     {
      "text": "you",
-     "startMs": 42048,
-     "endMs": 42157
+     "startMs": 41584,
+     "endMs": 41693
     },
     {
      "text": "designed",
-     "startMs": 42157,
-     "endMs": 42820
+     "startMs": 41693,
+     "endMs": 42356
     }
    ]
   }
