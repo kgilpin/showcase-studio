@@ -6,15 +6,23 @@ meta:
   targetMs: 45000
   sceneMaxMs: 11000
   notes: |-
-    This video is for the "Built on your code" section of the marketing site's Features page (site/content/features.yaml). It follows that section's three points, in order, with one slide each that shows the point working on the running example:
+    What the viewer can do afterward: ask their AI agent for a video of a feature, correct its outline, ask for the video to be updated when the feature changes, and ask for an earlier version back. Every slide should help with that.
+
+    This video is for the "Built on your code" section of the marketing site's Features page (site/content/features.yaml). After the opening, it follows that section's three points, in order, with one slide each that shows the point working on the running example:
 
     1. Knows how your app works. Showcase Studio reads your code and docs, so the script describes your features correctly. Shown: it reads the code, then shows you an outline, with a note of what it learned, and you correct it.
     2. Keeps up with your app. The site says: when you ship something new, ask for a scene about it. The video says it differently (the user's decision, 2 December 2026): a showcase is a video of one feature, so the slide shows that feature changing and the video being updated to match. Shown: only the scene that changed gets a new caption, picture and voice line; the rest stays as it was.
     3. Every version saved. Changes are saved to git as you go, each with a note on what changed and who changed it. Shown: you ask your AI agent to go back, and it restores the version as a new saved change, so nothing is deleted. The viewer never runs git themselves (the user's correction, 2 December 2026).
 
-    Structure (the user's decision, 9 December 2026): the same shape as the Custom graphics and animations and Covers videos, so the Features page's videos match. One slide per bullet, each shown working, instead of the earlier claim slide followed by a "how" slide for each point. Each point's two old pictures were merged into one graphic (knows-your-app, keeps-up, every-version), the second half starting with the second line's caption id (fix, redone, back). Titles say what the slide shows; the site's headings are the eyebrows.
+    Opening (13 December 2026, a trial of the guide's new opening, the same pattern as the Covers video): three picture scenes instead of a text title slide.
+    - feature-changed: "You made a video of your feature, and then the feature changed." The jump gates video's three scenes, then the code change (a jump now costs fuel).
+    - old-scene: "Now the video shows the old version of it." The making-a-jump scene, large, tagged no fuel cost. Point 2 shows this same scene updated, so the problem and the fix are one story.
+    - title: the earlier title caption, kept ("Showcase Studio makes a video of your product, and keeps that video in your repo, right next to your code."), over your repository's folders with the video's folder ringed.
+    This replaces the user's decision of 2 December 2026 to have no problem scene, for the trial only; if the user doesn't keep it, restore the text title slide from git.
 
-    No problem scene (the user's decision, 2 December 2026): this explains what each feature does; it is not a pitch.
+    Ending: a second caption, "Try it at showcasestudio.dev.", so the last line names the same place as the button.
+
+    Structure (the user's decision, 9 December 2026): the same shape as the Custom graphics and animations and Covers videos, so the Features page's videos match. One slide per bullet, each shown working. Each point's picture is one graphic (knows-your-app, keeps-up, every-version), the second half starting with the second line's caption id (fix, redone, back). Titles say what the slide shows; the site's headings are the eyebrows.
 
     The one example through the whole video: a repository called your-app, with src/ and README.md, and a video about one feature, jump gates, with three scenes: title, making a jump, end. The feature changes (jump gates cost fuel now), the user asks for the video to be updated, and the saved changes show "jump gates cost fuel" above "shorter title" and "first cut". Then the user asks to go back to the first cut. Game words stay in the pictures, as labels, and out of the narration.
 

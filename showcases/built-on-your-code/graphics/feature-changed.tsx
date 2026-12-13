@@ -126,56 +126,58 @@ export default function FeatureChanged() {
         style={{ fontFamily: "var(--font-body)" }}
         preserveAspectRatio="xMidYMid meet"
       >
-        <text x={70} y={90} fill="var(--support)" fontSize={30}>
-          the jump gates video, made last month
-        </text>
-        <Thumb x={70} y={120} w={W} kind="title" />
-        <Thumb x={70 + W + 40} y={120} w={W} kind="jump" />
-        <Thumb x={70 + 2 * (W + 40)} y={120} w={W} kind="end" />
+        <g transform="translate(105 0)">
+          <text x={70} y={90} fill="var(--support)" fontSize={30}>
+            the jump gates video, made last month
+          </text>
+          <Thumb x={70} y={120} w={W} kind="title" />
+          <Thumb x={70 + W + 40} y={120} w={W} kind="jump" />
+          <Thumb x={70 + 2 * (W + 40)} y={120} w={W} kind="end" />
 
-        <g className="fc-change">
-          <text x={70} y={480} fill="var(--support)" fontSize={30}>
-            then, in your code
-          </text>
-          <rect
-            x={70}
-            y={505}
-            width={1220}
-            height={250}
-            rx={24}
-            fill="#0b1020"
-            stroke="var(--border)"
-            strokeWidth={2}
-          />
-          <text
-            x={110}
-            y={565}
-            fill="#8b8d98"
-            fontSize={30}
-            style={{ fontFamily: "var(--font-mono, monospace)" }}
-          >
-            src/gates.ts
-          </text>
-          <rect x={90} y={595} width={1180} height={60} fill="#f87171" fillOpacity={0.12} />
-          <text
-            x={110}
-            y={637}
-            fill="#f87171"
-            fontSize={36}
-            style={{ fontFamily: "var(--font-mono, monospace)" }}
-          >
-            - jump(ship, gate)
-          </text>
-          <rect x={90} y={665} width={1180} height={60} fill="#34d399" fillOpacity={0.14} />
-          <text
-            x={110}
-            y={707}
-            fill="#34d399"
-            fontSize={36}
-            style={{ fontFamily: "var(--font-mono, monospace)" }}
-          >
-            + jump(ship, gate) // costs 1 fuel
-          </text>
+          <g className="fc-change">
+            <text x={70} y={480} fill="var(--support)" fontSize={30}>
+              then, in your code
+            </text>
+            <rect
+              x={70}
+              y={505}
+              width={1220}
+              height={250}
+              rx={24}
+              fill="#0b1020"
+              stroke="var(--border)"
+              strokeWidth={2}
+            />
+            <text
+              x={110}
+              y={565}
+              fill="#8b8d98"
+              fontSize={30}
+              style={{ fontFamily: "var(--font-mono, monospace)" }}
+            >
+              src/gates.ts
+            </text>
+            <rect x={90} y={595} width={1180} height={60} fill="#f87171" fillOpacity={0.12} />
+            <text
+              x={110}
+              y={637}
+              fill="#f87171"
+              fontSize={36}
+              style={{ fontFamily: "var(--font-mono, monospace)" }}
+            >
+              - jump(ship, gate)
+            </text>
+            <rect x={90} y={665} width={1180} height={60} fill="#34d399" fillOpacity={0.14} />
+            <text
+              x={110}
+              y={707}
+              fill="#34d399"
+              fontSize={36}
+              style={{ fontFamily: "var(--font-mono, monospace)" }}
+            >
+              + jump(ship, gate) // costs 1 fuel
+            </text>
+          </g>
         </g>
       </svg>
     </div>
