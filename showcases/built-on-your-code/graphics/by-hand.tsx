@@ -54,23 +54,93 @@ function Card({ x, title, url }: { x: number; title?: string; url?: string }) {
 }
 
 function Repo() {
+  // A code editor on your laptop: the project's files down the left (the
+  // same tree scene 3 shows, before the video's folder is in it), and a
+  // few lines of the jump gates code on the right.
+  const side = 215;
+  const cx = LX + side + 24;
+  const tree: [string, number, boolean][] = [
+    ["your-app/", 0, true],
+    ["src/", 1, false],
+    ["README.md", 1, false],
+    ["package.json", 1, false],
+  ];
+  const K = "#c678dd";
+  const F = "#61afef";
+  const P = "#e5c07b";
+  const N = "#d19a66";
+  const T = "#c9cbd3";
+  const code: [string, string][][] = [
+    [
+      ["function ", K],
+      ["jump", F],
+      ["(ship, g)", T],
+    ],
+    [
+      ["  if ", K],
+      ["(!", T],
+      ["g", P],
+      [".open)", T],
+    ],
+    [["    return", K]],
+    [
+      ["  ship", T],
+      [".fuel", P],
+      [" -= ", T],
+      ["1", N],
+    ],
+    [
+      ["  ship", T],
+      [".at", P],
+      [" = ", T],
+      ["g", P],
+    ],
+  ];
   return (
     <g>
       <text x={LX} y={TOP - 30} fill="var(--support)" fontSize={34}>
         your code, on your laptop
       </text>
-      <Card x={LX} title="~/your-app" />
-      {["src/", "README.md", "package.json"].map((name, i) => (
+      <Card x={LX} title="your-app — code editor" />
+      <rect x={LX + 2} y={TOP + 71} width={side} height={CH - 73} fill="#0e1428" />
+      <line
+        x1={LX + side}
+        y1={TOP + 70}
+        x2={LX + side}
+        y2={TOP + CH}
+        stroke="var(--border)"
+        strokeWidth={2}
+      />
+      {tree.map(([name, depth, bold], i) => (
         <text
           key={name}
-          x={LX + 40}
-          y={TOP + 140 + i * 62}
-          fill="var(--foreground)"
-          fontSize={38}
+          x={LX + 22 + depth * 26}
+          y={TOP + 122 + i * 46}
+          fill={bold ? "var(--foreground)" : "#c9cbd3"}
+          fontSize={22}
+          fontWeight={bold ? 700 : 400}
           style={MONO}
         >
           {name}
         </text>
+      ))}
+      <rect x={LX + side + 2} y={TOP + 71} width={CW - side - 4} height={44} fill="#141a2e" />
+      <text x={cx} y={TOP + 101} fill="#c9cbd3" fontSize={22} style={MONO}>
+        src/jump.js
+      </text>
+      {code.map((parts, i) => (
+        <g key={i}>
+          <text x={cx} y={TOP + 165 + i * 44} fill="#4b5066" fontSize={23} style={MONO}>
+            {i + 1}
+          </text>
+          <text x={cx + 36} y={TOP + 165 + i * 44} fontSize={23} style={MONO} xmlSpace="preserve">
+            {parts.map(([t, c], j) => (
+              <tspan key={j} fill={c}>
+                {t}
+              </tspan>
+            ))}
+          </text>
+        </g>
       ))}
     </g>
   );
