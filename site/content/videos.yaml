@@ -45,7 +45,7 @@ videos:
     date: 2026-12-09
   - id: built-on-your-code
     youtube: sRie6FNMSUo
-    title: Built on your code
+    title: Your video lives in your repo
     text: >-
       Showcase Studio makes your product video in your repository. It reads
       your code to get your features right, updates only the scenes that

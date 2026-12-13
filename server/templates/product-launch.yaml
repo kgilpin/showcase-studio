@@ -23,9 +23,14 @@ guidance: |
   but it still makes one promise and shows two or three things that keep
   it.
 
-  - title: the name of the product and one line on what it does, on a
-    statement slide.
-  - problem: what goes wrong or takes too long without it, stated plainly.
+  - title: opens on a picture, not text. The caption names the situation
+    the viewer is in, in their words. Its title says what the picture
+    shows, as it is now, not the product's name.
+  - problem: what goes wrong or takes too long without it, shown on the
+    same example, with one plain caption. Its title says what goes wrong.
+  - answer: the same example, fixed. The caption names the product and
+    what it does; the title says what the viewer does instead, starting
+    with a verb ("Photograph the receipt and you're done").
   - proof-1, proof-2, proof-3: one feature each, shown working, each tied
     back to the promise. Use the strongest first. Two is fine; never more
     than three. They are separate features, not several results of one
@@ -35,6 +40,8 @@ guidance: |
     template.
   - who: who it is for, so the right viewer knows it is them.
   - end: where to get it, the price if it is free or simple, and a cta.
+    Say where to get it out loud only where the viewer can't click
+    through (TikTok, Shorts), naming the same place as the cta.
 
   Narration should sound like a person talking, not a press release. Say
   "you", not "users". Ask the user for the screenshots or recordings
@@ -44,6 +51,7 @@ titles:
   good:
     - Tally fills in your budget from your bank statements
     - Tally files every receipt you photograph
+    - Photograph the receipt and you're done
   bad:
     - Stop retyping your week
     - Tired of budgeting?
@@ -60,18 +68,24 @@ captions:
 
 scenes:
   - id: title
-    theme: statement
+    theme: console
     eyebrow: title
-    title: The product's name and what it does
-    note: The title scene, with the product's name and its promise in one line. App mark media fits here.
+    title: What the picture shows, as things are now
+    note: A picture of the example at the moment the viewer meets the problem (not a slide of text). The caption names that situation in the viewer's words. The title says what the picture shows, not the product's name.
     captions:
-      - text: Say the name and what it does, in one plain sentence.
+      - text: Name the situation the viewer recognizes, in their words.
   - id: problem
-    theme: statement
-    title: The problem it solves
-    note: What goes wrong or takes too long without it, stated plainly.
+    theme: console
+    title: What goes wrong
+    note: What goes wrong or takes too long without it, shown on the same example.
     captions:
       - text: Say the problem in one plain sentence.
+  - id: answer
+    theme: console
+    title: What the viewer does instead, starting with a verb
+    note: The same example, fixed by the product. The title asks the viewer to do something; the caption names the product and what it does.
+    captions:
+      - text: Say the product's name and what it does about it.
   - id: proof-1
     theme: feature
     title: The strongest feature
@@ -99,6 +113,6 @@ scenes:
   - id: end
     theme: statement
     title: Where to get it
-    note: Where to get it, and the price if it is simple. Add a cta.
+    note: Where to get it, and the price if it is simple. Add a cta. Say the place out loud only for TikTok or Shorts.
     captions:
-      - text: Say where to get it.
+      - text: Say who it is for, or the one thing to remember.
