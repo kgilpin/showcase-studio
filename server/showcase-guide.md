@@ -451,7 +451,8 @@ Opening
 - Other videos (a how-to, a worked example, a report on an issue or a change) open with a title scene: a statement slide with the name of the task, issue or change, and one line on what it does. Add one when the template has none.
 
 Ending
-- The last spoken line names the same place as the button on the end slide: when the cta says showcasestudio.dev, the line says "Try it at showcasestudio.dev", not just the product's name. Add a say entry when the voice reads the address badly.
+- Say where to get it out loud only when the viewer isn't there already and can't click through: a TikTok or a Short, where captions have no links. Then the line names the same place as the button ("Try it at showcasestudio.dev"), and a say entry fixes the address if the voice reads it badly.
+- On the product's own website the viewer is already there, and on YouTube the description carries the link. There, end on the video's point ("So your video lives right next to the code it's about") and let the button show the address.
 
 Plain facts
 - State facts plainly, for a technical viewer. No teasers: no questions to the viewer ("Ever lost a receipt?"), no "what if", and no holding back the name or the point for a reveal.

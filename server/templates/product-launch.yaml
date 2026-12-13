@@ -37,7 +37,8 @@ guidance: |
     template.
   - who: who it is for, so the right viewer knows it is them.
   - end: where to get it, the price if it is free or simple, and a cta.
-    The last caption names the same place as the cta.
+    Say where to get it out loud only where the viewer can't click
+    through (TikTok, Shorts), naming the same place as the cta.
 
   Narration should sound like a person talking, not a press release. Say
   "you", not "users". Ask the user for the screenshots or recordings
@@ -103,6 +104,6 @@ scenes:
   - id: end
     theme: statement
     title: Where to get it
-    note: Where to get it, and the price if it is simple. Add a cta, and name the same place in the caption.
+    note: Where to get it, and the price if it is simple. Add a cta. Say the place out loud only for TikTok or Shorts.
     captions:
-      - text: Say where to get it, naming the same place as the cta.
+      - text: Say who it is for, or the one thing to remember.

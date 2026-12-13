@@ -44,9 +44,10 @@ guidance: |
   - point-1 to point-4: one point each, shown working. The first caption
     says what the viewer sees happening; the second says why it matters
     to them, or the next step. Delete the slides you don't need.
-  - end: the product name and where to get it, with a cta. The last
-    caption names the same place as the cta ("Try it at
-    showcasestudio.dev").
+  - end: the product name, with a cta. The last caption says the video's
+    point ("So your video lives right next to the code it's about"). Say
+    where to get it out loud only for TikTok or Shorts, where the viewer
+    can't click through; then name the same place as the cta.
 
   Show each point working, not described. On a web page the points are
   usually printed right beside the video, so a slide that only states a
@@ -164,6 +165,6 @@ scenes:
   - id: end
     theme: statement
     title: Product name
-    note: The product name and where to get it. Add a cta, and name the same place in the caption.
+    note: The product name, with a cta. The caption says the point; say where to get it only for TikTok or Shorts, naming the same place as the cta.
     captions:
-      - text: Say the product name, and where to get it, naming the same place as the cta.
+      - text: Say the video's point in one line.
