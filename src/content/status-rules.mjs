@@ -20,7 +20,7 @@
  *   length  the video's length against the template's target.
  *   checks  everything left, each tied to a scene (or "" for the whole
  *           video), with what kind it is, so the page can offer a fix.
- *           Level "warn" is a problem to fix (a missing picture, a
+ *           Level "warn" is a problem to fix (a missing picture or graphic, a
  *           validate warning); "todo" is work not done yet (a slide
  *           with no captions). toFix and toDo count them.
  *   scenes  each scene's state, for the dots on the scene rail.
@@ -51,6 +51,12 @@ export function contentFacts(showcase, warnings = []) {
       captions: scene.captions.length,
       titleCard: isTitleCard(scene),
       warnings: scene.warnings ?? [],
+      missing: (scene.missing ?? []).map(({ kind, key, message, file }) => ({
+        kind,
+        key,
+        message,
+        file,
+      })),
     })),
   };
 }
@@ -79,10 +85,6 @@ function isTitleCard(scene) {
   );
 }
 
-/* The loader draws a missing asset as a stand-in and warns
- * "Unknown asset …": that warning is a missing picture. */
-const isMissingAssetWarning = (message) => message.startsWith("Unknown asset ");
-
 /** The summary (see the top of this file). `content` is contentFacts;
  *  `server` is what server/showcase-status.mjs returns. */
 export function showcaseStatus(content, server = {}) {
@@ -99,13 +101,24 @@ export function showcaseStatus(content, server = {}) {
         source: "the script",
       });
     }
-    for (const message of scene.warnings) {
+    /* A picture or graphic the scene names with no file yet: the loader
+     * draws a stand-in and says which kind it is and where the file goes.
+     * Its message is among the warnings too, so it isn't listed twice. */
+    const missing = scene.missing ?? [];
+    for (const file of missing) {
       own.push({
-        kind: isMissingAssetWarning(message) ? "picture" : "warning",
+        kind: file.kind,
         level: "warn",
-        message,
+        message: file.message,
         source: "validate",
+        file: file.file,
+        /* The page can't draw a graphic; Claude can. */
+        ...(file.kind === "graphic" ? { hint: "Ask Claude to draw it." } : {}),
       });
+    }
+    for (const message of scene.warnings) {
+      if (missing.some((file) => file.message === message)) continue;
+      own.push({ kind: "warning", level: "warn", message, source: "validate" });
     }
     for (const overlap of server.faces?.overlaps ?? []) {
       if (overlap.sceneId !== scene.id) continue;

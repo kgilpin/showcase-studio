@@ -33,13 +33,13 @@ describe("railMarks", () => {
   it("counts slides to write on Script and problems on Video, each naming its first scene", () => {
     const scenes = [
       scene("a", { captions: [] }),
-      scene("b", { warnings: ["Unknown asset shot-b"] }),
+      scene("b", { warnings: ["meta.theme is old"] }),
       scene("c", { captions: [] }),
     ];
     const marks = railMarks(showcaseStatus(contentFacts({ scenes }), { media: null }));
     expect(marks.script).toMatchObject({ state: "todo", count: 2, sceneId: "a" });
     expect(marks.player).toMatchObject({ state: "warn", count: 1, sceneId: "b" });
-    expect(marks.player.tip).toBe("1 to fix. Next: Unknown asset shot-b");
+    expect(marks.player.tip).toBe("1 to fix. Next: meta.theme is old");
   });
 
   it("counts a voice build that's out of date as a problem on Video", () => {

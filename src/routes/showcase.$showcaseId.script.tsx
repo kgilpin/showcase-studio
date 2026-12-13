@@ -368,7 +368,10 @@ function ScriptScreen() {
                                     key={ci}
                                     className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs leading-relaxed text-amber-100/90"
                                   >
-                                    <span className="min-w-0 flex-1">⚠ {check.message}</span>
+                                    <span className="min-w-0 flex-1">
+                                      ⚠ {check.message}
+                                      {check.hint && ` ${check.hint}`}
+                                    </span>
                                     {check.kind === "picture" && canEdit && (
                                       <button
                                         type="button"

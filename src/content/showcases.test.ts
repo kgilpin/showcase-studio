@@ -151,6 +151,54 @@ scenes:
     );
     expect(showcaseAssets(showcase).missing).toEqual([{ key: "not-there", usedBy: ["one"] }]);
   });
+
+  it("says a missing picture or graphic isn't added yet, and where its file goes", async () => {
+    const showcase = await load(
+      "unmade",
+      `
+meta: { title: Unmade, description: d }
+scenes:
+  - id: shot
+    theme: feature
+    media: { kind: image, asset: not-there, alt: Missing, overlay: ring }
+    captions: [{ text: Hi }]
+  - id: flow
+    theme: console
+    media: { kind: graphic, graphic: flow, alt: How it flows }
+    captions: [{ text: Then }]
+`,
+    );
+    const [shot, flow] = showcase.scenes;
+    expect(shot?.missing).toEqual([
+      {
+        kind: "picture",
+        key: "not-there",
+        message: 'Picture "not-there" isn\'t in assets/ yet.',
+        file: "assets/not-there.*",
+      },
+      {
+        kind: "graphic",
+        key: "ring",
+        message: 'Overlay graphic "ring" isn\'t drawn yet.',
+        file: "graphics/ring.tsx",
+      },
+    ]);
+    expect(flow?.missing).toEqual([
+      {
+        kind: "graphic",
+        key: "flow",
+        message: 'Graphic "flow" isn\'t drawn yet.',
+        file: "graphics/flow.tsx",
+      },
+    ]);
+    expect(flow?.warnings).toEqual(['Graphic "flow" isn\'t drawn yet.']);
+    expect(showcaseWarnings.filter((w) => w.showcaseId === "unmade")).toContainEqual({
+      showcaseId: "unmade",
+      sceneId: "flow",
+      message: 'Graphic "flow" isn\'t drawn yet.',
+      file: "graphics/flow.tsx",
+    });
+  });
 });
 
 describe("the brand mark", () => {

@@ -246,6 +246,10 @@ export type Scene = {
   /** Linter warnings for this scene — shown in the diagnostics tray and
    *  beside the slide in the player. */
   warnings?: string[];
+  /** The pictures and graphics this scene names that have no file yet.
+   *  Each one's message is in `warnings` too; this says which kind it is
+   *  and where its file goes, for the status and for Claude. */
+  missing?: MissingFile[];
   /** Entrance animation when the slide appears. Off by default so scenes
    *  (especially video footage) cut cleanly; `rise` opts in to the
    *  rise/drift-in entrance. */
@@ -556,6 +560,34 @@ export function showcaseGraphicKeys(showcaseId: string): string[] {
   return [...keys].sort();
 }
 
+/** A picture or graphic a scene names that has no file yet. `message` is
+ *  the sentence a person reads; `file` is where the file goes, in the
+ *  showcase's folder, for Claude (validate and showcase_status). */
+export type MissingFile = {
+  kind: "picture" | "graphic";
+  key: string;
+  message: string;
+  file: string;
+};
+
+function missingPicture(key: string): MissingFile {
+  return {
+    kind: "picture",
+    key,
+    message: `Picture "${key}" isn't in assets/ yet.`,
+    file: `assets/${key}.*`,
+  };
+}
+
+function missingGraphic(key: string, role: "graphic" | "overlay" = "graphic"): MissingFile {
+  return {
+    kind: "graphic",
+    key,
+    message: `${role === "overlay" ? "Overlay graphic" : "Graphic"} "${key}" isn't drawn yet.`,
+    file: `graphics/${key}.tsx`,
+  };
+}
+
 function resolveGraphic(showcaseId: string, key: string): GraphicEntry {
   const url = dataGraphicsByShowcase.get(showcaseId)?.get(key);
   if (url) {
@@ -564,11 +596,7 @@ function resolveGraphic(showcaseId: string, key: string): GraphicEntry {
   }
   const bundled = graphicsByShowcase.get(showcaseId)?.get(key);
   if (bundled) return bundled;
-  throw new Error(
-    `Unknown graphic "${key}" in showcase "${showcaseId}" — ` +
-      `expected a component at ${showcaseId}/graphics/${key}.tsx (in the showcases folder ` +
-      `or bundled under showcases/)`,
-  );
+  throw new Error(missingGraphic(key).message);
 }
 
 const assetsByShowcase = new Map<string, Map<string, ShowcaseAsset>>();
@@ -578,10 +606,7 @@ const wordTimingsByShowcase = new Map<string, Map<string, string>>();
 function resolveAsset(showcaseId: string, key: string): ShowcaseAsset {
   const entry = assetsByShowcase.get(showcaseId)?.get(key);
   if (!entry) {
-    throw new Error(
-      `Unknown asset "${key}" in showcase "${showcaseId}" — ` +
-        `expected a file named ${key}.* in the showcase's assets/ folder`,
-    );
+    throw new Error(missingPicture(key).message);
   }
   return entry;
 }
@@ -592,7 +617,10 @@ function resolveAsset(showcaseId: string, key: string): ShowcaseAsset {
  *  showcase's YAML often lands before its media). A graphic's stand-in is
  *  landscape, the shape of a console panel; an asset's is portrait, the
  *  shape of a phone screenshot. */
-function placeholderAsset(key: string, shape: "portrait" | "landscape" = "portrait"): ShowcaseAsset {
+function placeholderAsset(
+  key: string,
+  shape: "portrait" | "landscape" = "portrait",
+): ShowcaseAsset {
   const [w, h] = shape === "landscape" ? [1280, 560] : [660, 1434];
   const m = 40;
   const label = key.replace(/[<>&]/g, "");
@@ -615,17 +643,16 @@ function resolveMedia(
   showcaseId: string,
   media: RawMedia | undefined,
   warn: (message: string) => void,
+  missing: (file: MissingFile) => void,
 ): SceneMedia {
   if (!media || media.kind === "none") return { kind: "none" };
-  /* A missing asset or graphic renders as a placeholder with a linter
-   * warning, not a broken showcase. */
+  /* A missing asset or graphic renders as a placeholder and is reported
+   * as a file still to add, not a broken showcase. */
   const assetOr = (key: string): ShowcaseAsset => {
-    try {
-      return resolveAsset(showcaseId, key);
-    } catch (error) {
-      warn(String(error instanceof Error ? error.message : error));
-      return placeholderAsset(key);
-    }
+    const entry = assetsByShowcase.get(showcaseId)?.get(key);
+    if (entry) return entry;
+    missing(missingPicture(key));
+    return placeholderAsset(key);
   };
   if (media.kind === "graphic") {
     try {
@@ -639,8 +666,8 @@ function resolveMedia(
         ...(media.motion ? { motion: media.motion } : {}),
         ...(media.frame ? { frame: media.frame } : {}),
       };
-    } catch (error) {
-      warn(String(error instanceof Error ? error.message : error));
+    } catch {
+      missing(missingGraphic(media.graphic));
       const stand = placeholderAsset(media.graphic, "landscape");
       return { kind: "image", src: stand.url, file: stand.file, alt: media.alt };
     }
@@ -665,8 +692,8 @@ function resolveMedia(
       try {
         const graphic = resolveGraphic(showcaseId, media.overlay);
         overlay = { graphic: media.overlay, component: graphic.component, file: graphic.file };
-      } catch (error) {
-        warn(String(error instanceof Error ? error.message : error));
+      } catch {
+        missing(missingGraphic(media.overlay, "overlay"));
       }
     }
   }
@@ -815,7 +842,9 @@ function coverWarnings(showcaseId: string): string[] {
     if (!block || typeof block !== "object") continue;
     const { picture, graphics } = block as { picture?: unknown; graphics?: unknown };
     if (typeof picture === "string" && !assetsByShowcase.get(showcaseId)?.has(picture)) {
-      warnings.push(`${file}: no asset named "${picture}" in assets/ — the cover shows a stand-in`);
+      warnings.push(
+        `${file}: picture "${picture}" isn't in assets/ yet — the cover shows a stand-in`,
+      );
     }
     if (Array.isArray(graphics)) {
       for (const item of graphics as { graphic?: unknown }[]) {
@@ -823,7 +852,7 @@ function coverWarnings(showcaseId: string): string[] {
         try {
           resolveGraphic(showcaseId, item.graphic);
         } catch {
-          warnings.push(`${file}: no graphic named "${item.graphic}" in graphics/`);
+          warnings.push(`${file}: graphic "${item.graphic}" isn't drawn yet — it is left out`);
         }
       }
     }
@@ -1083,7 +1112,7 @@ function schemaWarnings(doc: RawDoc): { showcase: string[]; scenes: Map<number, 
 function buildShowcase(
   showcaseId: string,
   doc: RawDoc,
-  warn: (sceneId: string, message: string) => void,
+  warn: (sceneId: string, message: string, file?: string) => void,
 ): Showcase {
   /* The showcase's brand mark, validated once (its warnings belong to
    *  the showcase, not to whichever scene is drawn first). */
@@ -1115,8 +1144,15 @@ function buildShowcase(
     } = raw;
     const { theme, warnings } = lintScene(raw);
     warnings.push(...(schema.scenes.get(index) ?? []));
-    const resolvedMedia = resolveMedia(showcaseId, scene.media, (message) =>
-      warnings.push(message),
+    const missing: MissingFile[] = [];
+    const resolvedMedia = resolveMedia(
+      showcaseId,
+      scene.media,
+      (message) => warnings.push(message),
+      (file) => {
+        missing.push(file);
+        warnings.push(file.message);
+      },
     );
     const rawMedia = scene.media;
     const ownTikTok =
@@ -1169,7 +1205,9 @@ function buildShowcase(
       readLimit(authoredMaxMs, "maxMs", (message) => warnings.push(message)) ?? sceneMaxMs;
     const lengthWarning = sceneLengthWarning(raw, timing.durationMs, maxMs);
     if (lengthWarning) warnings.push(lengthWarning);
-    warnings.forEach((message) => warn(raw.id, message));
+    warnings.forEach((message) =>
+      warn(raw.id, message, missing.find((file) => file.message === message)?.file),
+    );
     return {
       ...scene,
       ...timing,
@@ -1181,6 +1219,7 @@ function buildShowcase(
       ...(lengthWarning ? { overMs: timing.durationMs - (maxMs as number) } : {}),
       ...(watermark ? { watermark } : {}),
       ...(warnings.length > 0 ? { warnings } : {}),
+      ...(missing.length > 0 ? { missing } : {}),
     };
   });
   const lengthWarning = showcaseLengthWarning(scenes, targetMs);
@@ -1307,8 +1346,8 @@ export async function loadFromSource(source: ShowcaseSource): Promise<Showcase[]
   for (const [showcaseId, doc] of rawDocs) {
     try {
       built.push(
-        buildShowcase(showcaseId, doc, (sceneId, message) =>
-          warnings.push({ showcaseId, sceneId, message }),
+        buildShowcase(showcaseId, doc, (sceneId, message, file) =>
+          warnings.push({ showcaseId, sceneId, message, ...(file ? { file } : {}) }),
         ),
       );
     } catch (error) {
@@ -1340,7 +1379,15 @@ export let showcaseErrors: ShowcaseError[] = [];
 /** Theme-linter warnings from this load — shown in the diagnostics tray
  *  and beside the affected scene in the player. Warnings never block
  *  rendering. */
-export type ShowcaseWarning = { showcaseId: string; sceneId: string; message: string };
+export type ShowcaseWarning = {
+  showcaseId: string;
+  sceneId: string;
+  message: string;
+  /** For a picture or graphic not added yet: where its file goes, in the
+   *  showcase's folder (graphics/flow.tsx). Claude reads it; the page
+   *  shows only the message. */
+  file?: string;
+};
 export let showcaseWarnings: ShowcaseWarning[] = [];
 
 export const showcasesReady: Promise<Showcase[]> = loadFromSource(activeSource());
@@ -1450,8 +1497,8 @@ function rebuildShowcase(showcaseId: string): boolean {
   if (!doc) return false;
   const warnings = showcaseWarnings.filter((warning) => warning.showcaseId !== showcaseId);
   try {
-    const built = buildShowcase(showcaseId, doc, (sceneId, message) =>
-      warnings.push({ showcaseId, sceneId, message }),
+    const built = buildShowcase(showcaseId, doc, (sceneId, message, file) =>
+      warnings.push({ showcaseId, sceneId, message, ...(file ? { file } : {}) }),
     );
     showcases = showcases.map((showcase) => (showcase.id === showcaseId ? built : showcase));
     showcaseWarnings = warnings;
