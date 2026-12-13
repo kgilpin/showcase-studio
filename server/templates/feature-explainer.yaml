@@ -33,16 +33,20 @@ guidance: |
   point gets one slide that shows it working on the example. Leave out
   every other feature, even good ones.
 
-  - title: the name of the feature, or what the points have in common,
-    and one line on what it does, on a statement slide.
-  - problem: the problem the feature solves, in one plain sentence. Keep
-    it only when the video persuades, such as a TikTok for people who
-    haven't tried the product. Delete it for a video that explains, such
-    as one for the product's own website.
+  - title: opens on a picture, not text. The first caption names the
+    situation the viewer is in, in their words ("When you post a video,
+    the site guesses a cover."). The second says what the feature does
+    about it ("Showcase Studio lets you design it yourself."). The
+    picture is the example, where the viewer meets the problem.
+  - problem: the bad case, shown large, from the same example, with one
+    short caption ("And it's often a bad one."). Keep it when the problem
+    is easy to see; delete it when it is obvious.
   - point-1 to point-4: one point each, shown working. The first caption
     says what the viewer sees happening; the second says why it matters
     to them, or the next step. Delete the slides you don't need.
-  - end: the product name and where to get it, with a cta.
+  - end: the product name and where to get it, with a cta. The last
+    caption names the same place as the cta ("Try it at
+    showcasestudio.dev").
 
   Show each point working, not described. On a web page the points are
   usually printed right beside the video, so a slide that only states a
@@ -111,25 +115,28 @@ captions:
     - "Tap the search bar, type a store's name, and there's every receipt from it."
     - "That's two taps, and you never had to sort anything."
     - "When your feature changes, you ask it to update the video."
+    - "When you post a video, the site guesses a cover, and it's often a bad one."
   bad:
     - "Search. Two taps. Done."
     - "Instant receipt search."
     - "Smart updates. No rework."
+    - "Covers are the first thing people see."
 
 scenes:
   - id: title
-    theme: statement
+    theme: console
     eyebrow: title
-    title: The feature's name and what it does
-    note: The title slide, with the feature's name (or what the points have in common) and one line on what it does.
+    title: Where the viewer meets the problem
+    note: A picture of the example at the moment the viewer meets the problem (not a slide of text). The first caption names that situation in the viewer's words; the second says what the feature does about it.
     captions:
-      - text: Say the name and what it does, in one plain sentence.
+      - text: Name the situation the viewer recognizes, in their words.
+      - text: Say what the feature does about it.
   - id: problem
-    theme: statement
-    title: The problem it solves
-    note: The problem this feature solves, in one plain sentence. Keep it only when the video persuades; delete it for a video that explains.
+    theme: console
+    title: The problem, shown
+    note: The bad case, large, from the same example, so the points that follow fix this same thing. Delete it when the problem is obvious.
     captions:
-      - text: Replace this with the problem, in one short sentence.
+      - text: Say what is wrong with it, in one short sentence.
   - id: point-1
     theme: console
     eyebrow: first point
@@ -157,6 +164,6 @@ scenes:
   - id: end
     theme: statement
     title: Product name
-    note: The product name and where to get it. Add a cta.
+    note: The product name and where to get it. Add a cta, and name the same place in the caption.
     captions:
-      - text: Say the product name and where to get it.
+      - text: Say the product name, and where to get it, naming the same place as the cta.

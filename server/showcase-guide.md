@@ -413,6 +413,7 @@ An outline is an ordinary showcase.yaml. Each scene has only:
 No captions and no media. The linter doesn't warn about a scene with no captions or media, so validate stays clean, and the script page marks the showcase "Outline, waiting for your review" until a scene has either.
 
 Put what you worked out from the repository in meta.notes, so the user can catch a wrong reading before anything is built:
+- first, one sentence on what the viewer can do after watching ("open the Cover page, choose a picture, write a headline"). Check every scene against it: a scene that doesn't help with it goes.
 - what exists already, and what is different about this feature
 - the one example that runs through the whole video (one project, one command, one screen)
 
@@ -437,14 +438,27 @@ When meta.audience is set, write for those people, even where that changes a def
 meta.goal says what the video has to do: persuade the viewer to want it, explain what features do, teach a task step by step, or report a problem or change in the code. Keep each scene to that job.
 
 Opening
-- Open with a title scene: a statement slide with the name of the product, feature, task, issue or change, and one line on what it does. Add one when the template has none.
-- Then the background a newcomer needs before the feature makes sense: the problem, and where the feature fits. Leave the problem out when the template has no problem scene, or the user said the video explains rather than persuades.
+- A video that explains or persuades (feature-explainer, product-launch) opens on a picture, not on text. The first caption names the situation the viewer is in, in their own words. The next says what the product does about it, over a picture of that:
+
+      Scene        Caption                                           Picture
+      situation    "When you post a video, the site guesses a        where the viewer meets the problem
+                   cover."
+      the problem  "And it's often a bad one."                       the bad case, large
+      the answer   "Showcase Studio lets you design it yourself."    the same place, fixed
+
+- Show the problem rather than say it: the bad case, large, from the video's one example, so the fix that follows is the same thing made right. Leave the problem scene out when the problem is obvious, or the user said the video only explains.
+- A situation is a plain statement of something the viewer does, not a question ("Ever lost a receipt?"). Keep it to one sentence, over a picture; never a slide of text with nothing to look at.
+- Other videos (a how-to, a worked example, a report on an issue or a change) open with a title scene: a statement slide with the name of the task, issue or change, and one line on what it does. Add one when the template has none.
+
+Ending
+- The last spoken line names the same place as the button on the end slide: when the cta says showcasestudio.dev, the line says "Try it at showcasestudio.dev", not just the product's name. Add a say entry when the voice reads the address badly.
 
 Plain facts
 - State facts plainly, for a technical viewer. No teasers: no questions to the viewer ("Ever lost a receipt?"), no "what if", and no holding back the name or the point for a reveal.
 - Plain is not clipped. A plain fact is still a whole spoken sentence (see "Narration").
 - A version number alone tells the viewer nothing. When the script names a version of a language, a library, an operating system or the product, say where it stands, in the same sentence or the next: how old it is, and whether it still gets updates. "Ruby 3.0, which stopped getting updates in 2024" lets the viewer judge whether a gap matters; "Ruby 3.0" doesn't. Look the dates up; don't guess.
 - When something works differently on some versions, say why (what the older version lacks), and what that means for the viewer.
+- Every number and every result in the script comes from something the user gave you or that you ran: docs, release notes, a real run of the product. "Twice as fast" needs a measurement; without one, leave the claim out.
 
 Narration
 - The captions are one person talking through the whole video, from the first scene to the last. Each line follows on from the one before, with joining words like "first", "then", "here" and "so".
@@ -479,6 +493,9 @@ Plain words
 - Call each of the product's things by the product's own name for it, and use the same word every time.
 - When a feature is used through an AI agent, write "your AI agent". Name one agent (Claude, say) only when the feature works with that one alone.
 - When you draw a prompt or a chat, keep it plain. Don't copy the look of one agent's product unless the feature works with that one alone.
+- Name the thing, not a category it belongs to. "The platform" can be heard as the product itself; "the site" (after "when you post a video") can't. Don't list every case either ("TikTok, YouTube, Instagram or…"): pick the plain word that covers them.
+- Don't leave out the noun: "a frame from your video, or any image you like", not "from your video or your own".
+- Pick the verb that fits everything the feature does. "Pick a cover" says it is a frame of the video; "design a cover" covers a picture, a headline and graphics.
 - The example's own words (a game's "jump gate", a shop's product names) go in the pictures, as labels, not in the narration. The viewer is thinking about their own product, so narrate in their terms ("one part of the screen", "your screenshots"), and let the picture show the example.
 
 Titles
@@ -516,7 +533,8 @@ Content
 - Every command on screen is one a user would really type.
 - Show each step the way the viewer really does it. In each scene's note, say who does the step: the viewer in the app, the viewer asking their AI agent, or the viewer typing a command. Don't draw a terminal or a command for something the product or the agent does for them: a git log on screen says the viewer runs git.
 - Captions describe what is visible. Check them again after a picture is cropped or replaced.
-
+- Pictures use sample data. Blur or redraw real names, email addresses, keys and customer data before a screenshot goes in assets/; the video is public once posted.
+- Draw the example the video is about. A real frame from some other video or product, standing in for the example, doesn't match what comes after it.
 ## Scene notes
 A scene's note is for planning only. It says what the scene is for while the scene is just an outline, so the user can review the outline and check_titles has something to compare with.
 

@@ -23,9 +23,11 @@ guidance: |
   but it still makes one promise and shows two or three things that keep
   it.
 
-  - title: the name of the product and one line on what it does, on a
-    statement slide.
-  - problem: what goes wrong or takes too long without it, stated plainly.
+  - title: opens on a picture, not text. The first caption names the
+    situation the viewer is in, in their words; the second names the
+    product and what it does about it.
+  - problem: what goes wrong or takes too long without it, shown on the
+    same example, with one plain caption.
   - proof-1, proof-2, proof-3: one feature each, shown working, each tied
     back to the promise. Use the strongest first. Two is fine; never more
     than three. They are separate features, not several results of one
@@ -35,6 +37,7 @@ guidance: |
     template.
   - who: who it is for, so the right viewer knows it is them.
   - end: where to get it, the price if it is free or simple, and a cta.
+    The last caption names the same place as the cta.
 
   Narration should sound like a person talking, not a press release. Say
   "you", not "users". Ask the user for the screenshots or recordings
@@ -60,16 +63,17 @@ captions:
 
 scenes:
   - id: title
-    theme: statement
+    theme: console
     eyebrow: title
     title: The product's name and what it does
-    note: The title scene, with the product's name and its promise in one line. App mark media fits here.
+    note: A picture of the example at the moment the viewer meets the problem (not a slide of text). The first caption names that situation in the viewer's words; the second names the product and what it does about it.
     captions:
-      - text: Say the name and what it does, in one plain sentence.
+      - text: Name the situation the viewer recognizes, in their words.
+      - text: Say the product's name and what it does about it.
   - id: problem
-    theme: statement
+    theme: console
     title: The problem it solves
-    note: What goes wrong or takes too long without it, stated plainly.
+    note: What goes wrong or takes too long without it, shown on the same example.
     captions:
       - text: Say the problem in one plain sentence.
   - id: proof-1
@@ -99,6 +103,6 @@ scenes:
   - id: end
     theme: statement
     title: Where to get it
-    note: Where to get it, and the price if it is simple. Add a cta.
+    note: Where to get it, and the price if it is simple. Add a cta, and name the same place in the caption.
     captions:
-      - text: Say where to get it.
+      - text: Say where to get it, naming the same place as the cta.

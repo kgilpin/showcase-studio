@@ -138,6 +138,6 @@ scenes:
     theme: statement
     eyebrow: the end
     title: The command or where to get it
-    note: The command, download or link. Add a cta if there is one.
+    note: The command, download or link. Add a cta if there is one, and name the same place in the caption.
     captions:
-      - text: Say how to start.
+      - text: Say how to start, naming the same command or place as the cta.

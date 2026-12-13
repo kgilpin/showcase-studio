@@ -55,9 +55,11 @@ describe("the shipped templates", () => {
     }
   });
 
-  it("each open with a title scene", () => {
+  it("each open with a title scene: a picture for videos that explain or persuade, text for the rest", () => {
+    const opensOnPicture = ["feature-explainer", "product-launch"];
     for (const t of listTemplates(library).templates) {
-      expect(t.scenes[0]).toMatchObject({ id: "title", theme: "statement" });
+      const theme = opensOnPicture.includes(t.id) ? "console" : "statement";
+      expect(t.scenes[0]).toMatchObject({ id: "title", theme });
     }
   });
 
