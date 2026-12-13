@@ -159,6 +159,40 @@ export type VideosContent = {
 
 export type DownloadContent = { head: Head; title: string; lede: string; next: string };
 
+/* A "Showcase Studio vs. <them>" page (content/vs/<name>.yaml). */
+export type VsCard = { name: string; price: string; per: string; buys: string };
+
+/* A receipt in the "why the prices differ" picture: what, then how much. */
+export type Receipt = { title: string; lines: [string, string][]; total: [string, string] };
+
+export type VsContent = {
+  head: Head;
+  name: string;
+  checked: string;
+  sources: string[];
+  title: string;
+  lede: string;
+  cards: { them: VsCard; us: VsCard };
+  why: { title: string; text: string[]; receipts: { them: Receipt; us: Receipt } };
+  table: {
+    title: string;
+    them: string;
+    us: string;
+    rows: { label: string; them: string; us: string }[];
+  };
+  choose: Record<"us" | "them", { title: string; items: string[] }>;
+  questions_title: string;
+  questions: Question[];
+};
+
+/* Every comparison page, by its file name, which is also its path:
+ * content/vs/ngram.yaml is /vs/ngram. */
+export const VS: Record<string, VsContent> = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<{ default: unknown }>("../content/vs/*.yaml", { eager: true }),
+  ).map(([file, mod]) => [file.replace(/^.*\/|\.yaml$/g, ""), mod.default as VsContent]),
+);
+
 export const SITE = site as SiteContent;
 export const HOME = home as HomeContent;
 export const FEATURES = features as FeaturesContent;

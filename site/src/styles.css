@@ -1620,6 +1620,210 @@ main {
   margin: 12px 0 0;
 }
 
+/* A "Showcase Studio vs. <them>" page (routes/vs.$name.tsx): two cards on
+   ink like the Pricing page's, then paper holding why the prices differ,
+   the table, the two "choose" cards and the questions. */
+.vs > * + * {
+  margin-top: 96px;
+}
+
+.vs > h2 {
+  margin-bottom: 32px;
+}
+
+.vs-why {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  align-items: center;
+  gap: 56px;
+}
+
+.vs-why p {
+  color: var(--soft);
+}
+
+/* Two till receipts, side by side and tilted a little apart: white paper,
+   a typewriter face, dots between each thing and its price, and a torn
+   bottom edge. */
+.receipts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.receipt {
+  --tear: 10px;
+  margin: 0;
+  padding: 28px 24px calc(24px + var(--tear));
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.5;
+  box-shadow: 0 12px 28px rgba(18, 19, 22, 0.12);
+  transform: rotate(-2deg);
+  /* The torn edge: a row of small triangles cut out of the bottom. */
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tear)
+      calc(var(--tear) / 2) repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear) / 2 + 1px) no-repeat;
+}
+
+.receipt.ours {
+  transform: rotate(1.5deg) translateY(24px);
+}
+
+.receipt figcaption {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed currentColor;
+  font-family: var(--font);
+  font-size: 17px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.receipt dl {
+  margin: 0;
+}
+
+.receipt dl > div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 3px 0;
+}
+
+/* The dots between the thing and its price. */
+.receipt dt {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+
+.receipt dt::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px dotted rgba(18, 19, 22, 0.35);
+  transform: translateY(-4px);
+}
+
+.receipt dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.receipt .total {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed currentColor;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.receipt .total mark {
+  padding: 0 4px;
+}
+
+/* The two prices: the figure in the highlight, on both cards. */
+.vs-price .price mark {
+  padding: 0 6px;
+}
+
+.vs-price p:last-of-type {
+  margin: 8px 0 0;
+  font-size: 18px;
+}
+
+.vs-price p strong {
+  color: var(--text);
+}
+
+/* On a phone the table changes shape (see the 720px rule below). */
+.vs > .vs-table-wrap {
+  margin-top: 0;
+}
+
+.vs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 17px;
+}
+
+.vs-table th,
+.vs-table td {
+  padding: 16px 20px 16px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.vs-table thead th {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.vs-table tbody th {
+  width: 22%;
+  font-weight: 700;
+}
+
+.vs-table tbody td {
+  width: 39%;
+  color: var(--soft);
+}
+
+/* Our column reads in full ink. */
+.vs-table tbody td:last-child {
+  color: var(--text);
+}
+
+.vs-choose {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+/* Their ticks are grey: the highlight is ours. */
+.vs-choose .card:not(.featured) .checks li::before {
+  background: var(--soft);
+  opacity: 0.5;
+}
+
+.vs-choose .featured {
+  outline: 2px solid var(--mark);
+}
+
+.vs-choose .checks {
+  margin-bottom: 0;
+}
+
+.vs .faq {
+  padding-bottom: 0;
+}
+
+.vs-checked {
+  max-width: 44em;
+}
+
+.vs-checked a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* The receipts stack once two side by side would wrap their lines. */
+@media (max-width: 560px) {
+  .receipts {
+    grid-template-columns: 1fr;
+  }
+
+  .receipt.ours {
+    transform: rotate(1.5deg);
+  }
+}
+
 /* Not found */
 .lost {
   padding-bottom: 160px;
@@ -1911,6 +2115,15 @@ footer .brand {
 
 /* Phone width */
 @media (max-width: 820px) {
+  .vs-why {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .vs-choose {
+    grid-template-columns: 1fr;
+  }
+
   body {
     font-size: 16px;
   }
@@ -2040,6 +2253,56 @@ footer .brand {
    their own row under it. The footer's name goes on its own line too,
    with its links in a row under it. */
 @media (max-width: 720px) {
+  /* The comparison table on a phone: three columns don't fit, and a
+     table that scrolls sideways hides one side. So each question gets a
+     line of its own, and the two answers sit side by side under it. The
+     two names stay pinned to the top while the table scrolls past. */
+  .vs-table,
+  .vs-table thead,
+  .vs-table tbody {
+    display: block;
+  }
+
+  .vs-table tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .vs-table th,
+  .vs-table td {
+    width: auto !important;
+    padding: 0;
+    border: 0;
+    font-size: 15px;
+  }
+
+  .vs-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--bg);
+  }
+
+  .vs-table thead tr {
+    padding: 12px 0;
+  }
+
+  .vs-table thead td {
+    display: none;
+  }
+
+  .vs-table thead th {
+    font-size: 17px;
+  }
+
+  .vs-table tbody th {
+    grid-column: 1 / -1;
+    margin-bottom: 6px;
+  }
+
   .top {
     flex-wrap: wrap;
     row-gap: 14px;
