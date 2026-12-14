@@ -1,0 +1,69 @@
+meta:
+  title: Pay for AI once
+  description: Describe Pay for AI once in a sentence.
+  loop: true
+  targetMs: 60000
+  sceneMaxMs: 8000
+  template: product-launch
+  view: tiktok
+  audience: developers who already pay for Claude Code and might pay for an AI video tool; they haven't heard of Showcase Studio
+  goal: persuade
+
+scenes:
+  - id: title
+    theme: statement
+    eyebrow: title
+    title: The product's name and what it does
+    note: The title scene, with the product's name and its promise in one line. App mark media fits here.
+    captions:
+      - text: Say the name and what it does, in one plain sentence.
+    media:
+      kind: none
+  - id: problem
+    theme: statement
+    title: The problem it solves
+    note: What goes wrong or takes too long without it, stated plainly.
+    captions:
+      - text: Say the problem in one plain sentence.
+    media:
+      kind: none
+  - id: proof-1
+    theme: feature
+    title: The strongest feature
+    note: The feature that keeps the promise best, shown working.
+    captions:
+      - text: Say what the viewer sees happening.
+    media:
+      kind: none
+  - id: proof-2
+    theme: feature
+    title: The second feature
+    note: A second feature, tied back to the promise.
+    captions:
+      - text: Say what the viewer sees happening.
+    media:
+      kind: none
+  - id: proof-3
+    theme: feature
+    title: The third feature
+    note: Optional. Delete this scene if two features make the case.
+    captions:
+      - text: Say what the viewer sees happening.
+    media:
+      kind: none
+  - id: who
+    theme: statement
+    title: Who it is for
+    note: Who it is for, so the right viewer knows it is them.
+    captions:
+      - text: Say who this is for.
+    media:
+      kind: none
+  - id: end
+    theme: statement
+    title: Where to get it
+    note: Where to get it, and the price if it is simple. Add a cta.
+    captions:
+      - text: Say where to get it.
+    media:
+      kind: none
