@@ -11,6 +11,7 @@ import home from "../content/home.yaml";
 import pricing from "../content/pricing.yaml";
 import site from "../content/shared.yaml";
 import videos from "../content/videos.yaml";
+import compare from "../content/compare.yaml";
 
 export const ORIGIN = "https://showcasestudio.dev";
 
@@ -23,7 +24,7 @@ export type Page = "features" | "videos" | "faq" | "pricing" | "download";
 export type SiteContent = {
   head: Head & { social_description: string };
   brand: { name: string; mark: string };
-  nav: Record<Page, string> & { manage: string };
+  nav: Record<Page, string> & { manage: string; compare: string };
   links: { github: string; youtube: string };
   try: { title: string; lede: string; button: string };
   install: {
@@ -185,6 +186,8 @@ export type VsContent = {
   questions: Question[];
 };
 
+export type CompareContent = { head: Head; title: string; lede: string; link: string };
+
 /* Every comparison page, by its file name, which is also its path:
  * content/vs/ngram.yaml is /vs/ngram. */
 export const VS: Record<string, VsContent> = Object.fromEntries(
@@ -200,6 +203,7 @@ export const FAQ = faq as FaqContent;
 export const PRICING = pricing as PricingContent;
 export const DOWNLOAD = download as DownloadContent;
 export const VIDEOS = videos as VideosContent;
+export const COMPARE = compare as CompareContent;
 
 /* A video by its id in content/videos.yaml. A wrong id stops the build
  * rather than leaving a hole in the page. */

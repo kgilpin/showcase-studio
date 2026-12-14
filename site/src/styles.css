@@ -2718,3 +2718,15 @@ footer .brand {
 .cv-thumb .cv-photo {
   left: 50%;
 }
+
+/* The list of comparison pages, at /vs. */
+.vs-list h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+.vs-list h2 a::after {
+  content: " →";
+}
+.vs-list h2 a:hover {
+  text-decoration: underline;
+}
