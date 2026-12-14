@@ -68,6 +68,7 @@ export default defineConfig({
         { path: "/download" },
         // One per file in content/vs/.
         { path: "/vs/ngram" },
+        { path: "/vs/clueso" },
         { path: "/404", prerender: { outputPath: "/404.html" } },
       ],
     }),
