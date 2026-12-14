@@ -1,6 +1,6 @@
 meta:
   title: Pay for AI once
-  description: Describe Pay for AI once in a sentence.
+  description: "A short ad: AI video tools charge $35 to $59 a month plus credits for their own AI. Showcase Studio uses the Claude subscription you already pay for, for $9.50 a month."
   loop: true
   targetMs: 60000
   sceneMaxMs: 8000
@@ -8,62 +8,6 @@ meta:
   view: tiktok
   audience: developers who already pay for Claude Code and might pay for an AI video tool; they haven't heard of Showcase Studio
   goal: persuade
+  notes: "A paid ad for Reddit and X, 9:16. It names no competitor: the prices stand for the AI video tools compared on the site's /vs pages (site/content/vs/*.yaml on the feature/vs-* branches), checked 2026-12-13: Descript Creator $35, Trupeer Pro $49, Clueso Solo $50 (normal price; $30 on sale that day), ngram $59, each a month, plus credits. The receipt in scene 2 uses ngram's numbers (300 credits for a 30-second cut, 300 per redo) but no name. Recheck every price the week the ad runs. No logos or screenshots of the other tools. The opening question breaks the guide's no-questions rule on purpose: the user asked for it as the ad's hook."
 
-scenes:
-  - id: title
-    theme: statement
-    eyebrow: title
-    title: The product's name and what it does
-    note: The title scene, with the product's name and its promise in one line. App mark media fits here.
-    captions:
-      - text: Say the name and what it does, in one plain sentence.
-    media:
-      kind: none
-  - id: problem
-    theme: statement
-    title: The problem it solves
-    note: What goes wrong or takes too long without it, stated plainly.
-    captions:
-      - text: Say the problem in one plain sentence.
-    media:
-      kind: none
-  - id: proof-1
-    theme: feature
-    title: The strongest feature
-    note: The feature that keeps the promise best, shown working.
-    captions:
-      - text: Say what the viewer sees happening.
-    media:
-      kind: none
-  - id: proof-2
-    theme: feature
-    title: The second feature
-    note: A second feature, tied back to the promise.
-    captions:
-      - text: Say what the viewer sees happening.
-    media:
-      kind: none
-  - id: proof-3
-    theme: feature
-    title: The third feature
-    note: Optional. Delete this scene if two features make the case.
-    captions:
-      - text: Say what the viewer sees happening.
-    media:
-      kind: none
-  - id: who
-    theme: statement
-    title: Who it is for
-    note: Who it is for, so the right viewer knows it is them.
-    captions:
-      - text: Say who this is for.
-    media:
-      kind: none
-  - id: end
-    theme: statement
-    title: Where to get it
-    note: Where to get it, and the price if it is simple. Add a cta.
-    captions:
-      - text: Say where to get it.
-    media:
-      kind: none
+scenes: [ { id: prices, theme: console, eyebrow: The problem, title: "AI video tools cost $35 to $59 a month, plus credits", captions: [ { text: "AI video tools charge thirty-five to sixty dollars a month," }, { id: credits, text: and then they charge credits for every redo. } ], media: { kind: graphic, graphic: price-tags, alt: 'Four monthly prices, $35, $49, $50 and $59, each with "+ credits" stamped under it' } }, { id: twice, theme: console, eyebrow: The problem, title: You pay for AI twice, captions: [ { text: Each one runs its own AI and bills you for it. }, { id: claude, text: But you already pay for Claude. Why pay for AI twice? } ], media: { kind: graphic, graphic: receipt-twice, alt: "A receipt: Claude subscription already paid, an AI video tool at $59 a month, a first cut and two redos at 300 credits each. Total: you pay for AI, twice" } }, { id: claude, theme: console, eyebrow: The answer, title: Showcase Studio runs in Claude Code, captions: [ { text: Showcase Studio is a Claude Code plugin. }, { text: "Claude writes the script and builds the video, right on your computer." } ], media: { kind: graphic, graphic: showcase-command, alt: "Claude Code Desktop: /showcase is typed into the chat, and the studio opens in the Browser pane beside it" } }, { id: once, theme: console, eyebrow: The price, title: "$9.50 a month, no credits", captions: [ { text: "The studio is nine-fifty a month, with no credits to buy." }, { id: redo, text: "So a redo costs nothing, however many you make." } ], media: { kind: graphic, graphic: receipt-once, alt: "A receipt: Claude subscription already paid, Showcase Studio $9.50 a month, the first cut and two redos at $0 each. Total: you pay for AI, once" } }, { id: repo, theme: console, eyebrow: Your code, title: The video lives in your repo, captions: [ { text: "The video lives in your repo, right next to the code." }, { id: update, text: "When the app changes, ask Claude to update the scenes that changed." } ], media: { kind: graphic, graphic: repo-video, alt: "A repo's file tree with a showcases folder beside src, and a request to update the video for a new settings screen, with two of five scenes marked updated" } }, { id: end, theme: statement, eyebrow: Get it, title: Make two videos free, support: Then $9.50 a month for as many as you like, captions: [ { text: "Your first two full-quality videos are free, at showcasestudio.dev." } ], media: { kind: none }, cta: { kind: link, label: showcasestudio.dev, url: https://showcasestudio.dev } } ]
