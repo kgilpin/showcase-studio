@@ -1,0 +1,151 @@
+# The "Showcase Studio vs. CapCut" page, at /vs/capcut. The layout and
+# the rules for these pages are at the top of ngram.yaml.
+#
+# Every fact about CapCut here was read from CapCut's own pages on the
+# date in `checked`. Its prices are in US dollars and, in its own words,
+# "for reference only": they vary by region, device and promotion. Its
+# pages don't say what one AI action costs in credits, or what happens
+# when the credits run out, so the receipt shows neither. Its plugin for
+# AI assistants was for ChatGPT only (US only); check again for Claude.
+
+head:
+  title: Showcase Studio vs. CapCut
+  description: >-
+    CapCut Pro runs its own AI and bills it in monthly AI credits.
+    Showcase Studio uses the Claude subscription you already have, for a
+    flat $9.50 a month with no limit on videos.
+
+name: CapCut
+checked: 2026-12-13
+sources:
+  - https://www.capcut.com/pricing
+  - https://www.capcut.com/tools/ai-video-generator
+  - https://www.capcut.com/mcp/chatgpt
+
+title: Showcase Studio vs. CapCut
+lede: >-
+  CapCut Pro runs its own AI and bills it in monthly AI credits. Showcase
+  Studio uses the Claude subscription you already pay for. You don't pay
+  for AI twice.
+
+cards:
+  them:
+    name: CapCut Pro
+    price: $19.99
+    per: / month
+    buys: for <strong>1,200 AI credits</strong> a month
+  us:
+    name: Showcase Studio
+    price: $9.50
+    per: / month
+    buys: for <strong>unlimited</strong> full-quality video
+
+why:
+  title: One AI bill, not two
+  text:
+    - >-
+      CapCut runs its own AI and gives each paid plan a monthly allowance
+      of AI credits. Generated video is priced by the second. When the
+      credits run out, you buy more.
+    - >-
+      Showcase Studio doesn't sell AI. Your Claude Code does that work, on
+      the subscription you already have. So the price is flat, and a redo
+      costs nothing.
+  receipts:
+    them:
+      title: With CapCut
+      lines:
+        - [Claude subscription, already paid]
+        - [CapCut Pro, $19.99 / mo]
+        - [AI credits, "1,200 / mo"]
+        - [Generated video, by the second]
+        - [More credits, buy more]
+      total: [You pay for AI, twice]
+    us:
+      title: With Showcase Studio
+      lines:
+        - [Claude subscription, already paid]
+        - [Showcase Studio, $9.50 / mo]
+        - [AI credits, none needed]
+        - [New scene, $0]
+        - [Redo, $0]
+      total: [You pay for AI, once]
+
+table:
+  title: Side by side
+  them: CapCut
+  us: Showcase Studio
+  rows:
+    - label: Who it's made for
+      them: Creators, marketers and designers making social media content
+      us: Developers and technical product people who use Claude Code
+    - label: Where the AI comes from
+      them: CapCut's own AI, paid for with monthly AI credits
+      us: Your Claude Code subscription
+    - label: Price
+      them: Pro $19.99 a month or $179.99 a year, Ultra $79 a month. Prices vary by region
+      us: $9.50 a month
+    - label: How much AI
+      them: 1,200 AI credits a month on Pro, 8,645 on Ultra, then buy more
+      us: No limit beyond your Claude plan
+    - label: Free
+      them: Basic editing tools and free templates, and a 7-day trial of Pro
+      us: Two full-quality videos on each computer, no watermark, and unlimited drafts
+    - label: Where you start
+      them: Your own clips, a template, or a script or photo for its AI video generator
+      us: Your screenshots and recordings, a web page or a document, plus your code repo, in Claude Code
+    - label: Who makes the cuts
+      them: You, on a timeline
+      us: Claude, from the script; you review each scene
+    - label: Where the video lives
+      them: Your CapCut account, synced across your devices
+      us: A <code>showcases</code> folder in your git repo
+    - label: When the app changes
+      them: Edit the video again in CapCut
+      us: Ask Claude to update the scenes that changed
+    - label: Works with Claude
+      them: No. Its AI plugin is for ChatGPT, in the US only
+      us: Yes. It runs in Claude Code
+    - label: Shapes
+      them: The shape you pick for each project
+      us: 9:16 for TikTok, Reels and Shorts, 4:3 for YouTube, and App Store screenshots, from the same scenes
+
+choose:
+  us:
+    title: Choose Showcase Studio if
+    items:
+      - You already pay for Claude and don't want another AI bill.
+      - You already use Claude Code.
+      - You want the video made from your app, not cut by hand.
+      - You need App Store screenshots from the same scenes.
+      - You want your videos in git, next to the code, and updated when the app changes.
+  them:
+    title: Choose CapCut if
+    items:
+      - Your video makers don't use Claude Code.
+      - You want to control every cut, with effects and trending templates.
+      - You edit on your phone.
+      - You want AI-generated footage, not pictures of your app.
+
+questions_title: Questions
+questions:
+  - q: Do I need a Claude subscription?
+    a: >-
+      Yes. Showcase Studio runs in Claude Code, on the subscription you
+      already have. You don't need an API key, and there are no AI credits
+      to buy.
+  - q: Can Showcase Studio make TikTok videos like CapCut?
+    a: >-
+      Yes. Every showcase can play in TikTok's 9:16 shape, with captions
+      placed clear of TikTok's buttons. CapCut has more effects and
+      templates. Showcase Studio builds the video from your app, and builds
+      it again when the app changes.
+  - q: Does CapCut work with Claude?
+    a: >-
+      Not that we could find. CapCut has a plugin for ChatGPT, in the US
+      only, and no Claude connector on its site. With Showcase Studio,
+      Claude makes the whole video.
+  - q: What does it cost to redo a video?
+    a: >-
+      Nothing. Drafts are always free, and the subscription has no limit
+      on full-quality videos. See <a href="/pricing">Pricing</a>.

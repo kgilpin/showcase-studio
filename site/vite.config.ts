@@ -72,6 +72,7 @@ export default defineConfig({
         { path: "/vs/clueso" },
         { path: "/vs/trupeer" },
         { path: "/vs/descript" },
+        { path: "/vs/capcut" },
         { path: "/404", prerender: { outputPath: "/404.html" } },
       ],
     }),
