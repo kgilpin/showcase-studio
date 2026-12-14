@@ -36,6 +36,8 @@ nav:
   download: Download
   # Footer only: the link to Stripe's Customer Portal.
   manage: Manage subscription
+  # Footer only: the comparison pages, listed at /vs.
+  compare: Compare
 
 # The places Showcase Studio has besides this site. Search engines read
 # them as the same product as the site (src/structured-data.ts).

@@ -16,6 +16,7 @@ import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as VideosRouteImport } from './routes/videos'
+import { Route as VsIndexRouteImport } from './routes/vs.index'
 import { Route as VsNameRouteImport } from './routes/vs.$name'
 
 const IndexRoute = IndexRouteImport.update({
@@ -53,6 +54,11 @@ const VideosRoute = VideosRouteImport.update({
   path: '/videos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VsIndexRoute = VsIndexRouteImport.update({
+  id: '/vs/',
+  path: '/vs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VsNameRoute = VsNameRouteImport.update({
   id: '/vs/$name',
   path: '/vs/$name',
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/pricing': typeof PricingRoute
   '/videos': typeof VideosRoute
   '/vs/$name': typeof VsNameRoute
+  '/vs/': typeof VsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByTo {
   '/pricing': typeof PricingRoute
   '/videos': typeof VideosRoute
   '/vs/$name': typeof VsNameRoute
+  '/vs': typeof VsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -89,6 +97,7 @@ export interface FileRoutesById {
   '/pricing': typeof PricingRoute
   '/videos': typeof VideosRoute
   '/vs/$name': typeof VsNameRoute
+  '/vs/': typeof VsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/videos'
     | '/vs/$name'
+    | '/vs/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/videos'
     | '/vs/$name'
+    | '/vs'
   id:
     | '__root__'
     | '/'
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/videos'
     | '/vs/$name'
+    | '/vs/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -132,6 +144,7 @@ export interface RootRouteChildren {
   PricingRoute: typeof PricingRoute
   VideosRoute: typeof VideosRoute
   VsNameRoute: typeof VsNameRoute
+  VsIndexRoute: typeof VsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -185,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VideosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vs/': {
+      id: '/vs/'
+      path: '/vs'
+      fullPath: '/vs/'
+      preLoaderRoute: typeof VsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vs/$name': {
       id: '/vs/$name'
       path: '/vs/$name'
@@ -204,6 +224,7 @@ const rootRouteChildren: RootRouteChildren = {
   PricingRoute: PricingRoute,
   VideosRoute: VideosRoute,
   VsNameRoute: VsNameRoute,
+  VsIndexRoute: VsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

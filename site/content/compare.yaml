@@ -1,0 +1,19 @@
+# The list of comparison pages, at /vs. The footer's "Compare" link comes
+# here. Each entry is drawn from its own file in content/vs/: its name
+# and its lede. A new file there joins the list by itself.
+
+head:
+  title: Compare Showcase Studio
+  description: >-
+    How Showcase Studio compares with online video services that charge
+    for their own AI. Showcase Studio uses the Claude subscription you
+    already have.
+
+title: Compare Showcase Studio
+lede: >-
+  Most video services run their own AI and bill you for it. Showcase
+  Studio uses the Claude subscription you already pay for. Here is how it
+  compares, one service at a time.
+
+# The link under each entry; the service's name goes after it.
+link: Showcase Studio vs.

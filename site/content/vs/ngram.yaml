@@ -16,7 +16,7 @@ head:
     Showcase Studio uses the Claude subscription you already have, for a
     flat $9.50 a month with no limit on videos.
 
-# Their name, as they write it, for the footer link.
+# Their name, as they write it, for the list at /vs.
 name: ngram
 # The day the facts about ngram were read (YYYY-MM-DD), and where.
 checked: 2026-12-13
