@@ -34,6 +34,7 @@ import {
 import { activeSource, type ShowcaseAsset, type ShowcaseSource } from "./source";
 import { remoteGraphic } from "./graphics-runtime";
 import { captionIdProblems } from "./caption-starts-rules.mjs";
+import { titleLengthWarning } from "./title-rules.mjs";
 import { looksCutOff } from "./theme-value";
 import { THEME_GROUPS, cleanTheme } from "./theme-rules.mjs";
 import { ASSET_KINDS, assetKind, mediaKindWarning, type AssetKind } from "./asset-kind";
@@ -1022,6 +1023,9 @@ function lintScene(raw: RawScene): { theme: SceneTheme; warnings: string[] } {
   }
   if (theme === "footage" && raw.title) {
     warnings.push(`footage doesn't display a title — remove it (the eyebrow labels the script)`);
+  } else if (raw.title) {
+    const long = titleLengthWarning(raw.title);
+    if (long) warnings.push(long);
   }
   if (raw.captionsIn != null) {
     warnings.push(

@@ -50,11 +50,12 @@ guidance: |
     judge whether it matters. Delete it if there is nothing.
   - end: the pull request, branch or commit, and the issue it closes.
 
-  Titles are claims about this change, written as sentences: "Saving a
-  draft again should update it, but creates a copy", "After: saving again
-  updates the draft", not "Overview" or "Changes in this PR". Read them
-  in order as one paragraph: they should explain the change without the
-  pictures.
+  Titles are a few words that tell the viewer which part of the change
+  they are looking at: "Duplicate drafts", "Before", "After", "How to
+  check it". The picture and the captions do the explaining. Don't write
+  a title as a sentence, and don't write the titles to be read in order
+  as a summary. "Overview" and "Changes in this PR" are wrong because
+  they say nothing, not because they are short.
 
   Code on screen is a short real excerpt of the diff, a few lines, drawn
   as a TSX graphic with added and removed lines marked. Leave out
@@ -64,12 +65,13 @@ guidance: |
 
 titles:
   good:
-    - Saving a draft again should update it, but creates a copy
-    - "After: saving again updates the draft"
-    - Run the drafts test to see it pass
+    - Duplicate drafts
+    - Before
+    - After
+    - How to check it
   bad:
+    - Saving a draft again should update it, but creates a copy
     - Changes in this PR
-    - Refactor save logic
     - Overview
 
 captions:
@@ -84,42 +86,42 @@ scenes:
   - id: title
     theme: statement
     eyebrow: title
-    title: What the change does, in one plain sentence
+    title: What the change does, in a few words
     note: The title scene, with what the change does, in one line. The pull request or branch can go in a support line.
     captions:
       - text: Say what the change does, in one plain sentence.
   - id: problem
     theme: statement
     eyebrow: the problem
-    title: What should happen, and what happens instead
+    title: The problem, in a few words
     note: The issue it addresses, in one sentence. The issue link goes here, in the note.
     captions:
       - text: Say the problem in one sentence.
   - id: before
     theme: console
     eyebrow: before
-    title: The case going wrong, before the change
+    title: Before
     note: One case, on the code before the change.
     captions:
       - text: Say what goes wrong.
   - id: change
     theme: console
     eyebrow: the change
-    title: What the code now does differently
+    title: What changed
     note: A few lines of the diff, or a simple flow. The idea, not every file.
     captions:
       - text: Say what changed.
   - id: after
     theme: console
     eyebrow: after
-    title: The same case, now right
+    title: After
     note: The same diagram or view as before, with what changed marked on it.
     captions:
       - text: Say what happens now.
   - id: check
     theme: console
     eyebrow: check it
-    title: How to see it yourself
+    title: How to check it
     note: The test to run, the command, or the screen to open.
     captions:
       - text: Say how to check it.
@@ -133,7 +135,7 @@ scenes:
   - id: end
     theme: statement
     eyebrow: the end
-    title: The pull request and the issue it closes
+    title: The pull request
     note: The pull request, branch or commit, and the issue it closes. Add a cta.
     captions:
       - text: Say where to find the change.

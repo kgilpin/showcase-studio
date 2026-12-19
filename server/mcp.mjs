@@ -958,10 +958,11 @@ export const TOOLS = [
     description:
       "The slide titles alone, for a reader with none of your context. Returns {brief, check, slides, next}: " +
       "brief is the whole prompt — the titles in order, numbered, and the question: 'what does each " +
-      "slide show?', or for a template whose titles tell a story (check: story) 'retell what " +
-      "happens' — to hand verbatim to a fresh subagent that sees nothing else (no notes, no " +
-      "captions, no repository). slides maps each number to its sceneId, title and what the slide shows: " +
-      "its captions (said) once it has them, or its note while it is still an outline. Compare each answer with that. Run it before showing an outline to " +
+      "slide show?', or for a template whose titles follow a story (check: story) 'which part of " +
+      "the video is each slide, and which titles can't you take in at a glance?' — to hand verbatim to a fresh subagent that sees nothing else (no notes, no " +
+      "captions, no repository). slides maps each number to its sceneId, title, eyebrow, long (true for a title over one line) and what the slide shows: " +
+      "its captions (said) once it has them, or its note while it is still an outline. Compare each answer with that. " +
+      "A title is a few words that say where the viewer is: fix one by making it shorter or plainer, never longer. Run it before showing an outline to " +
       "the user and before reporting a showcase as done; see the guide's 'Check the titles'.",
     inputSchema: {
       type: "object",
@@ -1589,12 +1590,15 @@ export async function callTool(context, { name, arguments: args = {} } = {}) {
       ? "No scene has a title, so there is nothing to check."
       : check.check === "story"
         ? handOver +
-          "Then compare its retelling with the case in meta.notes and each slide's said (or note, on an outline). Rewrite " +
-          "every title it left out, misread, or that the story would not miss, so the titles tell " +
-          "the story on their own, and run the check again."
+          "Then compare where it placed each slide with that slide's eyebrow and said (or note, on an outline). " +
+          "Rewrite every title it placed wrongly, every title it couldn't take in at a glance, and every " +
+          'title marked long, as a few words that name the slide\'s part of the story ("Before", "After", ' +
+          '"How to check it"). Never fix a title by adding words: what the slide shows belongs in its ' +
+          "picture and first caption. Run the check again."
         : handOver +
           "Then compare each answer with that slide's said (or note, on an outline). Rewrite every title the reader couldn't " +
-          "explain or explained wrongly, so it says what is on the screen, and run the check again.";
+          "explain or explained wrongly, so it says what is on the screen in a few words, and every title marked " +
+          "long. Never fix a title by adding words: the detail belongs in the picture and the captions. Run the check again.";
     return { content: [{ type: "text", text: JSON.stringify({ ...check, next }, null, 2) }] };
   }
   if (name === "build_media" || name === "build_voiceover") {

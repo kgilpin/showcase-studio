@@ -39,6 +39,7 @@ export const SHARED_SRC = [
   "content/theme-rules.mjs",
   "content/tiktok-fit-rules.mjs",
   "content/timing.mjs",
+  "content/title-rules.mjs",
   "content/watermark-rules.mjs",
   "lib/window-lock.mjs",
   "lib/page-error.mjs",

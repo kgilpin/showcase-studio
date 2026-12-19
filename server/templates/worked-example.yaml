@@ -34,8 +34,9 @@ guidance: |
   - title: the name of the feature and one line on what it does, on a
     statement slide.
   - setup: the case: what the code or task is, stated plainly.
-  - problem: what should happen and what happens instead, in the title.
-    The specific number or result goes in the picture and the caption.
+  - problem: what should happen and what happens instead, in the first
+    caption. The title is a short name for the problem. The specific
+    number or result goes in the picture and the caption.
   - gap: why the usual tools, tests or reviews miss it.
   - move: what the product does that catches it, for this case.
   - proof: the evidence, on screen, for this same case.
@@ -53,28 +54,28 @@ guidance: |
   the viewer would miss if it were gone. If the answer is a detail, cut
   it.
 
-  Titles are claims about this case, written as sentences. They are not
-  labels for what is on screen ("The report", "How to use it"). Read the
-  titles in order as one paragraph: they should tell the story without
-  the pictures. A title that would still be true with a competitor's name
-  in it is too general.
+  Titles are a few words that name the step in the case: "A busy
+  device", "4,309 reads", "No test makes it busy". The picture and the
+  captions tell the story; the titles tell the viewer where they are in
+  it. Don't write a title as a sentence, and don't write the titles to be
+  read in order as a summary. A title that would still be true with a
+  competitor's name in it is too general.
 
   Eyebrows name the step in the case ("the bug", "the test", "the
   proof"), never a section such as "Why it exists" or "What you get".
 
-  When you show the outline, give the titles as one paragraph first, then
-  what each slide shows, and say in one sentence which case the video
-  follows.
+  When you show the outline, say in one sentence which case the video
+  follows, then give each slide's title and what it shows.
 
 titles:
   good:
-    - The client polls the device until a timeout
-    - The client should wait for a busy device, but keeps reading
-    - No test caught it, because no test makes the device busy
+    - A busy device
+    - 4,309 reads in one command
+    - No test makes the device busy
   bad:
+    - The client should wait for a busy device, but keeps reading
     - Introducing the analyze skill
     - Some bugs only show up when the code runs
-    - You get a report that starts with the bugs
 
 captions:
   good:
@@ -102,7 +103,7 @@ scenes:
   - id: problem
     theme: console
     eyebrow: the problem
-    title: What should happen, and what happens instead
+    title: The problem, in a few words
     note: The case going wrong, with the specific result.
     captions:
       - text: Say what happens, with the number.

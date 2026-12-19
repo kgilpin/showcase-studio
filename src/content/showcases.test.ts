@@ -74,6 +74,34 @@ scenes:
 });
 
 describe("loading a showcase", () => {
+  it("warns about a title too long for one line, but not on footage, which has its own warning", async () => {
+    await load(
+      "long-titles",
+      `
+meta:
+  title: Long titles
+  description: d
+scenes:
+  - id: short
+    theme: statement
+    title: Before
+  - id: sentence
+    theme: console
+    title: Saving a draft again should update it, but creates a copy
+  - id: clip
+    theme: footage
+    title: Saving a draft again should update it, but creates a copy
+`,
+    );
+    expect(warningsFor("short")).toEqual([]);
+    expect(warningsFor("sentence")).toEqual([
+      expect.stringContaining("title is 57 characters, so it wraps to two lines"),
+    ]);
+    expect(warningsFor("clip")).toEqual([
+      expect.stringContaining("footage doesn't display a title"),
+    ]);
+  });
+
   it("turns YAML into scenes with resolved media and timing", async () => {
     const showcase = await load(
       "plain",
