@@ -36,7 +36,9 @@ guidance: |
   - symptom: what goes wrong, as the person who hit it saw it. One
     concrete case, with its real numbers or messages in the picture.
   - reproduce: the steps or the command that shows it, exactly as
-    someone would type them.
+    someone would type them. When the steps happen on a screen, show
+    the screens the user saw, in order, with the step that goes wrong
+    marked.
   - expected: one diagram of the case, with what should happen and what
     does happen labeled on it. Not two panels of text.
   - cause: where in the code it goes wrong, as a short excerpt or a
@@ -94,7 +96,7 @@ scenes:
     theme: console
     eyebrow: how to see it
     title: The steps or command that show it
-    note: Exactly what someone would type or click to see the problem.
+    note: Exactly what someone would type or click to see the problem. For clicks, the screens the user saw, in order, with the step that goes wrong marked.
     captions:
       - text: Say how to see it.
   - id: expected
