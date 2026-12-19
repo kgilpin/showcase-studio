@@ -21,15 +21,19 @@ guidance: |
   chose to watch, so skip the sales pitch. Be clear and steady, and show
   every step on screen.
 
-  - title: the task, as an instruction, and one line on what the viewer
-    will be able to do at the end, on a statement slide.
+  - title: a picture of where the task starts (the screen the viewer
+    opens first), with the task above it as an instruction. The first
+    caption names the task; the second says what the viewer will be able
+    to do at the end.
   - before: anything they need first (an account, a file, a setting).
     Delete this scene if there is nothing.
   - step-1, step-2, step-3: one step per scene, in order. Each title is an
     instruction that starts with a verb. Add or remove step scenes to match
     the task; split a step that needs more than the longest scene length.
   - result: the finished result, so the viewer can check theirs matches.
-  - next: one related task or where to learn more.
+  - next: one related task or where to learn more, in one caption.
+    With nothing to point to, delete it and let the result end the
+    video.
 
   Desktop screenshots and recordings suit the console theme; phone ones
   suit feature. Say what to click by its label on screen. Ask the user for
@@ -53,12 +57,13 @@ captions:
 
 scenes:
   - id: title
-    theme: statement
+    theme: console
     eyebrow: title
     title: The task, as an instruction
-    note: The title scene, with the task, and what the viewer will be able to do at the end, in one line.
+    note: A picture of where the task starts, the screen the viewer opens first, with the task as the title. Two captions.
     captions:
-      - text: Say the task and what the viewer will be able to do at the end.
+      - text: Say the task, and where it starts.
+      - text: Say what the viewer will be able to do at the end.
   - id: before
     theme: statement
     title: Before you start
@@ -92,6 +97,6 @@ scenes:
   - id: next
     theme: statement
     title: What to try next
-    note: One related task, or where to learn more.
+    note: One related task, or where to learn more. One caption. With nothing to point to, delete it.
     captions:
       - text: Say what to try next.

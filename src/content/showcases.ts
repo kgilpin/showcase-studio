@@ -46,7 +46,7 @@ import { readWatermark, resolveWatermark, type Watermark, type WatermarkSpec } f
 import { PLAYER_VIEWS, playerView, type PlayerView } from "@/lib/export-kinds.mjs";
 import { readTikTokFit, resolveTikTokFit, type TikTokFit, type TikTokFitSpec } from "./tiktok-fit";
 import { checkShowcase } from "./showcase-schema.mjs";
-import { contentFacts } from "./status-rules.mjs";
+import { contentFacts, pictureWarnings } from "./status-rules.mjs";
 
 type ContentFacts = ReturnType<typeof contentFacts>;
 import {
@@ -1221,6 +1221,27 @@ function buildShowcase(
       ...(warnings.length > 0 ? { warnings } : {}),
       ...(missing.length > 0 ? { missing } : {}),
     };
+  });
+  /* Slides with nothing to look at (pictureWarnings in status-rules.mjs).
+   * A picture that isn't added yet still counts: it's planned. */
+  const pictureProblems = pictureWarnings(
+    scenes.map((scene, index) => {
+      const authored = doc.scenes[index]?.media;
+      return {
+        theme: scene.theme,
+        picture: authored != null && authored.kind !== "none",
+        captions: scene.captions.length,
+        durationMs: scene.durationMs,
+        planned: Boolean(scene.note),
+      };
+    }),
+    { view: playerView(doc.meta.view) ?? undefined },
+  );
+  scenes.forEach((scene, index) => {
+    const problems = pictureProblems[index] ?? [];
+    if (problems.length === 0) return;
+    scene.warnings = [...(scene.warnings ?? []), ...problems];
+    for (const message of problems) warn(scene.id, message);
   });
   const lengthWarning = showcaseLengthWarning(scenes, targetMs);
   if (lengthWarning) warn("", lengthWarning);
