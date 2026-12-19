@@ -46,14 +46,15 @@ describe("localImportName", () => {
 
 describe("importProblem", () => {
   const exists = (name: string) => name === "_shared";
-  it("allows react and a file that is there", () => {
+  it("allows react, the graphics kit and a file that is there", () => {
     expect(importProblem("flow", "react", exists)).toBeUndefined();
+    expect(importProblem("flow", "studio", exists)).toBeUndefined();
     expect(importProblem("flow", "./_shared", exists)).toBeUndefined();
   });
 
   it("says what a graphic can import when it imports a package", () => {
     expect(importProblem("flow", "lodash", exists)).toBe(
-      'Graphic "flow" imports "lodash". A graphic can import only react and files in its own graphics/ folder, as "./_name".',
+      'Graphic "flow" imports "lodash". A graphic can import only react, studio and files in its own graphics/ folder, as "./_name".',
     );
     expect(importProblem("flow", "../../src/x", exists)).toContain("can import only");
   });

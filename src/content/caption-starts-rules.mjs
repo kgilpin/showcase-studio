@@ -7,6 +7,7 @@
  *                          │
  *                          ▼
  *   graphic's CSS   animation-delay: var(--caption-missing-start)
+ *   or a kit part   <Step appearAt="missing">   (src/components/graphics-kit)
  *
  * Captions go by name and not by number: with numbers, a caption inserted
  * or moved would hand its graphic's timing to a different line.
@@ -59,10 +60,18 @@ export function captionIdProblems(captions) {
   return problems;
 }
 
-/** The caption names a graphic's source times itself to. */
+/** The caption names a graphic's source times itself to: by hand, as
+ *  var(--caption-<id>-start), or through a graphics kit part's
+ *  appearAt="<id>" (also appearAt={"<id>"}). */
 export function captionStartsUsed(source) {
-  const used = source.matchAll(/var\(\s*--caption-([a-z0-9-]+)-start\b/g);
-  return [...new Set([...used].map((match) => match[1]))];
+  const patterns = [
+    /var\(\s*--caption-([a-z0-9-]+)-start\b/g,
+    /\bappearAt\s*=\s*(?:\{\s*)?(["'`])([^"'`\n]+)\1/g,
+  ];
+  const used = patterns.flatMap((pattern) =>
+    [...source.matchAll(pattern)].map((match) => match[match.length - 1]),
+  );
+  return [...new Set(used)];
 }
 
 /** A warning for each name a graphic uses that no caption in its scene
@@ -73,7 +82,8 @@ export function missingCaptionStarts({ graphic, source, captions }) {
     .filter((id) => !ids.has(id))
     .map(
       (id) =>
-        `graphic "${graphic}" waits for ${captionStartVariable(id)}, and no caption in this ` +
+        `graphic "${graphic}" waits for the caption with id ${id} ` +
+        `(${captionStartVariable(id)} or appearAt="${id}"), and no caption in this ` +
         `scene has id: ${id}, so that part appears at once. Put the id on the caption it ` +
         "belongs to, or change the graphic.",
     );

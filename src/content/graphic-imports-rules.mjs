@@ -7,6 +7,9 @@
  *   ------------------------------    -------------------------------
  *   ./_shared                         graphics/_shared.tsx, bundled in
  *   react                             the page's own React
+ *   studio                            the graphics kit: Device, Steps, Step,
+ *                                     Mark, Pointer, Picture
+ *                                     (src/components/graphics-kit)
  *   lodash, ../other, anything else   a validate warning, and the slide
  *                                     shows the error
  *
@@ -17,7 +20,7 @@
 /** The packages a graphic may import, besides files in its own
  *  graphics/ folder. The page's graphics runtime supplies each one; add
  *  a name here and its module there. */
-export const GRAPHIC_MODULES = ["react", "react/jsx-runtime", "react/jsx-dev-runtime"];
+export const GRAPHIC_MODULES = ["react", "react/jsx-runtime", "react/jsx-dev-runtime", "studio"];
 
 /* The names to tell an author, without React's own JSX helpers. */
 const PACKAGE_NAMES = GRAPHIC_MODULES.filter((name) => !name.startsWith("react/")).join(", ");
