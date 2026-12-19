@@ -34,6 +34,7 @@ import {
 import { activeSource, type ShowcaseAsset, type ShowcaseSource } from "./source";
 import { remoteGraphic } from "./graphics-runtime";
 import { captionIdProblems } from "./caption-starts-rules.mjs";
+import { isSharedGraphicFile } from "./graphic-imports-rules.mjs";
 import { looksCutOff } from "./theme-value";
 import { THEME_GROUPS, cleanTheme } from "./theme-rules.mjs";
 import { ASSET_KINDS, assetKind, mediaKindWarning, type AssetKind } from "./asset-kind";
@@ -525,11 +526,13 @@ function cutOffWarning(where: string, value: string): string {
 /* TSX-authored diagrams, one component per file in graphics/. Same
  * discovery and naming rules as assets: the key is the file name.
  * Graphics are code, not data — they are always bundled, in either
- * source mode. */
-const graphicModules = import.meta.glob("../../showcases/*/graphics/*.tsx", {
-  import: "default",
-  eager: true,
-}) as Record<string, ComponentType>;
+ * source mode. A file starting with _ holds code the graphics share
+ * (graphic-imports-rules.mjs): the bundler takes it in through their
+ * imports, and it is not a graphic itself. */
+const graphicModules = import.meta.glob(
+  ["../../showcases/*/graphics/*.tsx", "!../../showcases/*/graphics/_*.tsx"],
+  { import: "default", eager: true },
+) as Record<string, ComponentType>;
 
 type GraphicEntry = { component: ComponentType; file: string };
 
@@ -586,6 +589,14 @@ function missingGraphic(key: string, role: "graphic" | "overlay" = "graphic"): M
     message: `${role === "overlay" ? "Overlay graphic" : "Graphic"} "${key}" isn't drawn yet.`,
     file: `graphics/${key}.tsx`,
   };
+}
+
+/** The warning for a scene that names a shared file as its graphic. */
+function sharedGraphicWarning(field: string, key: string): string {
+  return (
+    `${field} names "${key}", which starts with _: that file holds code the graphics ` +
+    `share, not a graphic. Name a graphic, and import "./${key}" in it.`
+  );
 }
 
 function resolveGraphic(showcaseId: string, key: string): GraphicEntry {
@@ -655,6 +666,11 @@ function resolveMedia(
     return placeholderAsset(key);
   };
   if (media.kind === "graphic") {
+    if (isSharedGraphicFile(media.graphic)) {
+      warn(sharedGraphicWarning("media.graphic", media.graphic));
+      const stand = placeholderAsset(media.graphic, "landscape");
+      return { kind: "image", src: stand.url, file: stand.file, alt: media.alt };
+    }
     try {
       const graphic = resolveGraphic(showcaseId, media.graphic);
       return {
@@ -688,6 +704,8 @@ function resolveMedia(
   if (media.overlay !== undefined) {
     if (typeof media.overlay !== "string" || !media.overlay) {
       warn("media.overlay must be a graphic key (a file name in graphics/, without .tsx)");
+    } else if (isSharedGraphicFile(media.overlay)) {
+      warn(sharedGraphicWarning("media.overlay", media.overlay));
     } else {
       try {
         const graphic = resolveGraphic(showcaseId, media.overlay);

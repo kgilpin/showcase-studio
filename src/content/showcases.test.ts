@@ -201,6 +201,37 @@ scenes:
   });
 });
 
+describe("a shared graphics file named as a graphic", () => {
+  it("warns on the scene and draws a stand-in", async () => {
+    const showcase = await load(
+      "shared-named",
+      `
+meta: { title: Shared, description: d }
+scenes:
+  - id: flow
+    theme: console
+    media: { kind: graphic, graphic: _shared, alt: Shared }
+    captions: [{ text: Hi }]
+  - id: over
+    theme: feature
+    media: { kind: image, asset: shot, alt: Shot, overlay: _shared }
+    captions: [{ text: Hi }]
+`,
+      ["shot.png"],
+    );
+    const [flow, over] = showcase.scenes;
+    expect(flow?.media.kind).toBe("image");
+    expect(flow?.missing ?? []).toEqual([]);
+    expect(warningsFor("flow")).toContainEqual(
+      'media.graphic names "_shared", which starts with _: that file holds code the graphics share, not a graphic. Name a graphic, and import "./_shared" in it.',
+    );
+    expect(over?.media.kind === "image" && over.media.overlay).toBeFalsy();
+    expect(warningsFor("over")).toContainEqual(
+      expect.stringContaining('media.overlay names "_shared"'),
+    );
+  });
+});
+
 describe("the brand mark", () => {
   const YAML = `
 meta:
