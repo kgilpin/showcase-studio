@@ -1,8 +1,8 @@
 name: Code change
-description: One change to the code (a pull request, branch or commit), for the people who review or use it. The problem, the same case before and after, and how to check it. About 90 seconds.
+description: One change to the code (a pull request, branch or commit), for the people who need to understand and check its approach, whether or not they read code. The problem, the same case before and after, and how to check it. About 90 seconds.
 
 picker:
-  audience: the people who review the change or will use it
+  audience: the people who need to understand and check the change's approach, including people who know the product but don't read code
   goal: report
   startsFrom: [a pull request, a branch, a commit, a diff]
   destinations: [the pull request, release notes, a team channel]
@@ -20,10 +20,17 @@ meta:
 titleCheck: story
 
 guidance: |
-  A code change video shows what one change does, so a reviewer or a
-  user understands it before reading the diff. The viewer is a
-  developer. It follows one case through the change: the same input or
-  steps, before and after.
+  A code change video shows what one change does and how it goes about
+  it, so the people who have to understand and check the approach can
+  do that. Some of them know the product but don't read code. Anyone
+  who wants the diff reads it in the code review. The video follows one
+  case through the change: the same input or steps, before and after.
+
+  No code on screen. Show the product's behavior and draw the idea:
+  no diff lines, function names, file names or commands. A developer
+  audience doesn't change this. Show code only when the user asks for
+  it, or when the change is itself something a user types (an API, a
+  command, a config key).
 
   Work from the change itself: the diff, its commit messages, the issue
   it addresses, and the tests it adds or changes. Put the pull request,
@@ -37,13 +44,18 @@ guidance: |
   - problem: the issue the change addresses, as what should happen and
     what happens instead, in one sentence. Link the issue in the note,
     not on the slide.
-  - before: the case going wrong on the code before the change.
-  - change: what the code now does differently, as a few lines of the
-    diff or a simple flow. The idea of the change, not every file.
+  - before: the case going wrong before the change, as the product
+    shows it: a recording, a screenshot, or a drawn timeline of what the
+    user sees. Prefer these to a test run.
+  - change: the approach, with the picture that explains it best: a
+    simple flow, one before-and-after diagram with the changed part
+    marked, or a sketch of the screen the user sees. The idea of the
+    change, not every file.
   - after: the same case, now right. Same input, same view as before,
     so the difference is the only thing that moves.
-  - check: how to see it yourself: the test to run, the command, the
-    screen to open.
+  - check: what the tests prove, in plain words, and the steps a
+    person can take in the product to see it for themselves. Not a
+    command.
   - watch: what else the change touches, or what a reviewer should look
     at closely. When a limit applies only to some versions, say how old
     they are and whether they're still supported, so the reviewer can
@@ -56,17 +68,17 @@ guidance: |
   in order as one paragraph: they should explain the change without the
   pictures.
 
-  Code on screen is a short real excerpt of the diff, a few lines, drawn
-  as a TSX graphic with added and removed lines marked. Leave out
-  renames, formatting and moved code. Ask the user for screenshots or
-  recordings of before and after before you write captions that
-  describe them.
+  When code is on screen (the user asked, or the change is something a
+  user types), keep it to a short real excerpt, a few lines, drawn as a
+  TSX graphic with added and removed lines marked. Leave out renames,
+  formatting and moved code. Ask the user for screenshots or recordings
+  of before and after before you write captions that describe them.
 
 titles:
   good:
     - Saving a draft again should update it, but creates a copy
     - "After: saving again updates the draft"
-    - Run the drafts test to see it pass
+    - Save a draft twice, and there's still one copy
   bad:
     - Changes in this PR
     - Refactor save logic
@@ -74,10 +86,11 @@ titles:
 
 captions:
   good:
-    - "Here's the same test, run on the code before this change."
+    - "Before this change, saving a draft a second time made a copy of it."
     - "Now the second save finds the first draft and updates it, so there's just one."
   bad:
     - "One test, traced before and after the change."
+    - "Here are the lines this change adds to the save function."
     - "Fix: idempotent save."
 
 scenes:
@@ -99,14 +112,14 @@ scenes:
     theme: console
     eyebrow: before
     title: The case going wrong, before the change
-    note: One case, on the code before the change.
+    note: One case, before the change, as the product shows it.
     captions:
       - text: Say what goes wrong.
   - id: change
     theme: console
     eyebrow: the change
-    title: What the code now does differently
-    note: A few lines of the diff, or a simple flow. The idea, not every file.
+    title: What the product now does differently
+    note: The approach as a picture, a flow or a before-and-after diagram with the change marked. No code.
     captions:
       - text: Say what changed.
   - id: after
@@ -120,7 +133,7 @@ scenes:
     theme: console
     eyebrow: check it
     title: How to see it yourself
-    note: The test to run, the command, or the screen to open.
+    note: What the tests prove, in plain words, and the steps to see it in the product. No command.
     captions:
       - text: Say how to check it.
   - id: watch
