@@ -159,7 +159,7 @@ scenes:
     );
     const positions = showcase.scenes[0]!.captions.map((caption) => caption.position);
     expect(positions).toEqual(["top", "14%", undefined, undefined]);
-    expect(warningsFor("one")).toEqual([
+    expect(warningsFor("one").filter((message) => message.includes("position"))).toEqual([
       expect.stringContaining('captions[2].position "middle"'),
       expect.stringContaining('captions[3].position "95%"'),
     ]);
@@ -328,7 +328,7 @@ scenes:
     expect(about("no-such-mark").map((warning) => warning.sceneId)).toEqual([""]);
     expect(warningsFor("three")).toHaveLength(1);
     expect(warningsFor("three")[0]).toContain('"gone-too"');
-    expect(warningsFor("one")).toEqual([]);
+    expect(warningsFor("one").filter((message) => message.includes("mark"))).toEqual([]);
   });
 
   it("warns when the mark's file is not an image, and draws the wordmark alone", async () => {
@@ -649,6 +649,60 @@ scenes:
 
   it("is not an outline with no scenes", () => {
     expect(isOutline([])).toBe(false);
+  });
+});
+
+/* Slides with nothing to look at (pictureWarnings in status-rules.mjs):
+ * the loader runs the checks, so validate and the page both see them. */
+describe("slides with nothing to look at", () => {
+  const yaml = (note = "") => `
+meta:
+  title: Opening
+  description: Opens on two text cards
+scenes:
+  - id: title
+    theme: statement
+    title: Export in one step
+    captions:
+      - text: Exporting used to take four steps, and now it takes one.
+      - text: Here's what changed, and how to use it from the toolbar.
+      - text: First, a quick look at how it worked before this release.
+  - id: problem
+    theme: statement
+    title: Exporting took four steps
+${note}    captions:
+      - text: You had to pick a format, a folder, a size and then a name.
+  - id: steps
+    theme: console
+    title: The four old steps
+    media:
+      kind: image
+      asset: steps
+      alt: The four steps
+    captions:
+      - text: Here's how that plays out.
+`;
+
+  it("warns about the opening's text cards, each on its slide", async () => {
+    await load("opening", yaml(), ["steps.png"]);
+    expect(warningsFor("title")).toEqual([
+      expect.stringContaining("3 captions and nothing to look at"),
+      expect.stringMatching(/^the first picture comes at \d+\.\d s/),
+    ]);
+    expect(warningsFor("problem")).toEqual([
+      expect.stringContaining("a second statement slide in a row"),
+    ]);
+    expect(warningsFor("steps")).toEqual([]);
+  });
+
+  it("waits while a scene still has its note", async () => {
+    await load("opening", yaml("    note: The problem, in one sentence.\n"), ["steps.png"]);
+    expect(warningsFor("problem")).toEqual([]);
+    /* The title card is written, but the first picture comes after a
+     * slide still being planned, so its time isn't judged yet. */
+    expect(warningsFor("title")).toEqual([
+      expect.stringContaining("3 captions and nothing to look at"),
+    ]);
   });
 });
 

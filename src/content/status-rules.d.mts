@@ -119,3 +119,31 @@ export function showcaseStatus(
   content: ContentFacts,
   server?: Partial<ServerStatusFacts>,
 ): ShowcaseStatus;
+
+/** How far into the video the first picture should appear, in ms. */
+export const FIRST_PICTURE_BY_MS: number;
+
+/** The warnings for slides with nothing to look at, one list per scene. */
+export function pictureWarnings(
+  scenes: readonly {
+    theme: string;
+    /** Its media is something other than none. */
+    picture: boolean;
+    /** How many captions it has. */
+    captions: number;
+    durationMs: number;
+    /** It still has its note: still being planned. */
+    planned: boolean;
+  }[],
+  options?: { view?: ShowcaseView | undefined },
+): string[][];
+
+/** How many slides have no picture. A scene with a note counts only when
+ *  it's a statement slide. */
+export function slidesWithoutPicture(
+  scenes: readonly {
+    theme?: string | undefined;
+    note?: string | undefined;
+    media?: { kind: string } | undefined;
+  }[],
+): number;

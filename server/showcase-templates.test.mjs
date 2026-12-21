@@ -55,9 +55,30 @@ describe("the shipped templates", () => {
     }
   });
 
-  it("each open with a title scene", () => {
+  /* The opening shows the subject: a picture with the title above it,
+   * not a text card (server/showcase-guide.md, "Opening"). */
+  it("each open on a picture of the subject, with the title", () => {
     for (const t of listTemplates(library).templates) {
-      expect(t.scenes[0]).toMatchObject({ id: "title", theme: "statement" });
+      expect(t.scenes[0]?.id).toBe("title");
+      expect(["console", "feature"]).toContain(t.scenes[0]?.theme);
+    }
+  });
+
+  it("never put two statement slides in a row, or a problem card on its own", () => {
+    for (const t of listTemplates(library).templates) {
+      t.scenes.forEach((scene, index) => {
+        if (scene.theme !== "statement") return;
+        expect(t.scenes[index - 1]?.theme, `${t.id}: ${scene.id}`).not.toBe("statement");
+        expect(scene.id, t.id).not.toBe("problem");
+      });
+    }
+  });
+
+  it("end on a card with one caption", () => {
+    for (const t of listTemplates(library).templates) {
+      const last = t.scenes.at(-1);
+      expect(last?.theme, t.id).toBe("statement");
+      expect(last?.captions, t.id).toHaveLength(1);
     }
   });
 

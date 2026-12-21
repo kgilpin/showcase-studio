@@ -421,8 +421,8 @@ Before you write anything for a new showcase:
        Question                                         Skip it when
        Is there text the video has to follow?           the user already gave it (a screenshot of a
        (a website section, release notes)               website section counts): read its points back
-       Should it open with the problem, or just say     the template has no problem scene
-       what each feature does?
+       Should it say the problem first, or just say     the template's guidance already says
+       what each feature does?                          (every template but feature-explainer)
        Which showcase should it match?                  the library has no other showcase
 
    For the last one, look at the library's showcases yourself first, and offer the ones with the same view and about the same length, plus "none". Before you write the outline, read the one the user picks: how many scenes it has, how much each scene explains, and what its pictures look like.
@@ -454,7 +454,7 @@ An outline is an ordinary showcase.yaml. Each scene has only:
 - eyebrow (the section the scene belongs to, or for a worked example the step in the case; the template's starting scenes show which)
 - note: one line on what the scene shows and why it is there. Describe the picture concretely enough to disagree with: "a prompt asking to update the video, then one of three scenes marked updated", not "point 2". The user reviews the picture through this line; a vague note lets a wrong picture through to the build.
 
-No captions and no media. The linter doesn't warn about a scene with no captions or media, so validate stays clean, and the script page marks the showcase "Outline, waiting for your review" until a scene has either.
+No captions and no media. The linter doesn't warn about a scene with no captions or media, and its checks for slides with nothing to look at wait while a scene has its note, so validate stays clean, and the script page marks the showcase "Outline, waiting for your review" until a scene has either.
 
 Put what you worked out from the repository in meta.notes, so the user can catch a wrong reading before anything is built:
 - what exists already, and what is different about this feature
@@ -481,8 +481,27 @@ When meta.audience is set, write for those people, even where that changes a def
 meta.goal says what the video has to do: persuade the viewer to want it, explain what features do, teach a task step by step, or report a problem or change in the code. Keep each scene to that job.
 
 Opening
-- Open with a title scene: a statement slide with the name of the product, feature, task, issue or change, and one line on what it does. Add one when the template has none.
-- Then the background a newcomer needs before the feature makes sense: the problem, and where the feature fits. Leave the problem out when the template has no problem scene, or the user said the video explains rather than persuades.
+- Every slide carries something. Before you keep a slide, say what it shows that the next slide doesn't. If the answer is "nothing", put its one sentence in the next slide's first caption and delete it.
+- Open on the subject, shown: a picture of the thing the video is about (the screen, the object, the place in the product where the feature lives), with the title above it. The title names the product, feature, task, issue or change. The first caption names it; the second says what the video will show. A viewer who has never seen it learns what it looks like in the first five seconds. Add this slide when the template has none.
+- A bare title card (a statement slide with no picture) is the exception. Use one only when there is nothing to show yet, and keep it to one caption and a few seconds. For App Store screenshots and other stills, a title card is still right.
+- The problem has no card of its own. It is the first caption of the slide that shows it going wrong: "Here's the problem: …". Keep a separate problem slide only when the problem needs its own picture, and then give it one. Leave the problem out when the template's guidance says to, or the user said the video explains rather than persuades.
+- The background a newcomer needs (where the feature fits) goes in the captions of the first pictures, not on a text slide.
+- End cards follow the same rule. An end card carries a name or a link (a cta), with one caption. If there's no name or link to show, delete it and let the last picture slide end the video ("That's it.").
+
+    Before                                              After
+    1  Title card, 3 captions, about 20 s               1  The screen, with the title above it, 2 captions
+    2  Problem card, 3 captions, about 20 s             2  The problem, drawn: "Here's the problem: …"
+    3  The problem, drawn: "Here's how that plays out"
+    First picture at about 40 s                         First picture at 0 s
+
+- validate warns about slides with nothing to look at:
+
+    Warning                                    What to do
+    "3 captions and nothing to look at"        give the slide a picture, or move its lines to a slide that has one
+    "a second statement slide in a row"        show something on one of them, or fold this one's line into the next slide
+    "the first picture comes at 24.0 s"        open on a picture of the subject, within the first 10 s (not checked for App Store screenshots)
+
+  A scene that still has its note is being planned, so these checks wait until its note is gone. The Script page counts the slides with no picture at the top ("9 slides, 2 with no picture"), so the user sees them before anything is built.
 
 Plain facts
 - State facts plainly, for a technical viewer. No teasers: no questions to the viewer ("Ever lost a receipt?"), no "what if", and no holding back the name or the point for a reveal.

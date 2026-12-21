@@ -31,9 +31,10 @@ guidance: |
   or a number: if the issue doesn't say how to see the problem, ask the
   user, or show only what is known.
 
-  - title: the issue in one plain sentence (what should happen and what
-    happens instead, and in which part of the product), on a statement
-    slide.
+  - title: a picture of the part of the product where the issue shows,
+    with a short name for the issue above it. The first caption says
+    what should happen and what happens instead; the second says what
+    the video will show.
   - symptom: what goes wrong, as the person who hit it saw it. One
     concrete case, with its real numbers or messages in the picture.
   - reproduce: the steps that show it, exactly as someone would do
@@ -45,10 +46,11 @@ guidance: |
   - cause: where it goes wrong, as a simple flow or diagram with the
     step that fails marked. Not code. Only what is known: if the cause
     isn't found yet, say what has been ruled out, or delete the scene.
-  - impact: who it hits and how often. Delete it if the issue doesn't
-    say.
+  - impact: who it hits and how often, as a picture: the count, the
+    chart, the list of reports. Delete it if the issue doesn't say, or
+    if it's one sentence: then it fits in the ask slide's first caption.
   - ask: what a fix needs to do, and where to pick it up (the issue
-    link, a cta).
+    link, a cta). One caption.
 
   Titles are a few words that tell the viewer which part of the problem
   they are looking at: "Duplicate drafts", "How to see it", "Where it
@@ -83,12 +85,13 @@ captions:
 
 scenes:
   - id: title
-    theme: statement
+    theme: console
     eyebrow: title
     title: The issue, in a few words
-    note: The title scene, with what goes wrong and where, in one line. The issue's number can go in a support line.
+    note: A picture of the part of the product where the issue shows, with a short name for the issue as the title. Two captions. The issue's number goes in meta.notes.
     captions:
-      - text: Say the issue in one plain sentence.
+      - text: Say the issue, and where it shows.
+      - text: Say what the video will show.
   - id: symptom
     theme: console
     eyebrow: the symptom
@@ -118,16 +121,16 @@ scenes:
     captions:
       - text: Say where it goes wrong.
   - id: impact
-    theme: statement
+    theme: console
     eyebrow: who it hits
     title: Who it hits
-    note: Delete it if the issue doesn't say.
+    note: The numbers in a picture (a count, a chart, the list of reports). Delete it if the issue doesn't say, or if one sentence covers it; then say it in the ask slide's first caption.
     captions:
       - text: Say who it hits.
   - id: ask
     theme: statement
     eyebrow: the fix
     title: What a fix needs to do
-    note: What a fix must do, and the issue link as a cta.
+    note: What a fix must do, and the issue link as a cta. One caption.
     captions:
       - text: Say what a fix needs, and where to pick it up.

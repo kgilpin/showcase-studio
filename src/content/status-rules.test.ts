@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { checkHome, contentFacts, showcaseStatus } from "./status-rules.mjs";
+import {
+  checkHome,
+  contentFacts,
+  pictureWarnings,
+  showcaseStatus,
+  slidesWithoutPicture,
+} from "./status-rules.mjs";
 import { showcaseLengthWarning } from "./timing.mjs";
 
 const scene = (id: string, over: Record<string, unknown> = {}) => ({
@@ -248,5 +254,88 @@ describe("the Cover step", () => {
     expect(cover("embed", { youtube43: { headline: "Jump gates" } })).toMatchObject({
       state: "ok",
     });
+  });
+});
+
+describe("pictureWarnings", () => {
+  const slide = (over: Record<string, unknown> = {}) => ({
+    theme: "console",
+    picture: true,
+    captions: 1,
+    durationMs: 4000,
+    planned: false,
+    ...over,
+  });
+  const card = (over: Record<string, unknown> = {}) =>
+    slide({ theme: "statement", picture: false, ...over });
+
+  it("is quiet when the video opens on a picture", () => {
+    expect(pictureWarnings([slide(), card(), slide(), card()])).toEqual([[], [], [], []]);
+  });
+
+  it("warns about a slide with no picture and more than one caption", () => {
+    const [, second] = pictureWarnings([slide(), card({ captions: 3 })]);
+    expect(second).toEqual([expect.stringContaining("3 captions and nothing to look at")]);
+    /* One line on a title card is fine; so are captions over a picture. */
+    expect(pictureWarnings([card(), slide({ captions: 4 })])).toEqual([[], []]);
+  });
+
+  it("warns about a statement slide right after another", () => {
+    const warnings = pictureWarnings([slide(), card(), card({ picture: true })]);
+    expect(warnings[1]).toEqual([]);
+    expect(warnings[2]).toEqual([expect.stringContaining("a second statement slide in a row")]);
+  });
+
+  it("warns on the first slide when the first picture comes late", () => {
+    const warnings = pictureWarnings([
+      card({ durationMs: 6000 }),
+      card({ durationMs: 6000 }),
+      slide(),
+    ]);
+    expect(warnings[0]).toEqual([expect.stringContaining("the first picture comes at 12.0 s")]);
+    /* Ten seconds in is still in time. */
+    expect(pictureWarnings([card({ durationMs: 10000 }), slide()])[0]).toEqual([]);
+  });
+
+  it("warns when no slide has a picture", () => {
+    const [first] = pictureWarnings([
+      card({ durationMs: 8000 }),
+      slide({ picture: false, durationMs: 8000 }),
+    ]);
+    expect(first).toEqual([expect.stringContaining("no slide has a picture")]);
+  });
+
+  it("leaves the first picture's time alone for App Store screenshots", () => {
+    const scenes = [card({ durationMs: 20000 }), slide()];
+    expect(pictureWarnings(scenes, { view: "screens" })[0]).toEqual([]);
+    expect(pictureWarnings(scenes, { view: "embed" })[0]).toHaveLength(1);
+  });
+
+  it("leaves scenes that still have their note alone: they're being planned", () => {
+    const scenes = [
+      card({ planned: true, durationMs: 20000 }),
+      card({ planned: true, captions: 2 }),
+      slide({ planned: true }),
+    ];
+    expect(pictureWarnings(scenes)).toEqual([[], [], []]);
+  });
+});
+
+describe("slidesWithoutPicture", () => {
+  it("counts the slides with no picture", () => {
+    const scenes = [
+      { theme: "statement", media: { kind: "none" } },
+      { theme: "console", media: { kind: "none" } },
+      { theme: "console", media: { kind: "image" } },
+    ];
+    expect(slidesWithoutPicture(scenes)).toBe(2);
+  });
+
+  it("counts a scene still being planned only when it's a statement slide", () => {
+    const scenes = [
+      { theme: "statement", note: "The title.", media: { kind: "none" } },
+      { theme: "console", note: "The screen.", media: { kind: "none" } },
+    ];
+    expect(slidesWithoutPicture(scenes)).toBe(1);
   });
 });

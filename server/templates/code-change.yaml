@@ -39,11 +39,14 @@ guidance: |
   adds when there is one. Never invent a result: before and after come
   from real runs, or the user's recordings of them.
 
-  - title: what the change does, in one plain sentence, on a statement
-    slide.
-  - problem: the issue the change addresses, as what should happen and
-    what happens instead, in one sentence. Link the issue in the note,
-    not on the slide.
+  - title: a picture of where the change shows (the screen, the output,
+    or the part of the program it changes), with a short title above it
+    naming the change. The first caption says what the change does, in
+    one plain sentence; the second says what the video will show.
+  - The issue the change addresses has no slide of its own. Say it in
+    the first caption of the slide that shows it going wrong ("Here's
+    the problem: ..."), as what should happen and what happens instead.
+    Link the issue in meta.notes, not on a slide.
   - before: the case going wrong before the change, as the product
     shows it: a recording, a screenshot, or a drawn timeline of what the
     user sees. When the case is something a user does, show the screens
@@ -64,7 +67,8 @@ guidance: |
     at closely. When a limit applies only to some versions, say how old
     they are and whether they're still supported, so the reviewer can
     judge whether it matters. Delete it if there is nothing.
-  - end: the pull request, branch or commit, and the issue it closes.
+  - end: the pull request, branch or commit, and the issue it closes, as
+    a cta. One caption.
 
   Titles are a few words that tell the viewer which part of the change
   they are looking at: "Duplicate drafts", "Before", "After", "How to
@@ -101,19 +105,13 @@ captions:
 
 scenes:
   - id: title
-    theme: statement
+    theme: console
     eyebrow: title
     title: What the change does, in a few words
-    note: The title scene, with what the change does, in one line. The pull request or branch can go in a support line.
+    note: A picture of where the change shows (the screen, the output, the part of the program), with a short title naming the change. Two captions. The problem has no slide of its own; it is the first caption of the before slide.
     captions:
-      - text: Say what the change does, in one plain sentence.
-  - id: problem
-    theme: statement
-    eyebrow: the problem
-    title: The problem, in a few words
-    note: The issue it addresses, in one sentence. The issue link goes here, in the note.
-    captions:
-      - text: Say the problem in one sentence.
+      - text: Say what the change does, and where it shows.
+      - text: Say what the video will show.
   - id: before
     theme: console
     eyebrow: before
@@ -153,6 +151,6 @@ scenes:
     theme: statement
     eyebrow: the end
     title: The pull request
-    note: The pull request, branch or commit, and the issue it closes. Add a cta.
+    note: The pull request, branch or commit, and the issue it closes, as a cta. One caption. With no link to show, delete it and let the last picture slide end the video.
     captions:
       - text: Say where to find the change.
