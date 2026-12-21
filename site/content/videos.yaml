@@ -34,20 +34,29 @@ lede: Each of these was made with Showcase Studio, from a showcase in its own re
 #   date      the day it went up on YouTube, as YYYY-MM-DD: its date in
 #             the feed and on the page
 videos:
+  - id: custom-graphics-and-animations
+    youtube: mDsHr_uMH5s
+    title: Custom graphics and animations
+    text: >-
+      Ask for a diagram, a chart or an animation, and Showcase Studio draws it
+      into your video, in your video's own colors and fonts, timed to the
+      narration.
+    length: "0:36"
+    date: 2026-12-09
   - id: built-on-your-code
-    youtube: 5XDIViSceUM
+    youtube: sRie6FNMSUo
     title: Built on your code
     text: >-
       Showcase Studio makes your product video in your repository. It reads
       your code to get your features right, updates only the scenes that
       change, and saves every version to git.
-    length: "0:57"
-    date: 2026-12-02
+    length: "0:43"
+    date: 2026-12-09
   - id: covers
-    youtube: ePFLpARajfE
+    youtube: 2fFklQPDV2g
     title: Covers
     text: >-
       Before your video plays, people see its cover. The Cover page makes
       one for TikTok, Instagram, YouTube Shorts and YouTube.
-    length: "0:50"
-    date: 2026-11-17
+    length: "0:41"
+    date: 2026-12-09

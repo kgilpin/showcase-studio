@@ -23,6 +23,7 @@ import { hasLibrarySettings, isShowcaseFolder, libraryProblem } from "./library-
 
 export const EXPORT_KINDS = [
   "screens",
+  "screens-43",
   "script",
   "video",
   "video-draft",

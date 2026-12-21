@@ -8,7 +8,7 @@ picker:
   destinations: [the pull request, release notes, a team channel]
   notFor:
     - a problem with no fix yet (code-issue)
-    - new features shown to customers (feature-tour or feature-explainer)
+    - new features shown to customers (feature-explainer)
   examples:
     - "Make a video of this PR for the reviewers"
     - "Explain what this branch changes"
@@ -45,7 +45,9 @@ guidance: |
   - check: how to see it yourself: the test to run, the command, the
     screen to open.
   - watch: what else the change touches, or what a reviewer should look
-    at closely. Delete it if there is nothing.
+    at closely. When a limit applies only to some versions, say how old
+    they are and whether they're still supported, so the reviewer can
+    judge whether it matters. Delete it if there is nothing.
   - end: the pull request, branch or commit, and the issue it closes.
 
   Titles are claims about this change, written as sentences: "Saving a

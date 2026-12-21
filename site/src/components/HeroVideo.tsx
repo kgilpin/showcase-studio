@@ -3,28 +3,20 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { HOME } from "../content";
 
 /* The hero video, with a small control bar: play/pause, a scrubber and
- * sound. The bar fades in on hover or tap and stays while the video is
- * paused. There is no full screen: browsers show it landscape, which
- * shrinks a 9:16 video to a strip in the middle.
- *
- *   muted      plays on its own and loops, as browsers allow only muted
- *              video to autoplay
- *   sound on   the first time, it starts over so the opening is heard;
- *              after that the sound button only mutes and unmutes. It
- *              stops at the end with a Replay button instead of looping.
- *   off screen pauses, and plays again when it comes back if it was
- *              playing when it left
- *
- * A reader who asked for less motion gets the poster and a play button. */
+ * sound. It never plays on its own: it shows the poster and a Play
+ * button, and plays with sound when pressed. The bar fades in on hover or
+ * tap and stays while the video is paused. It stops at the end with a
+ * Replay button. Scrolled off screen, it pauses, and plays again when it
+ * comes back if it was playing when it left. There is no full screen:
+ * browsers show it landscape, which shrinks a 9:16 video to a strip in
+ * the middle. */
 export function HeroVideo() {
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(false);
   const [ended, setEnded] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  // The first unmute starts over; later ones don't.
-  const [heard, setHeard] = useState(false);
   // Shown for a few seconds after a tap, for screens with no hover.
   const [shown, setShown] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -32,28 +24,23 @@ export function HeroVideo() {
   // only a click with a mouse plays or pauses.
   const lastPointer = useRef("mouse");
 
-  // Play while on screen. Autoplay starts here too, not with the autoplay
-  // attribute: React leaves the muted attribute out of server-rendered
-  // HTML, and on a phone the video starts below the fold, so it should
-  // start when it is scrolled to. Coming back on screen resumes only what
-  // was waiting to play or what leaving the screen paused, never what the
-  // reader paused.
+  // Pause when scrolled off screen, and play again on the way back only
+  // if leaving the screen is what paused it, never what the reader paused.
   useEffect(() => {
     const v = video.current;
     if (!v) return;
-    v.muted = true;
     // The prerendered video may have loaded its length before hydration,
     // when nothing was listening for it.
     if (v.duration) setDuration(v.duration);
-    let waiting = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let pausedOffScreen = false;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry) return;
         if (!entry.isIntersecting && !v.paused) {
           v.pause();
-          waiting = true;
-        } else if (entry.isIntersecting && waiting) {
-          waiting = false;
+          pausedOffScreen = true;
+        } else if (entry.isIntersecting && pausedOffScreen) {
+          pausedOffScreen = false;
           void v.play().catch(() => {});
         }
       },
@@ -87,11 +74,6 @@ export function HeroVideo() {
     const v = video.current;
     if (!v) return;
     v.muted = !v.muted;
-    if (!v.muted && !heard) {
-      setHeard(true);
-      v.currentTime = 0;
-      void v.play();
-    }
     setMuted(v.muted);
   }
 
@@ -125,8 +107,6 @@ export function HeroVideo() {
           ref={video}
           src="/media/hero.mp4"
           poster="/media/hero.jpg"
-          muted
-          loop={muted}
           playsInline
           preload="metadata"
           aria-label={HOME.hero.video.label}
@@ -140,12 +120,6 @@ export function HeroVideo() {
           onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
           onClick={() => lastPointer.current === "mouse" && playPause()}
         />
-
-        {muted && !heard && (
-          <button className="sound" type="button" onClick={toggleSound}>
-            Sound on
-          </button>
-        )}
 
         {!playing && (
           <button

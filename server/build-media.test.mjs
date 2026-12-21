@@ -315,6 +315,45 @@ describe("buildMedia", () => {
     expect(flat[7].startMs).toBe(7500);
   }, 120_000);
 
+  it("spells the words file as the captions, not as whisper heard them", async () => {
+    /* Whisper heard "for" and "sex"; the captions say what was said. */
+    const heard = [
+      [" one", 0],
+      [" two", 1000],
+      [" three", 2000],
+      [" for", 3000],
+      [" five", 4000],
+      [" sex", 5000],
+      [" seven", 6000],
+      [" eight", 8500],
+    ].map(([text, startMs]) => ({ text, startMs, endMs: startMs + 900 }));
+    writeFileSync(
+      path.join(assets(), "take.transcript.json"),
+      transcriptJson({
+        source: "take.mp4",
+        corrections: [],
+        segments: [{ text: "", startMs: 0, endMs: 10_000, words: heard }],
+      }),
+    );
+    const result = await build();
+    expect(result.built).toContain("pitch-voiceover.words.json");
+    const words = JSON.parse(
+      readFileSync(path.join(assets(), "pitch-voiceover.words.json"), "utf8"),
+    );
+    const flat = words.segments.flatMap((s) => s.words);
+    expect(flat.map((w) => w.text.trim())).toEqual([
+      "one",
+      "two",
+      "three",
+      "four",
+      "five",
+      "six",
+      "seven",
+      "eight",
+    ]);
+    expect(flat[3].startMs).toBe(3000);
+  }, 120_000);
+
   it("refuses a showcase with no cut list", async () => {
     const plain = path.join(library, "plain");
     mkdirSync(plain, { recursive: true });

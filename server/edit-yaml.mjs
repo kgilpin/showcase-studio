@@ -149,6 +149,9 @@ const SCENE_FIELDS = {
    * pitch (server/build-plan.mjs): {from, to}, a list of them, {silence},
    * or {audio, video}, plus clip: true|false. */
   take: { kind: "take", removable: true },
+  /* This scene's own synthesized voice, over meta.voiceover's: one voice
+   * block, polly or elevenlabs (server/voiceover.mjs). */
+  voiceover: { kind: "schema", removable: true },
 };
 
 const META_FIELDS = {
@@ -217,6 +220,8 @@ const CAPTION_FIELDS = {
   durationMs: { kind: "duration", removable: true },
   position: { kind: "captionPosition", removable: true },
   id: { kind: "captionId", removable: true },
+  /* This line's own synthesized voice, over its scene's. */
+  voiceover: { kind: "schema", removable: true },
 };
 
 /** The whitelists, for the test that holds them to the schema
@@ -369,9 +374,20 @@ function checkFieldValue(fields, where, name, value) {
     case "schema": {
       /* Checked against the field's own schema entry: a recorded pitch's
        * source, meta.theme. */
-      const path = where === "scene" ? ["scenes", 0, name] : [where, name];
+      const path =
+        where === "scene"
+          ? ["scenes", 0, name]
+          : where === "caption"
+            ? ["scenes", 0, "captions", 0, name]
+            : [where, name];
       const problem = checkField(path, value)[0];
-      if (problem) throw new Error(problem.message.replace(/^scenes\[0\]/, "scene"));
+      if (problem) {
+        throw new Error(
+          problem.message
+            .replace(/^scenes\[0\]\.captions\[0\]/, "caption")
+            .replace(/^scenes\[0\]/, "scene"),
+        );
+      }
       return { value };
     }
     case "media": {

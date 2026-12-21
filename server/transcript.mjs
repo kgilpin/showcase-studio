@@ -23,6 +23,11 @@
  *                                      into one word with this text
  *               {at, start, end}       put the word back where it is said
  *
+ *             Whisper's times move a little when it hears the recording
+ *             again, so a correction also finds its word near `at` by
+ *             the spelling whisper gave it (`heard`, which the studio
+ *             fills in), and each save keys it to the word's new start.
+ *
  * A showcase's karaoke/reveal words file (assets/<soundtrack>.words.json)
  * is derived from this by sliceTranscript — never written by hand. */
 
@@ -81,60 +86,125 @@ function respell(text, replacement) {
   return `${lead}${replacement}${trail}`;
 }
 
+/* How far from its `at` a correction's word may have moved when whisper
+ * hears the recording again (a new whisper, a re-encoded recording), and
+ * still be found by its spelling. A retime with nothing to spell by is
+ * only looked for this close. */
+export const CORRECTION_NEAR_MS = 1000;
+const RETIME_NEAR_MS = 300;
+
+/** A word's letters and digits, lower-cased: how a correction recognises
+ *  its word when the start time has moved. */
+const spellingKey = (text) =>
+  String(text ?? "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, "");
+
+/** The word a correction is for: the one starting at its `at`, else the
+ *  nearest one within CORRECTION_NEAR_MS spelled the way whisper heard it
+ *  when the correction was made (`heard`), or already spelled the way the
+ *  correction spells it. -1 when there is none. `taken` holds the words
+ *  another correction of the same kind already claimed. */
+function findCorrected(flat, correction, taken) {
+  const exact = flat.findIndex((word, i) => !taken.has(i) && word.startMs === correction.at);
+  if (exact >= 0) return exact;
+  const heard = correction.heard != null ? spellingKey(correction.heard) : undefined;
+  const spelled = correction.text != null ? spellingKey(correction.text) : undefined;
+  let found = -1;
+  let nearest = Infinity;
+  flat.forEach((word, i) => {
+    if (taken.has(i)) return;
+    const distance = Math.abs(word.startMs - correction.at);
+    if (distance > CORRECTION_NEAR_MS || distance >= nearest) return;
+    const key = spellingKey(word.text);
+    const fits =
+      key === heard ||
+      key === spelled ||
+      (heard == null && spelled == null && distance <= RETIME_NEAR_MS);
+    if (fits) {
+      found = i;
+      nearest = distance;
+    }
+  });
+  return found;
+}
+
+/** The last word a merge swallows: the one starting at its `through`,
+ *  else the one nearest to it once moved as far as the merge's first
+ *  word moved. `i` is that first word. */
+function throughWord(raw, i, correction) {
+  const target = correction.through + (raw[i].startMs - correction.at);
+  let last = i;
+  let nearest = Infinity;
+  for (let j = i + 1; j < raw.length; j += 1) {
+    if (raw[j].startMs === correction.through) return j;
+    const distance = Math.abs(raw[j].startMs - target);
+    if (distance <= CORRECTION_NEAR_MS && distance < nearest) {
+      last = j;
+      nearest = distance;
+    }
+  }
+  return last;
+}
+
 /** Applies a correction list to merged segments (a copy — the input is
- *  left alone). Returns {segments, applied, missed}: `missed` lists the
- *  corrections whose `at` matched no word, which is what a re-transcribe
- *  that shifted its timings looks like. */
+ *  left alone). Returns {segments, applied, missed, corrections}:
+ *
+ *    missed       the corrections that found no word
+ *    corrections  the list again, each found one keyed to where its word
+ *                 is now (`at`, and `through` moved with it) and carrying
+ *                 `heard`, whisper's spelling of it, so the next
+ *                 re-transcribe can find it even if its time moves
+ *
+ *  A correction finds its word by start time first. When whisper hears
+ *  the recording again its times can move a little, so a word near `at`
+ *  spelled the way whisper heard it before counts too (findCorrected). */
 export function applyCorrections(segments, corrections = []) {
   const list = (corrections ?? []).filter((c) => c && typeof c.at === "number");
   const out = (segments ?? []).map((segment) => ({
     ...segment,
     words: (segment.words ?? []).map((word) => ({ ...word })),
   }));
-  const seen = new Set();
-
-  /* Spelling and merges first: neither moves a word's start, so the
-   * retimes below still find their words by the same key. */
-  const byStart = new Map(list.filter((c) => c.text != null).map((c) => [c.at, c]));
-  for (const segment of out) {
-    const words = [];
-    let absorbUntil;
-    for (const word of segment.words) {
-      if (absorbUntil != null) {
-        if (word.startMs <= absorbUntil) {
-          words[words.length - 1].endMs = word.endMs;
-          continue;
-        }
-        absorbUntil = undefined;
-      }
-      const fix = byStart.get(word.startMs);
-      if (fix) {
-        seen.add(fix);
-        word.text = respell(word.text, fix.text);
-        if (typeof fix.through === "number") absorbUntil = fix.through;
-      }
-      words.push(word);
-    }
-    segment.words = words;
+  const flat = out.flatMap((segment) => segment.words);
+  const raw = flat.map((word) => ({ text: word.text, startMs: word.startMs }));
+  const found = new Map();
+  const claimed = { text: new Set(), time: new Set() };
+  for (const correction of list) {
+    const kind = correction.text != null ? "text" : "time";
+    const i = findCorrected(raw, correction, claimed[kind]);
+    if (i < 0) continue;
+    claimed[kind].add(i);
+    found.set(correction, i);
   }
 
-  const times = new Map(list.filter((c) => typeof c.start === "number").map((c) => [c.at, c]));
-  for (const segment of out) {
-    let touched = false;
-    for (const word of segment.words) {
-      const retime = times.get(word.startMs);
-      if (!retime) continue;
-      seen.add(retime);
-      word.startMs = retime.start;
-      word.endMs = typeof retime.end === "number" ? retime.end : retime.start;
-      touched = true;
+  /* Spelling and merges first, by the words found above. */
+  const absorbed = new Set();
+  for (const [correction, i] of found) {
+    if (correction.text == null) continue;
+    const word = flat[i];
+    word.text = respell(word.text, correction.text);
+    if (typeof correction.through !== "number") continue;
+    const last = throughWord(raw, i, correction);
+    for (let j = i + 1; j <= last; j += 1) {
+      word.endMs = Math.max(word.endMs, flat[j].endMs);
+      absorbed.add(flat[j]);
     }
+  }
+  for (const [correction, i] of found) {
+    if (typeof correction.start !== "number") continue;
+    flat[i].startMs = correction.start;
+    flat[i].endMs = typeof correction.end === "number" ? correction.end : correction.start;
+    flat[i].retimed = true;
+  }
+  for (const segment of out) {
+    segment.words = segment.words.filter((word) => !absorbed.has(word));
     /* A retimed word can fall outside the segment whisper gave it; pull
      * the segment's own bounds back onto its words. */
-    if (touched && segment.words.length > 0) {
+    if (segment.words.some((word) => word.retimed)) {
       segment.startMs = Math.min(...segment.words.map((w) => w.startMs));
       segment.endMs = Math.max(...segment.words.map((w) => w.endMs));
     }
+    for (const word of segment.words) delete word.retimed;
     segment.text = segment.words
       .map((w) => w.text)
       .join("")
@@ -143,8 +213,23 @@ export function applyCorrections(segments, corrections = []) {
 
   return {
     segments: out,
-    applied: seen.size,
-    missed: list.filter((c) => !seen.has(c)),
+    applied: found.size,
+    missed: list.filter((c) => !found.has(c)),
+    corrections: (corrections ?? []).map((correction) => {
+      const i = found.get(correction);
+      if (i == null) return correction;
+      const heard = bareWord(raw[i].text);
+      return {
+        ...correction,
+        at: raw[i].startMs,
+        ...(typeof correction.through === "number"
+          ? { through: raw[throughWord(raw, i, correction)].startMs }
+          : {}),
+        ...(correction.heard == null && heard && spellingKey(heard) !== spellingKey(correction.text)
+          ? { heard }
+          : {}),
+      };
+    }),
   };
 }
 
@@ -183,7 +268,8 @@ export function carryCorrections(previous, freshSegments) {
       /* Keep the bare word — respell() puts the spacing and punctuation
        * back when it is applied. */
       const text = bareWord(word.text);
-      if (text && bareWord(before)) kept.push({ at: word.startMs, text });
+      const heard = bareWord(before);
+      if (text && heard) kept.push({ at: word.startMs, text, heard });
     }
   }
   return kept;
@@ -204,12 +290,17 @@ export function transcriptWords(doc) {
  *
  *  This is how a derived cut gets karaoke captions without a second
  *  transcription: the words come from the master recording's transcript,
- *  which is the one that heard the whole take. */
-export function sliceTranscript(doc, cuts, { speed = 1 } = {}) {
-  const words = transcriptWords(doc);
+ *  which is the one that heard the whole take.
+ *
+ *  `wordsOf(cut)` can give a cut its own words, on the recording's
+ *  timeline (the build gives the caption words aligned to the audio);
+ *  undefined from it means the transcript's words. */
+export function sliceTranscript(doc, cuts, { speed = 1, wordsOf } = {}) {
+  const transcript = transcriptWords(doc);
   const segments = [];
   let offsetMs = 0;
   for (const cut of cuts ?? []) {
+    const words = wordsOf?.(cut) ?? transcript;
     const spans = cut.spans ?? [];
     const out = [];
     let spanOffsetMs = offsetMs;
@@ -272,8 +363,14 @@ export function saveTranscript(recordingPath, segments) {
     }
   }
   const merged = mergeWhisperWords(segments);
-  const corrections = carryCorrections(previous, merged);
-  const { segments: corrected, applied, missed } = applyCorrections(merged, corrections);
+  /* Each correction is written back keyed to where its word is now, so
+   * the file stays in step with the transcript it sits beside. */
+  const {
+    segments: corrected,
+    applied,
+    missed,
+    corrections,
+  } = applyCorrections(merged, carryCorrections(previous, merged));
   writeFileSync(
     file,
     transcriptJson({

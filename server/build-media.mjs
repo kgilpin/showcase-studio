@@ -20,6 +20,12 @@
  * that made it in <library>/.studio/build/<showcase>.json, and an output
  * whose fingerprint still matches is left alone.
  *
+ * A recording can be given another voice: with
+ * meta.voiceover.elevenlabs.voiceChanger, the joined voiceover goes
+ * through ElevenLabs' Voice Changer (voice-changer.mjs) on its way to
+ * assets/<voiceover>.mp3. Its timing is the recording's, so nothing else
+ * changes.
+ *
  * planRecording is the build's first half on its own: the cut list read,
  * the recording found, every output's name and fingerprint.
  * recordingStatus compares that plan with the manifest to say what a
@@ -39,17 +45,45 @@ import path from "node:path";
 import { parse } from "yaml";
 import { clipFileName, readBuildPlan, spanSeconds } from "./build-plan.mjs";
 import { TONEMAP_HLG, measureLoudness, mediaDuration, runFfmpeg } from "./ffmpeg.mjs";
+import { alignCut, detectSilences } from "./align-words.mjs";
 import { applySceneEditsToFolder } from "./scene-edit.mjs";
+import { changeVoice, readVoiceChanger } from "./voice-changer.mjs";
+import { resolveElevenLabs } from "./voiceover.mjs";
 import {
   applyCorrections,
   sliceTranscript,
   transcriptFileName,
   transcriptJson,
+  transcriptWords,
 } from "./transcript.mjs";
 
 /* Bumped when a recipe changes in a way that makes old outputs wrong, so
  * the next build redoes them. */
 const RECIPE_VERSION = 1;
+
+/* Bumped when the way caption words are timed changes, so the words
+ * file is made again and nothing else is. */
+const WORDS_RECIPE = 2;
+
+/* A recording's pauses, kept for as long as the studio runs: editing a
+ * caption remakes the words file, and that shouldn't decode the whole
+ * recording again. Keyed by the file's identity, so a new recording is
+ * measured afresh. */
+const silencesCache = new Map();
+
+async function recordingSilences(file, options) {
+  const key = JSON.stringify({ path: file, ...stamp(file) });
+  if (!silencesCache.has(key)) silencesCache.set(key, await detectSilences(file, options));
+  return silencesCache.get(key);
+}
+
+/** A scene's caption lines, in order — what is said in its take. */
+function captionLines(doc, sceneId) {
+  const scene = (doc?.scenes ?? []).find((s) => s?.id === sceneId);
+  return (scene?.captions ?? [])
+    .map((caption) => (typeof caption === "string" ? caption : caption?.text))
+    .filter((text) => typeof text === "string" && text.trim());
+}
 
 const MANIFEST_DIR = path.join(".studio", "build");
 
@@ -124,8 +158,9 @@ function writeManifest(showcasesDir, showcaseId, outputs, pins) {
 async function intoPlace(target, write) {
   const partial = `${target}.partial`;
   try {
-    await write(partial);
+    const result = await write(partial);
     renameSync(partial, target);
+    return result;
   } catch (error) {
     if (existsSync(partial)) unlinkSync(partial);
     throw error;
@@ -395,6 +430,8 @@ export function planRecording({ showcasesDir, showcaseId }) {
     };
   }
   if (!plan.ok) return refuse(plan.errors.join("\n"));
+  const changer = readVoiceChanger(doc);
+  if (changer && !changer.ok) return refuse(changer.errors.join("\n"));
 
   const { source, cuts } = plan;
   const assetsDir = path.join(folder, "assets");
@@ -417,6 +454,8 @@ export function planRecording({ showcasesDir, showcaseId }) {
         input: stamp(audioInput),
         source: { ...source, quality: undefined, fps: undefined, tonemap: undefined },
         timeline: cuts.map((cut) => ({ id: cut.id, spans: cut.spans, silence: cut.silence })),
+        /* Only when set, so a recording's own voice keeps its print. */
+        ...(changer ? { changer: { voice: changer.voice, model: changer.model } } : {}),
       }),
     },
     ...cuts
@@ -453,9 +492,18 @@ export function planRecording({ showcasesDir, showcaseId }) {
       kind: "words",
       print: fingerprint({
         recipe: RECIPE_VERSION,
+        words: WORDS_RECIPE,
         transcript: stamp(transcriptPath),
+        /* The audio decides where each word is said, and the captions
+         * what the words are. */
+        input: stamp(recording),
         speed: source.speed,
-        timeline: cuts.map((cut) => ({ id: cut.id, spans: cut.spans, silence: cut.silence })),
+        timeline: cuts.map((cut) => ({
+          id: cut.id,
+          spans: cut.spans,
+          silence: cut.silence,
+          captions: captionLines(doc, cut.id),
+        })),
       }),
     });
   }
@@ -465,6 +513,7 @@ export function planRecording({ showcasesDir, showcaseId }) {
     doc,
     source,
     cuts,
+    changer,
     assetsDir,
     videoInput,
     audioInput,
@@ -485,7 +534,7 @@ export function planRecording({ showcasesDir, showcaseId }) {
  *  scene whose durationMs isn't the cut's, the soundtrack not set — and
  *  `upToDate`. `print` fingerprints the whole comparison, so a caller
  *  can tell whether anything changed since it last looked. */
-export function recordingStatus({ showcasesDir, showcaseId }) {
+export function recordingStatus({ showcasesDir, showcaseId, env }) {
   /* A folder with no showcase.yaml — the library's exports/ or raw/, or
    * a folder someone made by hand — derives nothing: it is not a cut
    * list that doesn't read, so the automatic build has nothing to say
@@ -501,6 +550,12 @@ export function recordingStatus({ showcasesDir, showcaseId }) {
   const planned = planRecording({ showcasesDir, showcaseId });
   if (!planned.built) return { built: false };
   if (!planned.ok) return { built: true, kind: "recording", ok: false, problem: planned.error };
+  if (planned.changer) {
+    /* No key is a question for the user, said before a build, not a
+     * failed build. */
+    const setup = resolveElevenLabs({ ...(env ? { env } : {}), showcasesDir });
+    if (!setup.ok) return { built: true, kind: "recording", ok: false, problem: setup.problem };
+  }
   const manifest = readManifest(showcasesDir, showcaseId);
   const stale = [];
   for (const output of planned.outputs) {
@@ -532,10 +587,17 @@ export async function buildMedia({
   onProgress = () => {},
   signal,
   beforeWrite,
+  env,
+  fetch,
 }) {
   const planned = planRecording({ showcasesDir, showcaseId });
   if (!planned.built || !planned.ok) return { ok: false, error: planned.error };
-  const { doc, source, cuts, assetsDir, videoInput, audioInput, outputs, wordsName } = planned;
+  const { doc, source, cuts, changer, assetsDir, videoInput, audioInput, outputs, wordsName } =
+    planned;
+  if (changer) {
+    const setup = resolveElevenLabs({ ...(env ? { env } : {}), showcasesDir });
+    if (!setup.ok) return { ok: false, error: setup.problem };
+  }
   mkdirSync(assetsDir, { recursive: true });
 
   const notes = [];
@@ -578,14 +640,49 @@ export async function buildMedia({
     checkAborted(signal);
     step += 1;
     onProgress(`voiceover (${step}/${steps})`, { step, steps });
-    await buildVoiceover({
-      audioInput,
-      cuts,
-      source,
-      target: voiceoverPath,
-      signal,
-      onProgress: (label) => onProgress(label, { step, steps }),
-    });
+    if (changer) {
+      /* The recording's own voiceover first, kept beside the build, then
+       * the same in the other voice. */
+      const own = path.join(showcasesDir, MANIFEST_DIR, "voice-changer", showcaseId, voiceoverName);
+      mkdirSync(path.dirname(own), { recursive: true });
+      await buildVoiceover({
+        audioInput,
+        cuts,
+        source,
+        target: own,
+        signal,
+        onProgress: (label) => onProgress(label, { step, steps }),
+      });
+      onProgress("changing the voice with ElevenLabs…", { step, steps });
+      const { inputSeconds, changedSeconds } = await intoPlace(voiceoverPath, (partial) =>
+        changeVoice({
+          input: own,
+          out: partial,
+          voice: changer.voice,
+          model: changer.model,
+          signal,
+          showcasesDir,
+          ...(env ? { env } : {}),
+          ...(fetch ? { fetch } : {}),
+        }),
+      );
+      if (changedSeconds != null && Math.abs(changedSeconds - inputSeconds) > 0.25) {
+        notes.push(
+          `ElevenLabs' Voice Changer sent back ${changedSeconds.toFixed(2)} s for a ` +
+            `${inputSeconds.toFixed(2)} s voiceover; it was fitted to the cut's length, so ` +
+            "listen for words that land early or late",
+        );
+      }
+    } else {
+      await buildVoiceover({
+        audioInput,
+        cuts,
+        source,
+        target: voiceoverPath,
+        signal,
+        onProgress: (label) => onProgress(label, { step, steps }),
+      });
+    }
     next[voiceoverName] = printOf(voiceoverName);
     built.push(voiceoverName);
   } else if (!wanted || wanted.has(source.voiceover)) {
@@ -628,17 +725,47 @@ export async function buildMedia({
         try {
           const saved = JSON.parse(readFileSync(transcriptPath, "utf8"));
           const { segments, missed } = applyCorrections(saved.segments, saved.corrections);
-          const words = sliceTranscript({ segments }, cuts, { speed: source.speed });
+          /* Where the caption text is known, its words are timed against
+           * the recording itself; the transcript only says roughly where
+           * each one is. A scene whose captions don't match what was
+           * heard keeps the transcript's words. */
+          onProgress("timing caption words…", { step, steps });
+          const silences = await recordingSilences(recording, {
+            signal,
+            durationMs: sourceSeconds != null ? Math.round(sourceSeconds * 1000) : undefined,
+          });
+          const heard = transcriptWords({ segments });
+          const aligned = new Map();
+          const unaligned = [];
+          for (const cut of cuts) {
+            if (!cut.spans?.length) continue;
+            const lines = captionLines(doc, cut.id);
+            if (lines.length === 0) continue;
+            const words = alignCut({ cut, lines, words: heard, silences });
+            if (words) aligned.set(cut, words);
+            else unaligned.push(cut.id);
+          }
+          const words = sliceTranscript({ segments }, cuts, {
+            speed: source.speed,
+            wordsOf: (cut) => aligned.get(cut),
+          });
           writeFileSync(path.join(assetsDir, wordsName), transcriptJson(words));
           next[wordsName] = printOf(wordsName);
           built.push(wordsName);
+          if (unaligned.length > 0) {
+            notes.push(
+              `Caption words in ${unaligned.join(", ")} keep the transcript's times: ` +
+                "their captions don't match what the recording says there.",
+            );
+          }
           if (missed.length > 0) {
             notes.push(
               `${missed.length} correction(s) in ${path.basename(transcriptPath)} matched no word — ` +
-                "their start times no longer exist in the transcript",
+                "no word near their start time has the spelling they were made for",
             );
           }
         } catch (error) {
+          if (signal?.aborted) throw error;
           notes.push(`${wordsName}: not written — ${String(error?.message ?? error)}`);
         }
       } else {

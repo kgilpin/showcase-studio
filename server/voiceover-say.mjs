@@ -34,9 +34,15 @@
  * and on neural. If Polly ever refuses one, the build's error names the
  * entry and the engine.
  *
- * ElevenLabs gets no SSML (voiceover.mjs): its default model takes no
- * phoneme tags, so an ipa entry's word is sent as written (`plain`), with
- * a warning, and the build goes on.
+ * ElevenLabs gets no SSML (voiceover.mjs). What an ipa entry becomes
+ * depends on the ElevenLabs model, as its docs say (read 2026-12-07,
+ * elevenlabs.io/docs/best-practices/prompting/controls):
+ *   eleven_flash_v2   an inline phoneme tag, no <speak> (`tagged`)
+ *   eleven_v4         the IPA between slashes, in place of the word
+ *                     (`slashed`)
+ *   any other model   the word as written (`plain`), with a warning;
+ *                     eleven_multilingual_v2, the default, takes no
+ *                     phoneme tags
  *
  * A bad entry is left out with a warning; it never stops a build. In a
  * showcase, validate's warning comes from the schema
@@ -184,5 +190,18 @@ export function sayCaption(text, lists) {
     /* The same caption for a voice that takes no SSML: respellings
      * applied, an ipa entry's word left as written. */
     plain: swapped(text, hits, { swap: (hit) => hit.entry.text ?? hit.word }),
+    /* For ElevenLabs' eleven_flash_v2: the phoneme tag inline, in plain
+     * text, with no <speak> around it. */
+    tagged: swapped(text, hits, {
+      swap: ({ word, entry }) =>
+        entry.ipa
+          ? `<phoneme alphabet="ipa" ph="${escapeAttribute(entry.ipa)}">${word}</phoneme>`
+          : entry.text,
+    }),
+    /* For ElevenLabs' eleven_v4, which reads IPA between slashes in place
+     * of the word. */
+    slashed: swapped(text, hits, {
+      swap: ({ entry }) => (entry.ipa ? `/${entry.ipa.replace(/^\/|\/$/g, "")}/` : entry.text),
+    }),
   };
 }

@@ -1,0 +1,137 @@
+meta:
+  title: "appmap-ruby PR 372: crypto keys in recordings"
+  description: appmap-ruby recordings stop carrying RSA and DSA private keys, describe keys, digests and ciphers by algorithm, and label crypto calls with the algorithms they use.
+  loop: true
+  template: code-change
+  view: embed
+  audience: Ruby developers who review appmap-ruby or record apps with it; they know AppMap recordings and OpenSSL, not this change
+  goal: report
+  notes: |-
+    Pull request: https://github.com/getappmap/appmap-ruby/pull/372 (Rafał Rzepecki), three parts, reviewed commit by commit: refactor (registry of display-string formatters), fix (keys described, not exported), feat (algorithm labels and more OpenSSL hooks).
+    Issue it closes: https://github.com/getappmap/appmap-ruby/issues/371 — recordings should show which crypto algorithms an app uses at runtime.
+    The case the video follows: test/openssl_test.rb test_key_sign, which signs data with a 2048-bit RSA key and SHA-256. Its expectation file (test/expectations/openssl_test_key_sign2.json) changes in the PR: the digest argument and the receiver's labels. The PEM value before comes from the PR's own before/after table; the new assertion (no 'PRIVATE KEY' in appmap.json) fails on master.
+    What existed already: cipher calls were labeled crypto.algorithm.<cipher>; only PKey#sign and X509 signing were hooked; values were recorded with #to_s, which for an RSA or DSA key is its private key as PEM (truncated to 100 characters).
+    What's new: each kind of value can register its own formatter; keys show type, curve or size, and a SHA-256 fingerprint of the public key; signing calls get crypto.algorithm, crypto.curve and crypto.key_size labels; verify, encrypt, decrypt, derive and the PSS and raw variants are hooked too.
+
+scenes:
+  - id: title
+    theme: statement
+    eyebrow: title
+    title: appmap-ruby recordings now name the crypto, not the key
+    captions: [ { text: This pull request changes how appmap-ruby records crypto keys. }, { text: "Recordings now say which algorithm a key uses, and never what the key is." } ]
+    media:
+      kind: none
+    support: getappmap/appmap-ruby · pull request 372
+  - id: problem
+    theme: statement
+    eyebrow: the problem
+    title: A recording should show which algorithms an app uses, but it shows the private key
+    captions: [ { text: Issue 371 asked for recordings to show which crypto algorithms an app really uses. }, { text: "While looking into it, it turned out that RSA and DSA keys were being recorded as their private key." } ]
+    media:
+      kind: none
+  - id: before
+    theme: console
+    eyebrow: before
+    title: "Before: signing with an RSA key records the start of the private key"
+    captions: [ { text: "Here's the openssl test, which signs some data with an RSA key, recorded on the code before this change." }, { id: pem, text: "AppMap records each value by calling to_s on it. For an RSA key, that's the private key as PEM, cut off at a hundred characters." }, { id: digest, text: "The digest argument isn't much better. Nothing has been fed into it yet, so it's the hash of an empty input, and tells you nothing." } ]
+    media:
+      kind: graphic
+      graphic: before-event
+      alt: "The recorded sign event before the change: the RSA key's value is the start of its private key, the digest is a bare hash, and there are no labels"
+  - id: change
+    theme: console
+    eyebrow: the change
+    title: Each kind of value now registers its own formatter
+    captions: [ { text: "So now each kind of value can register its own formatter, by class name." }, { id: fallback, text: "AppMap checks the value's class, then its parents, and uses the first formatter it finds. If that formatter fails, it writes down the class name. It never falls back to to_s." } ]
+    media:
+      kind: graphic
+      graphic: formatter-lookup
+      alt: A recorded value goes to the nearest formatter registered for one of its ancestors, which describes it; if the formatter fails, the class name is recorded
+  - id: after
+    theme: console
+    eyebrow: after
+    title: "After: the same call records the key's size and fingerprint"
+    captions: [ { text: "Here's the same test, recorded after the change." }, { id: labels, text: "Now the key shows up as a 2048-bit RSA key with a fingerprint, and the digest says SHA-256. The call also gets a label for each algorithm it used." } ]
+    media:
+      kind: graphic
+      graphic: after-event
+      alt: "The same sign event after the change: the key reads RSA, 2048 bits, with a fingerprint; the digest names SHA256; three crypto labels"
+  - id: labels
+    theme: console
+    eyebrow: after
+    title: Every key type gets a safe description and its own labels
+    media:
+      kind: graphic
+      graphic: key-table
+      alt: "A table of RSA, EC and Ed25519 keys, digests and ciphers: what was recorded before, and what is recorded now"
+    captions:
+      - text: Every other key type gets the same treatment, and so do digests and ciphers.
+      - id: fingerprint
+        text: The fingerprint is a SHA-256 of the public key. A private key and its public half give the same one, so it gives nothing away.
+      - id: curve
+        text: And signing with an elliptic-curve key adds a label for the curve, like prime256v1.
+  - id: hooks
+    theme: console
+    eyebrow: the change
+    title: Verifying, encrypting and deriving keys are recorded too
+    media:
+      kind: graphic
+      graphic: hooks
+      alt: "The OpenSSL methods AppMap records: signing before, and now verifying, raw signing, encrypting, decrypting, deriving, PSS, and certificate and CRL verification too"
+    captions:
+      - text: Before this change, AppMap recorded little more than signing.
+      - id: new
+        text: Now it records verifying, encrypting, decrypting and deriving keys as well, and they all get the same labels.
+  - id: check
+    theme: console
+    eyebrow: check it
+    title: The openssl test now fails if a recording holds a private key
+    captions: [ { text: "To check it yourself, run the openssl test and the two new specs." }, { id: assert, text: "The test now fails if the recording contains the words private key, and that check fails on the code before this change." } ]
+    media:
+      kind: graphic
+      graphic: check-test
+      alt: "The new assertion in test/openssl_test.rb: the recording must not include PRIVATE KEY. It fails on master and passes on the branch"
+  - id: watch
+    theme: console
+    eyebrow: look closely
+    title: "Still not covered: fingerprints on old Ruby 3.0, and plain hashing and HMAC"
+    captions: [ { text: "One gap only matters on an old Ruby. Ruby 3.0 came out in 2020, and it stopped getting updates, even security fixes, in 2024." }, { id: ruby30, text: "It comes with an older openssl gem, so keys there get no fingerprint, and methods like encrypt and derive don't exist to record. The author tested it only in CI." }, { id: hashing, text: "Plain hashing and HMAC still aren't recorded. AppMap hashes things itself all the time, so recording every hash would bury the app's own calls." }, { id: moved, text: And the File and Net::HTTP descriptions now come from formatters too. What they record hasn't changed. } ]
+    media:
+      kind: graphic
+      graphic: watch
+      alt: "Three things to review: on Ruby 3.0 (openssl gem 2.2) keys have no fingerprint and the newer methods don't exist; hashing and HMAC aren't recorded; the File and Net::HTTP formats moved with no change"
+  - id: general
+    theme: console
+    eyebrow: beyond ruby
+    title: Any recording agent can describe a value by what it is, not what it holds
+    media:
+      kind: graphic
+      graphic: general-rules
+      alt: "Three rules any recording agent can follow: look up a formatter by type, describe a key by algorithm and public fingerprint, never fall back to the default string; plus a test that searches recordings for private keys"
+    captions:
+      - text: This isn't only a Ruby problem. Any agent that records values with the language's default string can record a secret.
+      - id: rules
+        text: So the fix carries over as three rules. Find a formatter by the value's type. Describe a key by its algorithm and a public fingerprint. And never fall back to the default string.
+  - id: other-agents
+    theme: console
+    eyebrow: beyond ruby
+    title: Python, Node and Java agents can compute the same fingerprint and run the same test
+    media:
+      kind: graphic
+      graphic: other-agents
+      alt: "For Python, Node and Java: the default string an agent might record, and the standard call that gives the public key bytes to fingerprint"
+    captions:
+      - text: Python, Node and Java can each export a public key as DER, in the standard public-key format, so their fingerprints match Ruby's for the same key.
+      - id: test
+        text: "Each agent can run the same test, too: record some code that uses a key, and fail if the recording holds a private key."
+      - id: strings
+        text: One limit applies everywhere. A formatter works from the value's type, so a key passed around as plain PEM text has nothing to match. That still needs a check on the text itself.
+  - id: end
+    theme: statement
+    eyebrow: the end
+    title: "Review pull request 372 one commit at a time: refactor, fix, then labels"
+    captions: [ { text: "That's pull request 372. It's easiest to review one commit at a time: the refactor, then the fix, then the labels." } ]
+    media:
+      kind: none
+    support: "Closes issue 371: show the crypto algorithms an app uses"
+    cta: { label: View pull request 372, url: https://github.com/getappmap/appmap-ruby/pull/372, kind: github }

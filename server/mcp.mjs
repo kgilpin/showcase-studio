@@ -102,6 +102,7 @@ import {
   LIBRARY_TEMPLATES_DIR,
   libraryViews,
   listTemplates,
+  mergedTemplateNote,
   templateGuidance,
   templateSummary,
 } from "./showcase-templates.mjs";
@@ -220,13 +221,16 @@ export const TOOLS = [
       "{top?, right?, bottom?, left?} insets in % of the frame), media (a map of the media " +
       "keys to change — kind, asset, graphic, alt, motion, frame, align, fit, speed, tiktok, " +
       "overlay, fadeTo; the keys you leave out stay as they are, and null removes one), or " +
+      "voiceover (this scene's own synthesized voice, over meta.voiceover's: one voice block, " +
+      "{polly: {voice?, engine?}} or {elevenlabs: {voice, model?}} — for a dialogue), or " +
       "titleDurationMs and captionsIn (obsolete: null removes them). null removes " +
       "an optional field.\n" +
       '- {field: "caption.set", sceneId, captionIndex, name, value} — a caption\'s text, ' +
       "durationMs, or position (top|center|lower|bottom — each format places these at its " +
       "own height, clear of TikTok's interface in the TikTok video — or an exact height " +
       'like "14%": the caption\'s top edge that far down, in every format), or id (a name, ' +
-      "so a graphic can start with the line: var(--caption-<id>-start)).\n" +
+      "so a graphic can start with the line: var(--caption-<id>-start)), or voiceover (this " +
+      "line's own synthesized voice, over its scene's: the same voice block as scene.set's).\n" +
       '- {field: "caption.insert", sceneId, captionIndex, caption: {text, ...}} and ' +
       '{field: "caption.delete", sceneId, captionIndex}\n' +
       '- {field: "scene.insert", index, scene: {id, theme, captions, media, ...}}, ' +
@@ -357,7 +361,7 @@ export const TOOLS = [
     name: "list_templates",
     description:
       "The video templates a new showcase can start from: what kind of video it is (a " +
-      "product launch, a feature tour, a feature explainer, a worked example, a how-to, a code " +
+      "product launch, a feature explainer, a worked example, a how-to, a code " +
       "issue, a code change, or one the library added in showcase_templates/). Each has a name, " +
       "a one-line description, its settings (targetMs, sceneMaxMs, view), its starting scenes, " +
       "and usually a picker: who watches it (audience), what it is for (goal: persuade, " +
@@ -654,6 +658,8 @@ export const TOOLS = [
       "meta.targetMs sets one), the warnings (per scene: a field that isn't one or is in the " +
       "wrong place, against .studio/showcase.schema.json; a wrong value; themes and media; " +
       "a graphic timed to a caption id its scene doesn't have; " +
+      "a picture or graphic a scene names that has no file yet, with `file`, where to put it " +
+      "in the showcase's folder (graphics/<key>.tsx, assets/<key>.*); " +
       "length — a scene over its maxMs or meta.sceneMaxMs says how far over and why, a " +
       "showcase over meta.targetMs names its longest scenes), and, for any showcase that " +
       "failed, the error message; a warning with an empty showcaseId is about the library's " +
@@ -673,10 +679,11 @@ export const TOOLS = [
       "counted as left to do), exported, for the video of the showcase's format, and posted; " +
       "each state ok, warn, todo or busy, with a few words and a tip naming what's left), " +
       '`length` {durationMs, targetMs, over}, `checks` (everything left: its scene, or "" ' +
-      "for the whole video; kind captions, picture, faces, warning, build or length; level " +
+      "for the whole video; kind captions, picture, graphic, faces, warning, build or length; level " +
       '"warn" for a problem to fix, "todo" for work not done yet, such as a slide with no ' +
       "captions — a title card, a statement slide with a title and a picture, needs none; " +
-      "the message; where it came from), `toFix` and `toDo` (how many of each), and " +
+      "the message; where it came from; for a picture or graphic with no file yet, `file`, " +
+      "where it goes in the showcase's folder), `toFix` and `toDo` (how many of each), and " +
       "`scenes` (each scene's state). It reads what is already known — validate's warnings, the build, the " +
       "export records, the post links, and the last check_framing result while it still fits " +
       '— and runs nothing. Use it to answer "what\'s left?" and before telling the user a ' +
@@ -730,11 +737,14 @@ export const TOOLS = [
       "again for the same recording joins the same job.\n" +
       "Pass save: true to also write the recording's editable transcript beside it " +
       "(assets/<recording>.transcript.json). That file is what build_media turns into the " +
-      "showcase's karaoke words file, and it is where a mishearing gets fixed: add to its " +
+      "showcase's karaoke words file. The build times each scene's caption words against the " +
+      "recording itself, in the captions' spelling, so the transcript only has to say what " +
+      "was said, not exactly when. A mishearing in the transcript is fixed in its " +
       "`corrections` list — {at, text} respells the word starting at that millisecond, " +
       "{at, text, through} folds the words up to `through` into one, {at, start, end} moves a " +
-      "word whisper placed early. Corrections are re-applied after every re-transcribe, and " +
-      "so is a word you respell in the file itself, so nothing is lost by transcribing again.",
+      "word. Corrections are re-applied after every re-transcribe, found by whisper's spelling " +
+      "when its times move a little, and so is a word you respell in the file itself, so " +
+      "nothing is lost by transcribing again.",
     inputSchema: {
       type: "object",
       properties: {
@@ -798,7 +808,7 @@ export const TOOLS = [
     description:
       "Build a recorded pitch's media from its cut list — the voiceover, one muted clip per " +
       "footage scene, the karaoke words file, and every scene's durationMs. The studio does " +
-      "this on its own a few seconds after the cut list, the recording or the transcript " +
+      "this on its own a few seconds after the cut list, a caption, the recording or the transcript " +
       "changes, and before any export or screenshot, so you rarely need to ask; call it to " +
       "force a rebuild, to build only some scenes, or to get a jobId to wait on with " +
       "build_status {waitMs} before you look at the result. Returns the running build of " +
@@ -810,6 +820,9 @@ export const TOOLS = [
       "fast-forwards a pause the sound cuts out). Everything else is derived, so the picture " +
       "and the voice cannot drift apart — never pin durationMs by hand on a built showcase, " +
       "and never cut clips with your own ffmpeg calls or a script.\n" +
+      "To keep the recording's timing in another voice, add meta.voiceover {elevenlabs: " +
+      "{voice, voiceChanger: true}}: the joined voiceover goes through ElevenLabs' Voice " +
+      "Changer, on the user's own account (the guide says how). `force` calls it again.\n" +
       "Builds are idempotent: only outputs whose inputs changed are rebuilt. `force` rebuilds " +
       "everything; `only` limits it to those scene ids. studio_info's `media` says whether " +
       "a showcase is up to date.",
@@ -855,7 +868,8 @@ export const TOOLS = [
       "Idempotent: clips are cached by provider, voice, engine or model and the text sent, so " +
       "only captions that changed, or that hold a word whose say entry changed, call " +
       "the voice again. `force` makes every clip again. Polly needs the aws command signed in, " +
-      "ElevenLabs needs ELEVENLABS_API_KEY set; which account pays is the user's to say. Without " +
+      "ElevenLabs needs ELEVENLABS_API_KEY (in the environment, or a .env git ignores); which " +
+      "account pays is the user's to say. Without " +
       "whisper the words file falls back to estimated word times (the notes say so).\n" +
       "To voice some scenes and not others — try a voice on one scene, or voice one scene of a " +
       "showcase whose other scenes keep their own timing — pass `only`: it is written to " +
@@ -1036,16 +1050,18 @@ export const TOOLS = [
       '"video" is the full-quality 1080×1920 (9:16) TikTok render and takes minutes — confirm with the user ' +
       'before starting one; "video-43" / "video-43-draft" render the 4:3 embed canvas ' +
       "(1440×1080, for YouTube and desktop embeds — feature and footage scenes show text " +
-      'beside the media); "screens" captures the App Store screenshot set; "script" ' +
+      'beside the media); "screens" captures the App Store screenshot set; "screens-43" ' +
+      "saves one 4:3 still per scene (1440×1080, as the 4:3 video draws it near the " +
+      'scene\'s end, animations finished) for a slideshow; "script" ' +
       "writes the narration as <id>_script.txt (instant). Output lands in " +
       "~/Downloads/showcase-exports/<id>, named <id>[_43][_draft].mp4 (screenshots in " +
-      "screens/); older exports move to history/ in that folder, numbered " +
-      "(history/<id>_draft.1.mp4, history/screens.1/). One " +
+      "screens/, 4:3 slides in screens-43/, each NN-<sceneId>.png); older exports move to " +
+      "history/ in that folder, numbered (history/<id>_draft.1.mp4, history/screens.1/). One " +
       "export runs at a time, shared with the studio's Export button. Full-quality videos " +
       '("video", "video-43") need a subscription after the computer\'s 2 free ones — ' +
       "studio_info's license says how many are left; when none are, the job fails with a " +
       "message to pass on: the user subscribes from the studio's Trial button. Drafts, " +
-      "screens and script are always free.",
+      "screens, screens-43 and script are always free.",
     inputSchema: {
       type: "object",
       properties: {
@@ -1686,7 +1702,7 @@ export async function callTool(context, { name, arguments: args = {} } = {}) {
       const template = templates.find((t) => t.id === String(args.id));
       if (!template) {
         throw new Error(
-          `No template named "${args.id}". The templates are: ${templates.map((t) => t.id).join(", ")}`,
+          `No template named "${args.id}"${mergedTemplateNote(String(args.id))}. The templates are: ${templates.map((t) => t.id).join(", ")}`,
         );
       }
       return json({ ...templateSummary(template), ...templateGuidance(template) });

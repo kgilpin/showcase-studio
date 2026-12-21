@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { parse } from "yaml";
@@ -6,9 +6,13 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   LIBRARY_TEMPLATES_DIR,
   PICKER_GOALS,
+  MERGED_TEMPLATES,
   findTemplate,
   libraryViews,
   listTemplates,
+  mergedTemplateNote,
+  migrateLibraryTemplates,
+  migrateTemplateYaml,
   starterShowcaseYaml,
   templateSummary,
 } from "./showcase-templates.mjs";
@@ -26,14 +30,13 @@ const addLibraryTemplate = (file, text) => {
 };
 
 describe("the shipped templates", () => {
-  it("are the seven shipped templates, all readable", () => {
+  it("are the six shipped templates, all readable", () => {
     const { templates, problems } = listTemplates(library);
     expect(problems).toEqual([]);
     expect(templates.map((t) => t.id)).toEqual([
       "code-change",
       "code-issue",
       "feature-explainer",
-      "feature-tour",
       "how-to",
       "product-launch",
       "worked-example",
@@ -94,7 +97,7 @@ describe("the pickers", () => {
   });
 
   it("are in the list, beside the description", () => {
-    const summary = templateSummary(findTemplate(library, "feature-tour"));
+    const summary = templateSummary(findTemplate(library, "feature-explainer"));
     expect(summary.picker).toMatchObject({ goal: "explain" });
   });
 
@@ -123,7 +126,6 @@ describe("a library's own templates", () => {
       "code-change:studio",
       "code-issue:studio",
       "feature-explainer:studio",
-      "feature-tour:studio",
       "how-to:library",
       "product-launch:studio",
       "worked-example:studio",
@@ -144,7 +146,7 @@ describe("a library's own templates", () => {
     addLibraryTemplate("odd-picker.yaml", "name: Odd picker\npicker:\n  mood: calm\n");
     addLibraryTemplate("odd-list.yaml", "name: Odd list\npicker:\n  examples: one request\n");
     const { templates, problems } = listTemplates(library);
-    expect(templates).toHaveLength(7);
+    expect(templates).toHaveLength(6);
     expect(problems).toHaveLength(10);
     expect(problems.join("\n")).toContain("picker.goal must be persuade, explain, teach, report");
     expect(problems.join("\n")).toContain("picker.mood is not a picker field");
@@ -199,7 +201,7 @@ describe("a new showcase's starter showcase.yaml", () => {
   });
 
   it("records the template's own goal when the user gave none, and the user's when they did", () => {
-    const template = findTemplate(library, "feature-tour");
+    const template = findTemplate(library, "feature-explainer");
     expect(parse(starterShowcaseYaml("Tour", { template })).meta.goal).toBe("explain");
     expect(parse(starterShowcaseYaml("Tour", { template, goal: "persuade" })).meta.goal).toBe(
       "persuade",
@@ -242,5 +244,63 @@ describe("the views a library's showcases use", () => {
 
   it("suggests nothing in a library where no showcase sets one", () => {
     expect(libraryViews(library)).toEqual({ counts: {} });
+  });
+});
+
+describe("a template merged into another", () => {
+  const TOUR = `meta:
+  title: Tour
+  # Made from the tour, before it was merged.
+  template: feature-tour
+  notes: |-
+    Keep this.
+    And this.
+scenes: []
+`;
+  const addShowcase = (id, text) => {
+    mkdirSync(path.join(library, id), { recursive: true });
+    writeFileSync(path.join(library, id, "showcase.yaml"), text);
+  };
+
+  it("is gone from the list, and each one it went into is there", () => {
+    const ids = listTemplates(library).templates.map((t) => t.id);
+    for (const [from, into] of Object.entries(MERGED_TEMPLATES)) {
+      expect(ids).not.toContain(from);
+      expect(ids).toContain(into);
+    }
+  });
+
+  it("is named in the message for its old id", () => {
+    expect(mergedTemplateNote("feature-tour")).toBe(
+      ". feature-tour was merged into feature-explainer: use that one",
+    );
+    expect(mergedTemplateNote("vlog")).toBe("");
+  });
+
+  it("is rewritten in an older showcase, with its comments and layout kept", () => {
+    expect(migrateTemplateYaml(TOUR)).toBe(TOUR.replace("feature-tour", "feature-explainer"));
+    expect(migrateTemplateYaml(TOUR.replace("feature-tour", "how-to"))).toBeUndefined();
+    expect(migrateTemplateYaml("meta:\n  title: None\n")).toBeUndefined();
+    expect(migrateTemplateYaml("meta: [unclosed\n  template: feature-tour\n")).toBeUndefined();
+  });
+
+  it("is rewritten across the library once, as the studio's own writes", () => {
+    addShowcase("tour", TOUR);
+    addShowcase("other", TOUR.replace("feature-tour", "how-to"));
+    const writes = [];
+    const write = (file, text) => {
+      writes.push(file);
+      writeFileSync(file, text);
+    };
+    expect(migrateLibraryTemplates(library, write)).toEqual(["tour"]);
+    expect(writes).toEqual([path.join(library, "tour", "showcase.yaml")]);
+    expect(parse(readFileSync(writes[0], "utf8")).meta.template).toBe("feature-explainer");
+    expect(migrateLibraryTemplates(library, write)).toEqual([]);
+  });
+
+  it("is left alone where the library has its own template of that name", () => {
+    addShowcase("tour", TOUR);
+    addLibraryTemplate("feature-tour.yaml", "name: Our tour\n");
+    expect(migrateLibraryTemplates(library, () => {})).toEqual([]);
   });
 });

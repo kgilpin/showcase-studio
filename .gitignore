@@ -46,3 +46,6 @@ electron/vendor/
 tmp/appmap/
 cdk/tmp/appmap/
 .appmap/
+
+# Local secrets, such as the ElevenLabs API key the studio reads. Never commit.
+.env

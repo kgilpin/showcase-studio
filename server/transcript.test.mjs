@@ -128,6 +128,70 @@ describe("applyCorrections", () => {
     const { missed } = applyCorrections(segments, [{ at: 999999, text: "nope" }]);
     expect(missed).toEqual([{ at: 999999, text: "nope" }]);
   });
+
+  describe("after whisper moves its times (issue #113)", () => {
+    /* The same words heard again, each a little earlier or later. */
+    const moved = [
+      {
+        text: "I would say Tinder, endless wiping.",
+        startMs: 0,
+        endMs: 2000,
+        words: [
+          { text: " I", startMs: 20, endMs: 100 },
+          { text: " would", startMs: 120, endMs: 300 },
+          { text: " say", startMs: 280, endMs: 500 },
+          { text: " Tinder,", startMs: 540, endMs: 900 },
+          { text: " endless", startMs: 860, endMs: 1400 },
+          { text: " wiping.", startMs: 1460, endMs: 2000 },
+        ],
+      },
+    ];
+
+    it("finds a respelled word by how whisper heard it", () => {
+      const {
+        segments: fixed,
+        missed,
+        corrections,
+      } = applyCorrections(moved, [{ at: 1400, text: "swiping", heard: "wiping" }]);
+      expect(missed).toEqual([]);
+      expect(fixed[0].words[5].text).toBe(" swiping.");
+      /* Written back keyed to where the word is now. */
+      expect(corrections).toEqual([{ at: 1460, text: "swiping", heard: "wiping" }]);
+    });
+
+    it("moves a merge's `through` with it", () => {
+      const { segments: fixed, corrections } = applyCorrections(moved, [
+        { at: 900, text: "Alex", through: 1400, heard: "endless" },
+      ]);
+      expect(fixed[0].words.at(-1)).toMatchObject({ text: " Alex", startMs: 860, endMs: 2000 });
+      expect(corrections[0]).toMatchObject({ at: 860, through: 1460 });
+    });
+
+    it("finds a hand retime near its word", () => {
+      const { segments: fixed, missed } = applyCorrections(moved, [
+        { at: 0, start: 150, end: 200 },
+      ]);
+      expect(missed).toEqual([]);
+      expect(fixed[0].words[0]).toMatchObject({ text: " I", startMs: 150, endMs: 200 });
+    });
+
+    it("counts an older correction as applied when whisper now hears the word right", () => {
+      const right = [{ ...moved[0], words: moved[0].words.map((w) => ({ ...w })) }];
+      right[0].words[5].text = " swiping.";
+      const { missed } = applyCorrections(right, [{ at: 1400, text: "swiping" }]);
+      expect(missed).toEqual([]);
+    });
+
+    it("fills in `heard` for a correction found by its exact time", () => {
+      const { corrections } = applyCorrections(segments, [{ at: 1400, text: "swiping" }]);
+      expect(corrections).toEqual([{ at: 1400, text: "swiping", heard: "wiping" }]);
+    });
+
+    it("does not take a differently spelled word that happens to be near", () => {
+      const { missed } = applyCorrections(moved, [{ at: 1400, text: "swiping", heard: "typing" }]);
+      expect(missed).toHaveLength(1);
+    });
+  });
 });
 
 describe("carryCorrections", () => {
@@ -142,7 +206,11 @@ describe("carryCorrections", () => {
       segments: [{ words: [{ text: " Alex,", startMs: 500, endMs: 900 }] }],
     };
     const fresh = [{ words: [{ text: " Pankori,", startMs: 500, endMs: 900 }] }];
-    expect(carryCorrections(previous, fresh)).toEqual([{ at: 500, text: "Alex" }]);
+    /* `heard` is how whisper spelled it, so the correction can find its
+     * word again when a later transcription moves its start time. */
+    expect(carryCorrections(previous, fresh)).toEqual([
+      { at: 500, text: "Alex", heard: "Pankori" },
+    ]);
   });
 
   it("does not learn a difference in how the words were split", () => {

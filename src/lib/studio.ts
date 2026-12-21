@@ -30,6 +30,18 @@ export type StudioExportJob = {
   error?: string;
 };
 
+/** The newest export of one kind, in the showcase's export folder
+ *  (server/export-output.mjs latestExports). */
+export type LatestExport = {
+  kind: string;
+  /** Where it is: a file, or a folder of stills. */
+  file: string;
+  folder: boolean;
+  /** The file's size, or the total of a folder's files. */
+  bytes: number;
+  modifiedAt: string;
+};
+
 export type StudioExports = {
   /** Starts an export; fails when one is already running. */
   start(
@@ -37,12 +49,17 @@ export type StudioExports = {
     showcaseId: string,
   ): Promise<{ ok: boolean; job?: StudioExportJob; error?: string }>;
   cancel(jobId: string): Promise<{ ok: boolean; job?: StudioExportJob; error?: string }>;
-  /** Opens the file manager on a finished job's output, or on the
-   *  showcase's export folder. */
+  /** Opens the file manager on a finished job's output, the newest
+   *  export of `kind`, or else the showcase's export folder. */
   reveal(payload: {
     showcaseId: string;
     jobId?: string;
+    kind?: string;
   }): Promise<{ ok: boolean; path?: string; error?: string }>;
+  /** The newest export of each kind the showcase has. */
+  latest(showcaseId: string): Promise<{ ok: boolean; exports?: LatestExport[]; error?: string }>;
+  /** The URL the page plays the newest video of `kind` from. */
+  fileUrl(showcaseId: string, kind: string): string;
   /** Every change to any job, whoever started it (the page or Claude). */
   onChange(callback: (job: StudioExportJob) => void): () => void;
 };
@@ -663,6 +680,9 @@ function createExports(): StudioExports {
     start: (kind, showcaseId) => post("export", { kind, showcaseId }),
     cancel: (jobId) => post("export-cancel", { jobId }),
     reveal: (payload) => post("export-reveal", payload),
+    latest: (showcaseId) => post("export-latest", { showcaseId }),
+    fileUrl: (showcaseId, kind) =>
+      `${API}/export-file?${new URLSearchParams({ showcase: showcaseId, kind })}`,
     onChange: (callback) => on("export", (data) => callback(data as StudioExportJob)),
   };
 }

@@ -1,0 +1,147 @@
+# The "Showcase Studio vs. Trupeer" page, at /vs/trupeer. The layout and
+# the rules for these pages are at the top of ngram.yaml.
+#
+# Every fact about Trupeer here was read from Trupeer's own pages on the
+# date in `checked`. Its pricing page shows two prices per plan ($40 and
+# $49 for Pro) next to a Monthly/Yearly toggle marked "20% Savings"; this
+# page takes $49 as the monthly price and $40 as the yearly one. The
+# minutes of video are worked out from its credit rate (100 credits a
+# minute of AI video). Its home page sells training for software and
+# process rollouts; its pricing page sells product content.
+
+head:
+  title: Showcase Studio vs. Trupeer
+  description: >-
+    Trupeer makes product videos with its own AI and charges credits for
+    every minute. Showcase Studio uses the Claude subscription you already
+    have, for a flat $9.50 a month with no limit on videos.
+
+name: Trupeer
+checked: 2026-12-13
+sources:
+  - https://www.trupeer.ai/pricing
+  - https://www.trupeer.ai/mcp
+
+title: Showcase Studio vs. Trupeer
+lede: >-
+  Trupeer runs its own AI and charges credits for every minute of video it
+  makes. Showcase Studio uses the Claude subscription you already pay for.
+  You don't pay for AI twice.
+
+cards:
+  them:
+    name: Trupeer Pro
+    price: $49
+    per: / month
+    buys: for about <strong>20 minutes</strong> of AI video a month
+  us:
+    name: Showcase Studio
+    price: $9.50
+    per: / month
+    buys: for <strong>unlimited</strong> full-quality video
+
+why:
+  title: One AI bill, not two
+  text:
+    - >-
+      Trupeer runs its own AI and gives each plan a monthly pool of
+      credits. A minute of AI video costs 100 of them, and so does each
+      new take. When they run out, you wait for next month or buy more.
+    - >-
+      Showcase Studio doesn't sell AI. Your Claude Code does that work, on
+      the subscription you already have. So the price is flat, and a redo
+      costs nothing.
+  receipts:
+    them:
+      title: With Trupeer
+      lines:
+        - [Claude subscription, already paid]
+        - [Trupeer Pro, $49 / mo]
+        - [First cut (2 min), 200 credits]
+        - [New take, 200 credits]
+        - [More credits, $4 / 100]
+      total: [You pay for AI, twice]
+    us:
+      title: With Showcase Studio
+      lines:
+        - [Claude subscription, already paid]
+        - [Showcase Studio, $9.50 / mo]
+        - [First cut, $0]
+        - [New take, $0]
+        - [More credits, none needed]
+      total: [You pay for AI, once]
+
+table:
+  title: Side by side
+  them: Trupeer
+  us: Showcase Studio
+  rows:
+    - label: Who it's made for
+      them: Teams that train people on software and processes, and the product teams who document them
+      us: Developers and technical product people who use Claude Code
+    - label: Where the AI comes from
+      them: Trupeer's own AI, paid for with credits, 100 a minute of video
+      us: Your Claude Code subscription
+    - label: Price
+      them: Pro $49 and Scale $249 a month, or $40 and $199 a month paid yearly
+      us: $9.50 a month
+    - label: How much video
+      them: 2,000 credits a month on Pro (about 20 minutes), 10,000 on Scale, then $4 per 100 credits
+      us: No limit
+    - label: Free
+      them: A 10-day trial with 1,000 credits, recordings up to 5 minutes, with a watermark
+      us: Two full-quality videos on each computer, no watermark, and unlimited drafts
+    - label: Where you start
+      them: A recording from its browser extension, an upload, or slides and documents
+      us: Your screenshots and recordings, a web page or a document, plus your code repo, in Claude Code
+    - label: Where the video lives
+      them: Trupeer share pages and embeds, and its knowledge base add-on
+      us: A <code>showcases</code> folder in your git repo
+    - label: When the app changes
+      them: Record again, or edit the video in Trupeer
+      us: Ask Claude to update the scenes that changed
+    - label: Voice
+      them: AI voices, with one custom voice and one avatar clone on Scale
+      us: Your own voice through the teleprompter, or a voice from Amazon Polly or ElevenLabs on your own account, including a voice you cloned in ElevenLabs
+    - label: Shapes
+      them: 16:9 or vertical, switched in the editor
+      us: 9:16 for TikTok, Reels and Shorts, 4:3 for YouTube, and App Store screenshots, from the same scenes
+    - label: Your files
+      them: Uploaded to Trupeer
+      us: Stay on your computer
+
+choose:
+  us:
+    title: Choose Showcase Studio if
+    items:
+      - You already pay for Claude and don't want another AI bill.
+      - You already use Claude Code.
+      - You post short videos on TikTok, Reels or Shorts, or need App Store screenshots.
+      - You want to be in the video yourself, not an avatar.
+      - You want your videos in git, next to the code, and updated when the app changes.
+  them:
+    title: Choose Trupeer if
+    items:
+      - Your video makers don't use Claude Code.
+      - You train staff or partners on software, and want a guide and a process map from the same recording.
+      - You want a searchable library of your tutorials, or videos in other languages.
+      - You need team seats, branded share pages and viewing stats.
+
+questions_title: Questions
+questions:
+  - q: Do I need a Claude subscription?
+    a: >-
+      Yes. Showcase Studio runs in Claude Code, on the subscription you
+      already have. You don't need an API key, and there are no AI credits
+      to buy.
+  - q: Does Trupeer work with Claude too?
+    a: >-
+      Partly. Trupeer has an MCP server, but its tools search your Trupeer
+      knowledge base and answer questions from it. Claude can't make or
+      edit a video through it. With Showcase Studio, Claude makes the
+      whole video, on your computer.
+  - q: What does it cost to redo a video?
+    a: >-
+      Nothing. Drafts are always free, and the subscription has no limit
+      on full-quality videos. With Trupeer, re-exporting a video is free,
+      but each new take uses credits. See <a href="/pricing">Pricing</a>.

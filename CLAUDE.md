@@ -21,11 +21,19 @@ phase by phase, is in [docs/ui-plan.md](docs/ui-plan.md).
   (`electron/node_modules`), which only `dev:electron`, `package:desktop`
   and `release:desktop` need. Electron fetches its 300 MB binary on first
   use.
-- `npm i` also turns on the pre-commit hook (`.githooks/pre-commit`), which
-  scans staged files for secrets with `scan-secrets`. The repo is public.
+- `npm i` also turns on the pre-commit hook (`.githooks/pre-commit`). It
+  stops a commit whose code files (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`,
+  `.cjs`) aren't formatted by Prettier, since CI's lint step would fail on
+  them; `npx prettier --write <file>` fixes one. That includes the TSX
+  graphics in `showcases/`, so the studio's own commits can stop there
+  too. It also scans staged files for secrets with `scan-secrets`. The
+  repo is public.
   A flagged value that is safe goes in `not-secret-strings.txt`, with a
   comment saying what it is; a file to skip goes in `not-secret-paths.txt`.
-  Never bypass it with `--no-verify`.
+  A git worktree with no `node_modules` of its own (such as one under
+  `.claude/worktrees/`) uses the main checkout's tools. If neither has
+  them, the hook stops the commit and says to run `npm install` in the
+  main checkout. Never bypass it with `--no-verify`.
 
 ## Commands
 
@@ -123,8 +131,11 @@ The marketing site (`site/`) is its own npm package:
   `aws_region` are still read and never rewritten: a setting dropped from
   a shared file is the user's to remove, so the rule on rewriting older
   files doesn't apply. The ElevenLabs key is read from
-  `ELEVENLABS_API_KEY` only, never written to a setting, the library, a
-  log, the manifest or an error.
+  `ELEVENLABS_API_KEY` in the environment, or else from that line in a
+  `.env` file in the library folder or its git repository's top folder,
+  only when git ignores that file (`server/elevenlabs-key.mjs`). It is
+  never written to a setting, the library, a `.env`, a log, the manifest
+  or an error.
 - Everything the studio serves answers only requests from this machine.
 - `web/prompter` must never pull in the content layer (bundled showcases,
   YAML, themes). That's why `ScriptPlayer` imports the timing model
@@ -182,7 +193,7 @@ The marketing site (`site/`) is its own npm package:
   | Changes the video            | the edit menu (✎ ▾), while paused; play closes what it opens | Change picture…. Picture fit (`PictureFitPanel.tsx`, TikTok view only): fill or fit, focus, bands. Style (`StylePanel.tsx`): caption style, captions in the 4:3 video, colors |
   | Picks the format             | the top bar's format menu (`FormatMenu.tsx`), every page     | TikTok / App Screens / 4:3, saved as `meta.view` so the showcase reopens in it                                                                                                |
   | Draws a guide on the picture | a small button on the stage                                  | TikTok safe area (TikTok view only)                                                                                                                                           |
-  | Makes a file                 | the top bar's Export menu (`ExportButton.tsx`), every page   | Draft, Full quality, App Store screenshots, This frame as PNG                                                                                                                 |
+  | Makes a file                 | the top bar's Export menu (`ExportButton.tsx`), every page   | Draft, Full quality, App Store screenshots (App Screens), Slides (4:3, `screens-43`), This frame as PNG                                                                       |
   | Playback                     | the row under the stage, left of the scrubber                | Previous, play, next, the soundtrack                                                                                                                                          |
 
   A new control joins one of these. It doesn't get a button of its own.

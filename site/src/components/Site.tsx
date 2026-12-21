@@ -48,6 +48,8 @@ export function SiteFooter() {
           {SITE.nav[page]}
         </a>
       ))}
+      {/* One link to the list of comparison pages, however many there are. */}
+      <a href="/vs">{SITE.nav.compare}</a>
       <a href={PORTAL_SIGN_IN_URL}>{SITE.nav.manage}</a>
     </footer>
   );

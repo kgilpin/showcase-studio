@@ -1,15 +1,81 @@
 #!/bin/sh
-# Stops a commit that adds something that looks like a secret: an API key,
-# a token, a private key. scan-secrets (@siteforward/secret-not-secret)
-# scores each staged file's strings by how random they look.
+# Two checks on the files being committed:
 #
-# A flagged value that is safe to publish goes in not-secret-strings.txt;
-# a file to skip entirely goes in not-secret-paths.txt.
+# 1. Formatting. Code files (.ts, .tsx, .js, .jsx, .mjs, .cjs) must pass
+#    Prettier, as CI's lint step requires. Other files aren't checked:
+#    CI doesn't check them, and the studio writes showcase.yaml and the
+#    build's JSON in its own layout. Fix with `npm run format`, or
+#    `npx prettier --write <file>`.
+#
+# 2. Secrets. Stops a commit that adds something that looks like a
+#    secret: an API key, a token, a private key. scan-secrets
+#    (@siteforward/secret-not-secret) scores each staged file's strings by
+#    how random they look. A flagged value that is safe to publish goes in
+#    not-secret-strings.txt; a file to skip entirely goes in
+#    not-secret-paths.txt.
 #
 # git uses this folder because `npm install` sets core.hooksPath to
-# .githooks (scripts/postinstall.mjs).
-if [ ! -x node_modules/.bin/scan-secrets ]; then
-  echo "pre-commit: secret scan skipped; run npm install to turn it on." >&2
-  exit 0
+# .githooks (scripts/postinstall.mjs). That setting is shared by every
+# worktree of the clone.
+#
+# Where the tools come from: this folder's node_modules/.bin first. A git
+# worktree (such as one under .claude/worktrees/) usually has no
+# node_modules, so it uses the main checkout's. Either way the tools run
+# here, on this folder's staged files. If neither place has them, the
+# commit stops: the checks are never skipped, because the repo is public.
+
+# No file-name expansion: the patterns below go to git as they are.
+set -f
+
+# The main checkout is the folder that holds the shared .git folder.
+main=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+main=${main%/.git}
+
+# Prints the path of a tool in node_modules/.bin, or nothing.
+find_tool() {
+  if [ -x "node_modules/.bin/$1" ]; then
+    echo "node_modules/.bin/$1"
+  elif [ -n "$main" ] && [ -x "$main/node_modules/.bin/$1" ]; then
+    echo "$main/node_modules/.bin/$1"
+  fi
+}
+
+prettier=$(find_tool prettier)
+scan_secrets=$(find_tool scan-secrets)
+if [ -z "$prettier" ] || [ -z "$scan_secrets" ]; then
+  echo "pre-commit: the format check and secret scan need the repo's tools, and none were found." >&2
+  echo "Run npm install in the main checkout${main:+ ($main)}, then commit again." >&2
+  exit 1
 fi
-exec node_modules/.bin/scan-secrets --staged
+
+# Both tools need a recent Node. Volta picks it from package.json in this
+# folder, but a bare node elsewhere on PATH can be ancient (v12 has been
+# seen), and both tools crash on it.
+if ! node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' 2>/dev/null; then
+  version=$(node -v 2>/dev/null)
+  echo "pre-commit: the checks need Node 22, and node here is ${version:-missing}." >&2
+  echo "Install Volta (see onboarding.yaml), then commit again." >&2
+  exit 1
+fi
+
+code='*.ts *.tsx *.js *.jsx *.mjs *.cjs'
+# Added, copied, modified or renamed files; NUL-separated so names with
+# spaces survive. Prettier reads the file on disk, so a file staged in
+# part is checked as it is in the working folder. With no code files
+# staged, Prettier isn't run at all: given no files, it fails.
+unformatted=
+# shellcheck disable=SC2086 # $code is meant to split into patterns
+if ! git diff --cached --quiet --diff-filter=ACMR -- $code; then
+  unformatted=$(git diff --cached --name-only --diff-filter=ACMR -z -- $code |
+    xargs -0 node "$prettier" --list-different --ignore-unknown 2>&1)
+fi
+if [ -n "$unformatted" ]; then
+  echo "pre-commit: these files aren't formatted, so CI's lint step would fail:" >&2
+  echo "$unformatted" | sed 's/^/  /' >&2
+  echo "Run: npx prettier --write <file>   (or npm run format), then stage and commit again." >&2
+  exit 1
+fi
+
+# scan-secrets reads the staged files of the folder it runs in, so from
+# the main checkout's node_modules it still scans this worktree's.
+exec node "$scan_secrets" --staged

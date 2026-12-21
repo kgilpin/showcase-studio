@@ -16,6 +16,19 @@
  * history/ too, after the ones already there. A failed or canceled
  * export never touches what is there.
  *
+ * exportOutputPath names the newest export of each kind, and
+ * latestExports lists the ones a showcase has, for the Export menu.
+ *
+ *   kind              newest export, in <export folder>/<showcase id>/
+ *   ---------------   -----------------------------------------------
+ *   video             <id>.mp4
+ *   video-draft       <id>_draft.mp4
+ *   video-43          <id>_43.mp4
+ *   video-43-draft    <id>_43_draft.mp4
+ *   screens           screens/
+ *   screens-43        screens-43/
+ *   script            <id>_script.txt
+ *
  * revealInFileManager opens the system file manager on an export. */
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
@@ -99,6 +112,64 @@ export function moveIntoPlace(fromPath, finalPath) {
 /** Removes a partial export left by a failure or a cancel. */
 export function removePartial(partial) {
   rmSync(partial, { recursive: true, force: true });
+}
+
+/** The export kinds, in the order the Export menu lists them. */
+export const OUTPUT_KINDS = [
+  "video-draft",
+  "video",
+  "video-43-draft",
+  "video-43",
+  "screens-43",
+  "screens",
+  "script",
+];
+
+/** Where the newest export of `kind` is (see the table above), or null
+ *  for a kind the studio doesn't make. Artifacts are named to survive
+ *  leaving their folder. */
+export function exportOutputPath(outDir, kind, showcaseId) {
+  const videos = {
+    video: "",
+    "video-draft": "_draft",
+    "video-43": "_43",
+    "video-43-draft": "_43_draft",
+  };
+  if (kind in videos) return path.join(outDir, `${showcaseId}${videos[kind]}.mp4`);
+  if (kind === "screens" || kind === "screens-43") return path.join(outDir, kind);
+  if (kind === "script") return path.join(outDir, `${showcaseId}_script.txt`);
+  return null;
+}
+
+/** The newest export of each kind that `outDir` holds for a showcase, in
+ *  OUTPUT_KINDS order: { kind, file, folder, bytes, modifiedAt }. bytes
+ *  is the file's size, or the total of a folder's files. */
+export function latestExports(outDir, showcaseId) {
+  const found = [];
+  for (const kind of OUTPUT_KINDS) {
+    const file = exportOutputPath(outDir, kind, showcaseId);
+    let stat;
+    try {
+      stat = statSync(file);
+    } catch {
+      continue;
+    }
+    const folder = stat.isDirectory();
+    const bytes = folder
+      ? readdirSync(file)
+          .map((name) => {
+            try {
+              const inner = statSync(path.join(file, name));
+              return inner.isFile() ? inner.size : 0;
+            } catch {
+              return 0;
+            }
+          })
+          .reduce((a, b) => a + b, 0)
+      : stat.size;
+    found.push({ kind, file, folder, bytes, modifiedAt: stat.mtime.toISOString() });
+  }
+  return found;
 }
 
 /** The command that opens the file manager on `target`: selecting it when

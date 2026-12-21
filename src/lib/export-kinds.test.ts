@@ -6,6 +6,7 @@ import {
   fileManagerName,
   PLAYER_VIEWS,
   playerView,
+  stillsKindFor,
 } from "./export-kinds.mjs";
 
 describe("export kinds", () => {
@@ -27,9 +28,16 @@ describe("export kinds", () => {
     expect(exportKindFor("screens", "full")).toBe("screens");
   });
 
+  it("gives each view its own stills: App Store screenshots, 4:3 slides, none for TikTok", () => {
+    expect(stillsKindFor("screens")).toBe("screens");
+    expect(stillsKindFor("embed")).toBe("screens-43");
+    expect(stillsKindFor("tiktok")).toBeNull();
+  });
+
   it("names kinds, progress, and the file manager", () => {
     expect(exportLabel("video-43-draft")).toBe("4:3 draft");
     expect(exportLabel("screens")).toBe("Screenshots");
+    expect(exportLabel("screens-43")).toBe("4:3 slides");
     expect(exportPercent({ step: 13, steps: 26 })).toBe(50);
     expect(exportPercent({})).toBeNull();
     expect(fileManagerName("MacIntel")).toBe("Finder");

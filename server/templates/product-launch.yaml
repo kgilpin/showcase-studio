@@ -7,7 +7,7 @@ picker:
   startsFrom: [a new product's README, a landing page, an App Store listing, a launch announcement]
   destinations: [the product's website, App Store screens, TikTok or Shorts, a launch post]
   notFor:
-    - features of a product the viewer already uses (feature-tour)
+    - features of a product the viewer already uses (feature-explainer)
     - one feature that finds or prevents several things (worked-example)
   examples:
     - "Make a launch video for the app"
@@ -30,8 +30,8 @@ guidance: |
     back to the promise. Use the strongest first. Two is fine; never more
     than three. They are separate features, not several results of one
     feature: for one feature that finds several things, use the
-    worked-example template. For a few features of a product the viewer
-    already knows, with no problem and no promise, use the feature-tour
+    worked-example template. For features of a product the viewer already
+    knows, with no problem and no promise, use the feature-explainer
     template.
   - who: who it is for, so the right viewer knows it is them.
   - end: where to get it, the price if it is free or simple, and a cta.

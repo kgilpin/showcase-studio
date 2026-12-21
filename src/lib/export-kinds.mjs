@@ -2,11 +2,15 @@
  * Export button and its progress) and the shell (the system notification
  * in electron/main.mjs), so both say the same thing:
  *
- *   player view    Draft             Full quality
- *   -----------    ---------------   ------------
- *   tiktok         video-draft       video
- *   embed (4:3)    video-43-draft    video-43
- *   screens        screens (one kind — no draft)
+ *   player view    Draft             Full quality   Stills
+ *   -----------    ---------------   ------------   ----------
+ *   tiktok         video-draft       video          —
+ *   embed (4:3)    video-43-draft    video-43       screens-43
+ *   screens        —                 —              screens
+ *
+ * Each view exports its own stills: App Screens its App Store
+ * screenshots, 4:3 one slide per scene. The view the player is in decides
+ * what the Export menu offers, never meta.view.
  *
  * The player's view names are also the values showcase.yaml's meta.view
  * takes (the view a showcase opens in) and the page's ?view= parameter,
@@ -44,8 +48,16 @@ export function exportKindFor(view, quality) {
   return quality === "draft" ? `${base}-draft` : base;
 }
 
+/** The stills a view exports, or null for a view without any. */
+export function stillsKindFor(view) {
+  if (view === "screens") return "screens";
+  if (view === "embed") return "screens-43";
+  return null;
+}
+
 const LABELS = {
   screens: "Screenshots",
+  "screens-43": "4:3 slides",
   script: "Script",
   video: "TikTok video",
   "video-draft": "TikTok draft",

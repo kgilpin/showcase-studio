@@ -93,6 +93,11 @@ async function startStudio({
   /* The aws command's configuration: a default profile with a region, so
    * a voiced showcase's build gets as far as calling aws. */
   aws = { profiles: () => ["default"], regionOf: () => "us-east-1" },
+  /* Polly, as a test meets it: it fails, so a voiced showcase's build
+   * fails without calling AWS, whatever this machine is signed in to. */
+  synthesize = async () => {
+    throw new Error("Polly isn't called in tests");
+  },
 } = {}) {
   const library = libraryWith(...ids);
   const exportDir = tempDir("studio-exports-");
@@ -111,6 +116,7 @@ async function startStudio({
     copyText,
     sendToPhone,
     aws,
+    synthesize,
     ...(buildDelayMs != null ? { buildDelayMs } : {}),
     /* No file watcher unless a test asks for one: its 250 ms reload timer
      * would race each test's end, and the gold traces would record it only
@@ -1195,6 +1201,11 @@ scenes:
 `;
 
 describe("the automatic build", () => {
+  /* These builds have to fail, and never at Polly: startStudio's
+   * synthesize stand-in fails each clip, so no test line reaches AWS on
+   * this machine's account. server/test-setup.mjs hides the machine's
+   * AWS sign-in too, in case a test forgets the stand-in. */
+
   /* The build ends when the aws command has failed, which takes a few
    * seconds on Windows (it is installed there, signed in nowhere), so the
    * wait is most of the test's own 30 s. */
@@ -1262,6 +1273,8 @@ describe("the automatic build", () => {
     expect(job).toMatchObject({ kind: "voiceover", showcaseId: "talk", by: "studio" });
     expect(job.why).toContain("talk changed — ");
     expect(job.status).toBe("failed");
+    /* At the stand-in, not at AWS. */
+    expect(job.error).toContain("Polly isn't called in tests");
 
     /* An edit to a showcase that derives nothing starts nothing. */
     const plain = await post("scene-edit", {
@@ -2142,6 +2155,50 @@ describe("sharing", () => {
       path: video.file,
     });
     expect(revealed).toEqual([video.file]);
+  });
+
+  it("lists the newest export of each kind, plays a video and reveals one by kind", async () => {
+    const revealed = [];
+    const { url, exportDir, post } = await startStudio({ reveal: (p) => revealed.push(p) });
+    expect(await post("export-latest", { showcaseId: "nova" })).toEqual({ ok: true, exports: [] });
+    const dir = path.join(exportDir, "nova");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path.join(dir, "nova_43_draft.mp4"), "0123456789");
+    writeFileSync(path.join(dir, "nova_script.txt"), "Hi there.");
+
+    const { exports } = await post("export-latest", { showcaseId: "nova" });
+    expect(exports.map(({ kind, bytes }) => [kind, bytes])).toEqual([
+      ["video-43-draft", 10],
+      ["script", 9],
+    ]);
+
+    // Play: the newest video of a kind, in byte ranges; nothing else.
+    const src = `${url}/studio/api/export-file?showcase=nova&kind=video-43-draft`;
+    const part = await fetch(src, { headers: { range: "bytes=2-4" } });
+    expect(part.status).toBe(206);
+    expect(await part.text()).toBe("234");
+    for (const query of [
+      "showcase=nova&kind=script",
+      "showcase=nova&kind=video",
+      "showcase=..&kind=video-43-draft",
+    ]) {
+      expect((await fetch(`${url}/studio/api/export-file?${query}`)).status).toBe(404);
+    }
+
+    // Show in Finder, by kind: the studio's own path, never the request's.
+    expect(await post("export-reveal", { showcaseId: "nova", kind: "video-43-draft" })).toEqual({
+      ok: true,
+      path: path.join(dir, "nova_43_draft.mp4"),
+    });
+    expect(await post("export-reveal", { showcaseId: "nova", kind: "video" })).toEqual({
+      ok: false,
+      error: "nova has no TikTok video export",
+    });
+    expect(await post("export-reveal", { showcaseId: "nova", kind: "../../etc" })).toMatchObject({
+      ok: false,
+    });
+    expect(await post("export-latest", { showcaseId: "../nova" })).toMatchObject({ ok: false });
+    expect(revealed).toEqual([path.join(dir, "nova_43_draft.mp4")]);
   });
 
   it("gives Claude the share tools", async () => {
