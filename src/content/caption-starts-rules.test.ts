@@ -75,6 +75,13 @@ describe("missingCaptionStarts", () => {
     expect(check("<Device appearAt = 'later' />")).toEqual([expect.stringContaining("id: later")]);
   });
 
+  it("reads appearAt inside an object, such as a Device's mark", () => {
+    expect(check('<Device mark={{ kind: "wrong", appearAt: "oops" }} />')).toEqual([
+      expect.stringContaining("id: oops"),
+    ]);
+    expect(check('<Device mark={{ kind: "wrong", appearAt: "missing" }} />')).toEqual([]);
+  });
+
   it("leaves the theme's caption colors alone", () => {
     expect(check("color: var(--caption-word); background: var(--caption-chip)")).toEqual([]);
   });

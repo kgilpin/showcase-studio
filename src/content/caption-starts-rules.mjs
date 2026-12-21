@@ -62,11 +62,12 @@ export function captionIdProblems(captions) {
 
 /** The caption names a graphic's source times itself to: by hand, as
  *  var(--caption-<id>-start), or through a graphics kit part's
- *  appearAt="<id>" (also appearAt={"<id>"}). */
+ *  appearAt="<id>" (also appearAt={"<id>"}, or appearAt: "<id>" inside
+ *  an object, such as a Device's mark={{ kind: "wrong", appearAt: "<id>" }}). */
 export function captionStartsUsed(source) {
   const patterns = [
     /var\(\s*--caption-([a-z0-9-]+)-start\b/g,
-    /\bappearAt\s*=\s*(?:\{\s*)?(["'`])([^"'`\n]+)\1/g,
+    /\bappearAt\s*(?:=\s*(?:\{\s*)?|:\s*)(["'`])([^"'`\n]+)\1/g,
   ];
   const used = patterns.flatMap((pattern) =>
     [...source.matchAll(pattern)].map((match) => match[match.length - 1]),
