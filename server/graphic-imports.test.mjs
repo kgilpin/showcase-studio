@@ -65,6 +65,16 @@ describe("compileGraphic", () => {
     expect(code).not.toContain("./_shared");
   });
 
+  it("leaves the graphics kit to the page too", async () => {
+    write(
+      "kit.tsx",
+      'import { Device } from "studio";\nexport default () => <Device kind="phone" />;\n',
+    );
+    const code = await compileGraphic(graphics, path.join(graphics, "kit.tsx"));
+    expect(code).toContain('require("studio")');
+    expect(graphicFiles(graphics, path.join(graphics, "kit.tsx")).problems).toEqual([]);
+  });
+
   it("refuses a package other than react, saying what a graphic can import", async () => {
     write("bad.tsx", 'import pad from "left-pad";\nexport default () => <em>{pad}</em>;\n');
     await expect(compileGraphic(graphics, path.join(graphics, "bad.tsx"))).rejects.toThrow(

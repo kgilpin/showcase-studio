@@ -52,7 +52,33 @@ meta.watermark draws a small logo in one corner of every slide, the way a TV net
 
 Custom TSX diagrams: write <id>/graphics/<key>.tsx default-exporting a React component (JSX needs no import), and reference it as media {kind: graphic, graphic: <key>, alt: ...} — usually with theme: console. Animate with CSS only (inline <style> keyframes; no JS timers) and make the resting state the fully revealed diagram. The first part of a graphic is on screen from the scene's first frame, with no fade-in. Only the later parts animate in. A scene never opens on an empty panel. Style with the theme's CSS variables (e.g. var(--card), var(--primary)). Compile or runtime errors render inside the slide, so read the slide's error and iterate until it renders.
 
-Sharing code between graphics: when several graphics draw the same thing (the same screen mock-up, frame or styles), put it once in a file whose name starts with _, such as graphics/_shared.tsx, export it, and import it where it's used: `import { Phone, styles } from "./_shared";`. A graphic can import only react and files in its own graphics/ folder. A file starting with _ is not a graphic, so media.graphic and overlay can't name it. A change to a shared file reloads every graphic that imports it. validate warns, on the scene, about an import that isn't allowed or names a file that isn't there.
+Sharing code between graphics: when several graphics draw the same thing (the same screen mock-up, frame or styles), put it once in a file whose name starts with _, such as graphics/_shared.tsx, export it, and import it where it's used: `import { Phone, styles } from "./_shared";`. A graphic can import only react, the graphics kit ("studio", below) and files in its own graphics/ folder. A file starting with _ is not a graphic, so media.graphic and overlay can't name it. A change to a shared file reloads every graphic that imports it. validate warns, on the scene, about an import that isn't allowed or names a file that isn't there.
+
+The graphics kit: a few plain parts for drawing the screens a user saw and the steps between them. Import them from "studio": `import { Device, Steps, Step, Mark, Pointer, Picture } from "studio";`. They take their colours, font and corners from the theme. No part is required, and the layout is still yours: a fork, a second row or a tag above one step is ordinary code around the same parts.
+
+| Part | What it draws | Props |
+|---|---|---|
+| Device | A phone, browser window or terminal, as large as fits its box. Its screen is a size container: size what you draw on it in cqw and cqh. | kind (phone, browser, terminal), title (the address or the terminal's title), picture or src, ratio |
+| Steps | A row or column of Step items, with an arrow between each pair. It fills its box, so give that box the size you want. | direction (row, column) |
+| Step | One item of Steps, with a label under it. Holds a Device, a Picture or anything else. | label, picture or src |
+| Mark | A tag on an item, with the item's outline in the tag's colour. Round a Device it marks the device's frame. | kind (wrong, changed, before, now), label |
+| Pointer | A ring round the control the user pressed. Wrap the control, or place it on a screen with x and y. | kind (ring, pulse), x, y, size |
+| Picture | A picture filling its box. | picture or src, alt, fit (cover, contain) |
+
+- picture is an asset key from this showcase's assets/, so a drawn screen can become a real screenshot later without changing the layout: replace a Device's children with picture="shot-home". src takes a URL.
+- Every part takes appearAt, the id of the caption it appears with. It does the same as animation-delay: var(--caption-<id>-start), and validate checks the id the same way. In Steps, the arrow appears with the step it points to.
+
+      <Steps>
+        <Step label="Search"><Device kind="phone" picture="shot-search" /></Step>
+        <Step label="No results" appearAt="empty">
+          <Mark kind="wrong">
+            <Device kind="phone">
+              <p style={{ fontSize: "7cqw" }}>Nothing found</p>
+              <Pointer kind="pulse" x="50%" y="85%" appearAt="empty" />
+            </Device>
+          </Mark>
+        </Step>
+      </Steps>
 
 ## Drawing a graphic
 - Size: one file is drawn in a different box in each view, so size everything from the box, not the frame. In TikTok the box is tall: the full width, from the top down to where the captions start. In 4:3 it is wide, about 3:2, under the title, and the captions sit over its bottom part. In App Screens it is tall, under the title. Put container-type: size on the outer element, and size type and spacing in cqw and cqh, for example font-size: min(3.7cqw, 2.75cqh). Check both shapes with screenshot_frame (view "tiktok" and "43").

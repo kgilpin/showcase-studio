@@ -1,0 +1,336 @@
+/* The CSS of the graphics kit (index.tsx). Colours, font and corners
+ * come from the theme's CSS variables, so the parts match each showcase.
+ * Sizes are in container units (cqw, cqh, cqmin), measured against the
+ * nearest size container: a Device's box, a Step's item box, the Steps
+ * row, or the graphic's own outer element.
+ *
+ * Each part's resting state is the part fully shown. The fade-in is an
+ * animation with fill "both", so the screenshot export (which turns
+ * animations off) and the paused player show the finished picture, and
+ * the frame-by-frame export, which seeks every animation, lands on the
+ * same frame each time. */
+
+@keyframes studio-appear {
+  from {
+    opacity: 0;
+    transform: translateY(1.5cqmin);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes studio-pulse {
+  from {
+    opacity: 0.7;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.8);
+  }
+}
+
+.studio-appear {
+  animation: studio-appear 0.45s ease-out both;
+}
+
+/* Picture ----------------------------------------------------------- */
+
+.studio-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.studio-picture-missing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4cqmin;
+  box-sizing: border-box;
+  border: 0.4cqmin dashed var(--border);
+  color: var(--muted-foreground);
+  font-family: var(--font-body);
+  font-size: max(9px, 4cqmin);
+  text-align: center;
+}
+
+/* Device ------------------------------------------------------------ */
+
+.studio-device {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* As large as fits the box, in the device's shape. */
+.studio-device-frame {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100cqw, 100cqh * var(--studio-ratio));
+  aspect-ratio: var(--studio-ratio);
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: max(1px, 0.5cqmin) solid var(--border);
+  border-radius: calc(var(--radius) * 0.6);
+  box-shadow: var(--shadow-device, none);
+}
+
+[data-device="phone"] > .studio-device-frame {
+  border-width: max(2px, 1.6cqmin);
+  border-color: var(--secondary);
+  border-radius: 7cqmin;
+  padding: 0;
+}
+
+.studio-device-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2cqmin;
+  height: 6cqmin;
+  padding: 0 2cqmin;
+  border-bottom: max(1px, 0.3cqmin) solid var(--border);
+  color: var(--muted-foreground);
+  font-family: var(--font-body);
+  font-size: max(8px, 2.6cqmin);
+}
+
+.studio-device-dots {
+  display: flex;
+  gap: 0.8cqmin;
+}
+
+.studio-device-dots i {
+  width: 1.4cqmin;
+  height: 1.4cqmin;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.studio-device-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 0.5cqmin 2cqmin;
+  border-radius: 99px;
+  background: var(--muted);
+}
+
+[data-device="terminal"] .studio-device-title {
+  background: none;
+  text-align: center;
+}
+
+[data-device="terminal"] > .studio-device-frame {
+  background: var(--background);
+}
+
+[data-device="terminal"] .studio-device-screen {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.studio-device-screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  container-type: size;
+  color: var(--card-foreground);
+  font-family: var(--font-body);
+  border-radius: 0 0 calc(var(--radius) * 0.6) calc(var(--radius) * 0.6);
+}
+
+[data-device="phone"] .studio-device-screen {
+  border-radius: 5.5cqmin;
+}
+
+/* Mark -------------------------------------------------------------- */
+
+.studio-mark {
+  position: relative;
+}
+
+[data-mark="wrong"] {
+  --studio-mark: var(--destructive, #e5484d);
+}
+[data-mark="changed"] {
+  --studio-mark: var(--accent);
+}
+[data-mark="before"] {
+  --studio-mark: var(--muted-foreground);
+}
+[data-mark="now"] {
+  --studio-mark: var(--primary);
+}
+
+.studio-mark-outline {
+  position: absolute;
+  inset: max(-4px, -1.2cqmin);
+  border: max(2px, 0.8cqmin) solid var(--studio-mark);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+[data-mark="before"] > .studio-mark-outline {
+  border-style: dashed;
+}
+
+.studio-mark-tag {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -60%);
+  padding: 0.6cqmin 2.4cqmin;
+  border-radius: 99px;
+  background: var(--studio-mark);
+  color: var(--background);
+  font-family: var(--font-body);
+  font-size: max(9px, 3.4cqmin);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* The tag fades in without the shift, which would undo its centring. */
+.studio-mark-tag.studio-appear {
+  animation-name: studio-appear-still;
+}
+
+@keyframes studio-appear-still {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Steps ------------------------------------------------------------- */
+
+.studio-steps {
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  display: flex;
+  align-items: stretch;
+  gap: 2cqmin;
+  box-sizing: border-box;
+}
+
+.studio-steps[data-direction="column"] {
+  flex-direction: column;
+}
+
+.studio-step {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5cqmin;
+}
+
+.studio-step-item {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.studio-step-label {
+  flex: none;
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: min(3.4cqw, 4.5cqh);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.studio-steps[data-direction="column"] .studio-step-label {
+  font-size: min(4.5cqw, 3.4cqh);
+}
+
+/* The arrow sits level with the items, above the labels. */
+.studio-steps-arrow {
+  flex: none;
+  align-self: center;
+  display: flex;
+  width: min(6cqw, 10cqh);
+  margin-bottom: min(4cqw, 6cqh);
+  color: var(--muted-foreground);
+}
+
+.studio-steps[data-direction="column"] > .studio-steps-arrow {
+  width: min(10cqw, 6cqh);
+  margin-bottom: 0;
+  transform: rotate(90deg);
+}
+
+.studio-steps-arrow svg {
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Pointer ----------------------------------------------------------- */
+
+.studio-pointer {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  --studio-reach: 0px;
+}
+
+/* Wrapped round a control, the rings sit a little outside it. */
+.studio-pointer[data-wraps] {
+  position: relative;
+  display: inline-block;
+  aspect-ratio: auto;
+  transform: none;
+  --studio-reach: max(5px, 1.5cqmin);
+}
+
+/* Placed by x and y, the fade-in mustn't undo the centring. */
+.studio-pointer:not([data-wraps]).studio-appear {
+  animation-name: studio-appear-still;
+}
+
+.studio-pointer-ring,
+.studio-pointer-pulse {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(100% + 2 * var(--studio-reach));
+  height: calc(100% + 2 * var(--studio-reach));
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  border: max(2px, 0.9cqmin) solid var(--primary);
+  border-radius: 999px;
+}
+
+/* The pulse is hidden at rest, so a still frame shows just the ring. */
+.studio-pointer-pulse {
+  opacity: 0;
+  animation: studio-pulse 1.2s ease-out infinite;
+}

@@ -4,7 +4,8 @@
  * (esbuild, automatic JSX), with the files it imports from graphics/
  * bundled in, and serves it at <id>/graphics/<key>.js. This module
  * fetches that code, evaluates it with a require() shim that supplies the
- * packages a graphic may import (the app's own React), and renders the
+ * packages a graphic may import (the app's own React, and the graphics
+ * kit as "studio"), and renders the
  * default export. Compile
  * and runtime errors render inside the slide so authors (and the studio
  * agent) can iterate against live feedback.
@@ -14,6 +15,7 @@
  */
 import * as React from "react";
 import * as jsxRuntime from "react/jsx-runtime";
+import * as studioKit from "@/components/graphics-kit";
 import type { ComponentType } from "react";
 import { useEffect, useState } from "react";
 
@@ -24,6 +26,7 @@ export const GRAPHIC_RUNTIME_MODULES: Record<string, unknown> = {
   react: React,
   "react/jsx-runtime": jsxRuntime,
   "react/jsx-dev-runtime": jsxRuntime,
+  studio: studioKit,
 };
 
 const cache = new Map<string, Promise<ComponentType>>();

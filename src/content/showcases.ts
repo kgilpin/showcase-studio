@@ -33,6 +33,7 @@ import {
 } from "./timing.mjs";
 import { activeSource, type ShowcaseAsset, type ShowcaseSource } from "./source";
 import { remoteGraphic } from "./graphics-runtime";
+import { withGraphicAssets } from "@/components/graphics-kit/graphic-assets";
 import { captionIdProblems } from "./caption-starts-rules.mjs";
 import { isSharedGraphicFile } from "./graphic-imports-rules.mjs";
 import { looksCutOff } from "./theme-value";
@@ -599,14 +600,20 @@ function sharedGraphicWarning(field: string, key: string): string {
   );
 }
 
+/* Each graphic is drawn with its showcase's assets, so a graphics kit
+ * Picture can name one by key (src/components/graphics-kit). The asset
+ * list is read when the picture draws, so it is the current one. */
 function resolveGraphic(showcaseId: string, key: string): GraphicEntry {
+  const assetUrl = (asset: string) => assetsByShowcase.get(showcaseId)?.get(asset)?.url;
   const url = dataGraphicsByShowcase.get(showcaseId)?.get(key);
   if (url) {
     const file = `${showcaseId}/graphics/${key}.tsx`;
-    return { component: remoteGraphic(url, file), file };
+    return { component: withGraphicAssets(remoteGraphic(url, file), showcaseId, assetUrl), file };
   }
   const bundled = graphicsByShowcase.get(showcaseId)?.get(key);
-  if (bundled) return bundled;
+  if (bundled) {
+    return { ...bundled, component: withGraphicAssets(bundled.component, showcaseId, assetUrl) };
+  }
   throw new Error(missingGraphic(key).message);
 }
 
