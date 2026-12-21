@@ -46,6 +46,13 @@ questions:
       Shorts), and the 4:3 YouTube export. Drafts, App Store screenshots and
       the script never count.
 
+  - q: Why is it cheaper than online video services?
+    a: >-
+      Online video services run their own AI, and charge for it by the
+      second of video. Showcase Studio uses the Claude Code subscription you
+      already have, so you pay for AI once. The price is flat, so redoing a
+      video, or every video you've made, costs nothing extra.
+
   - q: Where's my license key?
     a: >-
       In the app: open the gear button at the top right, and it's under

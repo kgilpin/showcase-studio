@@ -163,20 +163,28 @@ features:
     art:
       type: destinations
 
-  - title: Update it when the app changes
+  - title: Keep every video up to date
     text:
       - >-
         Your showcases are git-managed files. So when your app changes, Claude
         can update your videos quickly and easily.
+      - >-
+        The same goes for your own ideas. Found a better way to open a video?
+        Ask once, and Claude gives each of your videos an opening that fits it.
+        You review every change.
     art:
       type: window
       title: your-app
-      label: "The git history of a showcase: each change to the video is a commit"
+      label: >-
+        The git history of the showcases folder: one video's settings screen
+        retaken, then a better opening given to three videos, each its own
+        commit
       text: |-
-        <note>$</note> git log --oneline -- showcases/launch
-        <sha>a41c9e2</sha> launch: retake the settings screen
-        <sha>7d03b1f</sha> launch: add a line about jump gates
-        <sha>3e9f6a0</sha> launch: tighten the hook to 3 seconds
+        <note>$</note> git log --oneline -- showcases
+        <sha>b52e0d8</sha> pricing: open on the viewer's problem
+        <sha>9f14c27</sha> onboarding: open on the viewer's problem
+        <sha>a41c9e2</sha> launch: open on the viewer's problem
+        <sha>7d03b1f</sha> launch: retake the settings screen
         <sha>c18b7d4</sha> launch: first cut
 
 # The button under the rows, to the Features page.

@@ -56,7 +56,8 @@ stages:
       - feature: Keeps up with your app.
         text: >-
           When you ship something new, ask for a scene about it, and the video
-          changes to match. No starting over.
+          changes to match. Found a better way to open a video? Ask once, and
+          each of your videos gets one. No starting over.
       - feature: Every version saved.
         text: Changes are saved to git as you go, so you can go back to any version.
     art:
