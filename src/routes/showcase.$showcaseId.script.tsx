@@ -16,7 +16,7 @@ import { DiagnosticsTray } from "@/components/showcase/DiagnosticsTray";
 import { ShowcaseFrame } from "@/components/showcase/ShowcaseFrame";
 import { StateIcon } from "@/components/showcase/StateIcon";
 import { slideAnchor, useShowcaseStatus } from "@/lib/showcase-status";
-import type { ShowcaseStatus } from "@/content/status-rules.mjs";
+import { slidesWithoutPicture, type ShowcaseStatus } from "@/content/status-rules.mjs";
 import { GraphicThumb } from "@/components/script/GraphicThumb";
 import { MediaThumb } from "@/components/script/MediaThumb";
 import { ScriptPlayer } from "@/components/script/ScriptPlayer";
@@ -113,6 +113,7 @@ function ScriptScreen() {
 
   const scenes = showcase.scenes;
   const total = scenes.reduce((sum, s) => sum + s.durationMs, 0);
+  const withoutPicture = slidesWithoutPicture(scenes);
   let runningStart = 0;
 
   /* A fresh slide, inserted at `index` with a unique id — one editable
@@ -172,8 +173,12 @@ function ScriptScreen() {
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
             {showcase.description}
           </p>
+          {/* Slides with nothing to look at, counted before anything is
+           * built too: a slide still being planned counts when it's a
+           * statement slide. */}
           <p className="mt-6 text-sm text-support">
-            {scenes.length} slides · {seconds(total)}
+            {scenes.length} slides
+            {withoutPicture > 0 && `, ${withoutPicture} with no picture`} · {seconds(total)}
           </p>
           {/* Notes are for planning: the showcase's notes show with the
            * outline, and go quiet once the slides are written. */}

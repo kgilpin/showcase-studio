@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import type { MediaAlign, SceneMedia as SceneMediaType, SceneMotion } from "@/content/showcases";
 import { focusPercent, hasBands, resolveTikTokFit } from "@/content/tiktok-fit";
 import { pictureRect } from "@/content/media-overlay";
+import { useCaptionSafeArea } from "./caption-safe-area";
 
 const motionClass: Record<SceneMotion, string> = {
   "zoom-in": "motion-zoom-in",
@@ -81,6 +82,10 @@ export function SceneMedia({
    * loaded). The picture size is kept with its src, so a new asset never
    * borrows the last one's. */
   const boxRef = useRef<HTMLDivElement | null>(null);
+  /* A graphic's box, or an overlay's: told where the captions sit
+   * (caption-safe-area.ts). */
+  const graphicRef = useRef<HTMLDivElement | null>(null);
+  useCaptionSafeArea(graphicRef);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [box, setBox] = useState<{ width: number; height: number }>();
   const [picture, setPicture] = useState<{ src: string; width: number; height: number }>();
@@ -123,6 +128,7 @@ export function SceneMedia({
     const graphicMotion = motionClass[media.motion ?? "still"];
     return (
       <div
+        ref={graphicRef}
         role="img"
         aria-label={media.alt}
         className={cn(
@@ -252,6 +258,7 @@ export function SceneMedia({
               is above: about the picture in TikTok, but the whole canvas
               in 4:3, where text sized in cqw outgrows the picture. */}
           <div
+            ref={graphicRef}
             className="absolute"
             style={
               overlayRect

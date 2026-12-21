@@ -66,6 +66,13 @@ export default defineConfig({
         { path: "/faq" },
         { path: "/pricing" },
         { path: "/download" },
+        // The list of comparison pages, then one per file in content/vs/.
+        { path: "/vs" },
+        { path: "/vs/ngram" },
+        { path: "/vs/clueso" },
+        { path: "/vs/trupeer" },
+        { path: "/vs/descript" },
+        { path: "/vs/capcut" },
         { path: "/404", prerender: { outputPath: "/404.html" } },
       ],
     }),

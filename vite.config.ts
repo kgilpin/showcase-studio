@@ -23,7 +23,16 @@ export default defineConfig(({ command, mode }) => ({
   resolve: {
     /* The config's own folder, not process.cwd(): the plugin's studio
      * runs from the library folder. */
-    alias: { "@": `${import.meta.dirname}/src` },
+    alias: [
+      { find: "@", replacement: `${import.meta.dirname}/src` },
+      /* The graphics kit, for the graphics built into the app
+       * (showcases/*\/graphics). A library's own graphics get it from the
+       * page's graphics runtime instead (src/content/graphics-runtime.tsx). */
+      {
+        find: /^studio$/,
+        replacement: `${import.meta.dirname}/src/components/graphics-kit/index.tsx`,
+      },
+    ],
     dedupe: [
       "react",
       "react-dom",

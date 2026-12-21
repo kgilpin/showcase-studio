@@ -48,6 +48,7 @@ import os from "node:os";
 import path from "node:path";
 import { parse } from "yaml";
 import { resolveSceneTiming } from "../src/content/timing.mjs";
+import { titleTooLong } from "../src/content/title-rules.mjs";
 import { exportOutputPath, moveIntoPlace, partialPath, removePartial } from "./export-output.mjs";
 import { findTemplate } from "./showcase-templates.mjs";
 import { currentPageError, pageLoadFailureMessage } from "../src/lib/page-error.mjs";
@@ -280,10 +281,16 @@ export function scriptText(showcasesDir, showcaseId) {
  *  titles in order, numbered, and the question to answer. `slides` maps
  *  each number back to its scene, with what the slide shows: its captions
  *  (`said`) once it has them, or its note while it is still an outline.
- *  The writer compares each answer with that. Captions win over a note
- *  because they can't go out of date: a note is only written for the
- *  outline (see the guide's "Scene notes").
- *  Scenes with no title (footage) are left out of both. */
+ *  Its eyebrow comes too: in a template whose titles follow a story, it
+ *  names the slide's part of the story. `long` marks a title longer than
+ *  one line (title-rules.mjs). The writer compares each answer with that.
+ *  Captions win over a note because they can't go out of date: a note is
+ *  only written for the outline (see the guide's "Scene notes").
+ *  Scenes with no title (footage) are left out of both.
+ *
+ *  A title tells the viewer where they are; it doesn't sum up the slide.
+ *  So neither question asks the reader to rebuild the video from the
+ *  titles: a check like that can only be passed by making titles longer. */
 export function titleCheck(showcasesDir, showcaseId) {
   if (!existsSync(path.join(showcasesDir, showcaseId, "showcase.yaml"))) {
     throw new Error(`No showcase named "${showcaseId}" in ${showcasesDir}`);
@@ -303,18 +310,21 @@ export function titleCheck(showcasesDir, showcaseId) {
       slide: i + 1,
       sceneId: scene.id,
       title: oneLine(scene.title),
+      ...(scene.eyebrow ? { eyebrow: oneLine(scene.eyebrow) } : {}),
+      ...(titleTooLong(scene.title) ? { long: true } : {}),
       ...(said(scene) ? { said: said(scene) } : scene.note ? { note: oneLine(scene.note) } : {}),
     }));
-  /* A template whose titles tell a story (titleCheck: story) asks the
-   * reader to retell it; every other showcase asks what each slide shows. */
+  /* A template whose titles follow a story (titleCheck: story) asks the
+   * reader which part of the story each slide is; every other showcase
+   * asks what each slide shows. */
   const templateId = doc.meta?.template;
   const check =
     (templateId && findTemplate(showcasesDir, String(templateId))?.titleCheck) || "screen";
   const question =
     check === "story"
       ? [
-          "In a few sentences, retell what happens in this video, as you understand it from the titles.",
-          "Then list each slide whose title you couldn't fit into that story, and say why.",
+          "For each slide, say in a few words which part of the video you think it is (for example: the problem, before, the fix, after, how to check it).",
+          "Then list each title you couldn't take in at a glance: more than a few words, a whole sentence, or a word you don't know.",
         ]
       : [
           "For each slide, say in one sentence what you expect to see on the screen.",

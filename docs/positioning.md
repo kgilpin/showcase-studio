@@ -18,9 +18,8 @@ has.
 
 Showcase Studio doesn't resell AI. The thinking (the script, the scenes,
 the graphics, the edits) is done by the user's own Claude Code, on the
-subscription they already pay for. What we charge for is the studio: the
-player, the build, the teleprompter, the exports, the sharing. That is why
-the price is flat, and low.
+subscription they already pay for. That is why the price is flat, and
+low.
 
 ```
 ngram and similar                         Showcase Studio
@@ -39,7 +38,7 @@ Shorts) and App Store screenshots.
 ```
             ngram and similar                     Showcase Studio
             ─────────────────                     ───────────────
-Who         marketing, sales, CS teams            the developer who shipped it
+Who         marketing, sales, CS teams            developers and technical product people
 Starts from a URL, recording or doc               the code repo
 Made in     their web app (cloud)                 Claude Code, on your computer
 Lives in    their account                         showcases/ in your git repo
@@ -96,17 +95,18 @@ What the numbers mean for the buyer:
    and pass it on as credits. A buyer who adds five AI tools this way
    pays for AI once.
 
-2. **It starts from the code, not a URL.** Claude reads the repo, so it
-   knows what the feature does, what it's called and where it is. It can
-   take the screenshots and clips itself. A URL-based service only sees
-   the marketing page.
+2. **It starts from the code, as well as the web page.** Give Claude a
+   web address and it follows the page's points, like ngram does. But
+   Claude also reads the repo, so it knows what each feature does, what
+   it's called and where it is. A service that only gets the web address
+   sees only the marketing page.
 
 3. **The video changes when the app changes.** A showcase is a YAML
    script and an `assets/` folder in git. When the settings screen
    changes, Claude retakes that one scene. A video in a cloud editor goes
    stale, and someone has to remember to redo it.
 
-4. **It's where the developer already is.** No new account, no new
+4. **It's where the team already works.** No new account, no new
    editor, no upload. "Make a TikTok for this feature" in the same chat
    that built the feature.
 
@@ -160,7 +160,7 @@ Be straight about these. Claiming parity would be checked and lost.
 
 | ngram has                                       | Our answer                                               |
 | ----------------------------------------------- | -------------------------------------------------------- |
-| AI avatars, voice cloning, lip-synced translation | We don't. We use your own face and voice, or Polly.     |
+| AI avatars, lip-synced translation              | We don't. We use your own face and voice, or a voice from Polly or ElevenLabs (a cloned voice included). |
 | Many languages from one video                   | Not built in.                                            |
 | Team seats, brand kits, hosting, per-viewer links | One person's tool. Files on disk, posted by you.         |
 | Course and LMS (SCORM) export                   | Out of scope.                                            |
@@ -183,6 +183,8 @@ People who already pay for Claude         Marketing teams without developers
   to every other tool too
 Indie developers and small teams          Sales teams sending personal demos
   who ship with Claude Code
+Technical product managers and founders
+  who work in Claude Code
 App makers who post on TikTok,            Training and onboarding teams (LMS)
   Reels, Shorts and the App Store         Teams that need many languages
 Founders who'll be on camera              Anyone who wants an AI presenter
@@ -225,7 +227,8 @@ ngram?":
   an entry in `site/vite.config.ts`'s `pages` list and `sitemap.xml`.
   Name competitors only with prices checked on the day.
 - **Don't** add avatar, translation or team features to compete. They
-  would pull the product toward marketing teams, away from developers.
+  would pull the product toward marketing teams, away from developers
+  and technical product people.
 
 ## Sources
 

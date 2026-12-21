@@ -48,11 +48,6 @@
  *                               #   no voice block at all)
  *         voice: Matthew        # a Polly voice id
  *         engine: generative    # generative | neural | standard | long-form
- *         profile: my-profile   # optional, and rarely right: a showcase is
- *                               #   shared. Else AWS_PROFILE, else the aws
- *                               #   command's default profile
- *         region: us-east-1     # optional: else AWS_REGION, else the
- *                               #   profile's region, else us-east-1
  *       track: voiceover-synth   # the asset key (default "voiceover")
  *       say: { GitHub: Git Hub } # optional: how a word is said, on top
  *                                #   of the library's own say list
@@ -74,8 +69,8 @@
  * what the voice sounds like. A caption's wins over its scene's, and a
  * scene's over meta.voiceover's; a setting it leaves out comes from the
  * voice it replaces when that is the same provider, else from the
- * provider's default (readVoiceOverride). The profile, region, track and
- * the rest stay in meta.voiceover. Each caption's clip is keyed by its
+ * provider's default (readVoiceOverride). The track and the rest stay
+ * in meta.voiceover. Each caption's clip is keyed by its
  * own voice, so nothing else changes:
  *
  *   scenes:
@@ -109,9 +104,13 @@
  * goes through ElevenLabs' Voice Changer (voice-changer.mjs).
  *
  * The voice and the engine or model are what the showcase sounds like, so
- * they go with it. The profile and region are only how to reach Polly; leave them
- * out of a showcase that ships to other people, and their own AWS
- * settings apply.
+ * they go with it. The AWS profile and region are not: they say whose
+ * account pays, which is one person's choice, and a showcase is shared.
+ * The user sets them for themselves, outside the library. A showcase that
+ * names one (meta.voiceover.polly.profile or region, which older
+ * showcases could) is refused with that advice. The studio doesn't take
+ * it out on its own: dropping it would quietly change whose account
+ * pays, so that is the user's change to make.
  *
  * It is for a showcase with no recording. Polly is called through the
  * `aws` command, so whatever the user's profile does to sign in works.
@@ -127,8 +126,7 @@
  * the build read (voiceInputsPrint) and the pins it wrote.
  *
  * Which profile and region Polly is called with is resolveAws, in this
- * order: the showcase's meta.voiceover, the library's aws_profile and
- * aws_region (older libraries only; library-config.mjs), the
+ * order: the library's aws_profile and aws_region (older libraries only; library-config.mjs), the
  * environment (AWS_PROFILE, AWS_REGION), then the aws command's default
  * profile and that profile's region (read through
  * `aws configure` by awsConfig, cached for 30 s), and last us-east-1,
@@ -223,6 +221,20 @@ const VOICE_OVERRIDE_SETTINGS = Object.fromEntries(
 /** How a message names each provider's settings. */
 const PROVIDER_NAMES = { polly: "Polly's", elevenlabs: "ElevenLabs'" };
 
+/** What the reader says about an AWS profile or region in showcase.yaml,
+ *  which older showcases could name. Whose account pays is the user's
+ *  own choice, set outside the library; the user takes the line out. */
+const AWS_NOT_IN_SHOWCASE = {
+  profile:
+    "the AWS profile isn't a showcase setting: which account pays is the user's choice, and " +
+    "showcase.yaml is shared. Take the line out; the user sets AWS_PROFILE or the aws " +
+    "command's default profile for themselves. Ask them before you remove it, and which " +
+    "profile they want.",
+  region:
+    "the AWS region isn't a showcase setting. Take the line out; Polly is called in " +
+    "AWS_REGION, else the profile's own region, else us-east-1.",
+};
+
 /** A sample louder than this (-40 dBFS) is voice, not the clip's quiet
  *  edges. */
 const VOICED_LEVEL = 32768 * 0.01;
@@ -235,13 +247,15 @@ const fingerprint = (value) => createHash("sha256").update(JSON.stringify(value)
 /* ---------- the older, flat settings ---------- */
 
 /** Moves an older showcase's flat Polly settings (meta.voiceover.voice,
- *  engine, profile, region) into their own block, meta.voiceover.polly,
+ *  engine) into their own block, meta.voiceover.polly,
  *  with their comments and layout: `voiceover: {voice: Matthew, track:
  *  voiceover}` becomes `voiceover: {polly: {voice: Matthew}, track:
  *  voiceover}`. Returns the new text, or undefined when there is nothing
  *  to move (or the file doesn't parse, or already has a voice block, which
  *  readVoiceoverPlan then reports). The studio runs it over every
- *  showcase when it opens a library (migrateLibraryVoiceovers). */
+ *  showcase when it opens a library (migrateLibraryVoiceovers). A flat
+ *  profile or region stays where it is, and the reader refuses it
+ *  (AWS_NOT_IN_SHOWCASE). */
 export function migrateVoiceoverYaml(text) {
   if (!/\bvoiceover\b/.test(text)) return undefined;
   let doc;
@@ -338,7 +352,9 @@ export function readVoiceoverPlan(doc, { library = { entries: [], warnings: [] }
   } else {
     const own = PROVIDER_SETTINGS[settings.provider];
     for (const key of Object.keys(block)) {
-      if (!own.includes(key)) {
+      if (settings.provider === "polly" && AWS_NOT_IN_SHOWCASE[key]) {
+        errors.push(`${at}.${key}: ${AWS_NOT_IN_SHOWCASE[key]}`);
+      } else if (!own.includes(key)) {
         errors.push(
           `${at}.${key} isn't one of ${PROVIDER_NAMES[settings.provider]} settings — use: ` +
             own.join(", "),
@@ -392,6 +408,10 @@ export function readVoiceoverPlan(doc, { library = { entries: [], warnings: [] }
   const known = [...VOICEOVER_PROVIDERS, ...SHARED_SETTINGS];
   for (const key of Object.keys(raw)) {
     if (known.includes(key)) continue;
+    if (AWS_NOT_IN_SHOWCASE[key]) {
+      errors.push(`meta.voiceover.${key}: ${AWS_NOT_IN_SHOWCASE[key]}`);
+      continue;
+    }
     errors.push(
       PROVIDER_SETTINGS.polly.includes(key) || key === "model"
         ? `meta.voiceover.${key} goes in a voice block now — e.g. ` +
@@ -559,10 +579,12 @@ export function readVoiceOverride(raw, base, at, errors) {
     if (own.includes(key)) continue;
     ok = false;
     errors.push(
-      PROVIDER_SETTINGS[provider]?.includes(key)
-        ? `${where}.${key} is set once, in meta.voiceover.${provider} — a scene or a caption ` +
+      provider === "polly" && AWS_NOT_IN_SHOWCASE[key]
+        ? `${where}.${key}: ${AWS_NOT_IN_SHOWCASE[key]}`
+        : PROVIDER_SETTINGS[provider]?.includes(key)
+          ? `${where}.${key} is set once, in meta.voiceover.${provider} — a scene or a caption ` +
             `names only ${own.join(" and ")}`
-        : `${where}.${key} isn't one of ${PROVIDER_NAMES[provider]} settings here — use: ` +
+          : `${where}.${key} isn't one of ${PROVIDER_NAMES[provider]} settings here — use: ` +
             own.join(", "),
     );
   }
@@ -937,7 +959,7 @@ export function awsConfig({ aws = awsPath(), now = Date.now } = {}) {
 
 /** The AWS profile and region a showcase's voice is made with, checked
  *  against the aws command's configuration before the first Polly call:
- *  the showcase's own meta.voiceover, else the library's aws_profile and
+ *  the library's aws_profile and
  *  aws_region (showcase_settings.yaml; older libraries only), else the
  *  environment, else the aws command's default profile and the
  *  profile's region. Resolves
@@ -948,16 +970,12 @@ export function awsConfig({ aws = awsPath(), now = Date.now } = {}) {
  *  so a session asks instead of guessing: which AWS account pays for the
  *  voice is the user's choice, and the user sets it for themselves,
  *  outside the library (SET_PROFILE), never in its committed files. */
-export function resolveAws({ settings, showcasesDir, env = process.env, aws = awsConfig() }) {
+export function resolveAws({ showcasesDir, env = process.env, aws = awsConfig() }) {
   const library = libraryAwsSettings(showcasesDir, env);
   if (library.problem) return { ok: false, problem: library.problem };
-  const profile = settings.profile ?? library.profile ?? env.AWS_PROFILE?.trim() ?? undefined;
+  const profile = library.profile ?? env.AWS_PROFILE?.trim() ?? undefined;
   const from =
-    settings.profile != null
-      ? "meta.voiceover.polly.profile"
-      : library.profile != null
-        ? `aws_profile in ${SETTINGS_FILE}`
-        : "AWS_PROFILE in the environment";
+    library.profile != null ? `aws_profile in ${SETTINGS_FILE}` : "AWS_PROFILE in the environment";
   const profiles = aws.profiles();
   if (profiles === undefined) return { ok: false, problem: NO_AWS };
   const listed =
@@ -972,7 +990,7 @@ export function resolveAws({ settings, showcasesDir, env = process.env, aws = aw
         `No AWS profile named "${profile}" on this machine (${from}). ${listed}` +
         (profiles.length > 0
           ? ` Ask the user which one the voiceovers should use — never pick one yourself. ${SET_PROFILE}` +
-            (library.profile != null && settings.profile == null
+            (library.profile != null
               ? ` The library's aws_profile wins over both, so offer to take it out of ${SETTINGS_FILE}.`
               : "")
           : ""),
@@ -992,7 +1010,6 @@ export function resolveAws({ settings, showcasesDir, env = process.env, aws = aw
     };
   }
   let region =
-    settings.region ??
     library.region ??
     env.AWS_REGION?.trim() ??
     env.AWS_DEFAULT_REGION?.trim() ??
@@ -1164,7 +1181,7 @@ export function elevenlabsSynthesizer({
 function resolveVoiceSetup({ settings, showcasesDir, env, aws }) {
   return settings.provider === "elevenlabs"
     ? resolveElevenLabs({ ...(env ? { env } : {}), showcasesDir })
-    : resolveAws({ settings, showcasesDir, env, ...(aws ? { aws } : {}) });
+    : resolveAws({ showcasesDir, env, ...(aws ? { aws } : {}) });
 }
 
 /** The setup for every provider a plan's captions use (planProviders),

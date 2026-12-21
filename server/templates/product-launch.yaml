@@ -23,9 +23,14 @@ guidance: |
   but it still makes one promise and shows two or three things that keep
   it.
 
-  - title: the name of the product and one line on what it does, on a
-    statement slide.
-  - problem: what goes wrong or takes too long without it, stated plainly.
+  - title: a picture of the product (its main screen, or the thing it
+    makes), with its name and one line on what it does above it. The
+    first caption names it; the second says what the video will show.
+    For App Store screenshots, a title card with the app's mark is still
+    right: a still has no time to waste.
+  - The problem has no slide of its own. Say what goes wrong or takes
+    too long without the product in the first caption of proof-1, the
+    slide that shows it fixed.
   - proof-1, proof-2, proof-3: one feature each, shown working, each tied
     back to the promise. Use the strongest first. Two is fine; never more
     than three. They are separate features, not several results of one
@@ -33,8 +38,8 @@ guidance: |
     worked-example template. For features of a product the viewer already
     knows, with no problem and no promise, use the feature-explainer
     template.
-  - who: who it is for, so the right viewer knows it is them.
-  - end: where to get it, the price if it is free or simple, and a cta.
+  - end: who it is for and where to get it, in one caption, with the
+    price if it is free or simple, and a cta.
 
   Narration should sound like a person talking, not a press release. Say
   "you", not "users". Ask the user for the screenshots or recordings
@@ -42,7 +47,7 @@ guidance: |
 
 titles:
   good:
-    - Tally fills in your budget from your bank statements
+    - Tally fills in your budget for you
     - Tally files every receipt you photograph
   bad:
     - Stop retyping your week
@@ -60,18 +65,13 @@ captions:
 
 scenes:
   - id: title
-    theme: statement
+    theme: feature
     eyebrow: title
     title: The product's name and what it does
-    note: The title scene, with the product's name and its promise in one line. App mark media fits here.
+    note: A picture of the product, its main screen or what it makes, with its name and promise as the title. Two captions. The problem it solves is the first caption of proof-1. For App Store screenshots only, a statement slide with the app mark.
     captions:
       - text: Say the name and what it does, in one plain sentence.
-  - id: problem
-    theme: statement
-    title: The problem it solves
-    note: What goes wrong or takes too long without it, stated plainly.
-    captions:
-      - text: Say the problem in one plain sentence.
+      - text: Say what the video will show.
   - id: proof-1
     theme: feature
     title: The strongest feature
@@ -90,15 +90,9 @@ scenes:
     note: Optional. Delete this scene if two features make the case.
     captions:
       - text: Say what the viewer sees happening.
-  - id: who
-    theme: statement
-    title: Who it is for
-    note: Who it is for, so the right viewer knows it is them.
-    captions:
-      - text: Say who this is for.
   - id: end
     theme: statement
     title: Where to get it
-    note: Where to get it, and the price if it is simple. Add a cta.
+    note: Who it is for and where to get it, and the price if it is simple, as a cta. One caption.
     captions:
-      - text: Say where to get it.
+      - text: Say who it is for and where to get it.

@@ -33,7 +33,10 @@ import {
 } from "./timing.mjs";
 import { activeSource, type ShowcaseAsset, type ShowcaseSource } from "./source";
 import { remoteGraphic } from "./graphics-runtime";
+import { withGraphicAssets } from "@/components/graphics-kit/graphic-assets";
 import { captionIdProblems } from "./caption-starts-rules.mjs";
+import { isSharedGraphicFile } from "./graphic-imports-rules.mjs";
+import { titleLengthWarning } from "./title-rules.mjs";
 import { looksCutOff } from "./theme-value";
 import { THEME_GROUPS, cleanTheme } from "./theme-rules.mjs";
 import { ASSET_KINDS, assetKind, mediaKindWarning, type AssetKind } from "./asset-kind";
@@ -46,7 +49,7 @@ import { readWatermark, resolveWatermark, type Watermark, type WatermarkSpec } f
 import { PLAYER_VIEWS, playerView, type PlayerView } from "@/lib/export-kinds.mjs";
 import { readTikTokFit, resolveTikTokFit, type TikTokFit, type TikTokFitSpec } from "./tiktok-fit";
 import { checkShowcase } from "./showcase-schema.mjs";
-import { contentFacts } from "./status-rules.mjs";
+import { contentFacts, pictureWarnings } from "./status-rules.mjs";
 
 type ContentFacts = ReturnType<typeof contentFacts>;
 import {
@@ -525,11 +528,13 @@ function cutOffWarning(where: string, value: string): string {
 /* TSX-authored diagrams, one component per file in graphics/. Same
  * discovery and naming rules as assets: the key is the file name.
  * Graphics are code, not data — they are always bundled, in either
- * source mode. */
-const graphicModules = import.meta.glob("../../showcases/*/graphics/*.tsx", {
-  import: "default",
-  eager: true,
-}) as Record<string, ComponentType>;
+ * source mode. A file starting with _ holds code the graphics share
+ * (graphic-imports-rules.mjs): the bundler takes it in through their
+ * imports, and it is not a graphic itself. */
+const graphicModules = import.meta.glob(
+  ["../../showcases/*/graphics/*.tsx", "!../../showcases/*/graphics/_*.tsx"],
+  { import: "default", eager: true },
+) as Record<string, ComponentType>;
 
 type GraphicEntry = { component: ComponentType; file: string };
 
@@ -588,14 +593,28 @@ function missingGraphic(key: string, role: "graphic" | "overlay" = "graphic"): M
   };
 }
 
+/** The warning for a scene that names a shared file as its graphic. */
+function sharedGraphicWarning(field: string, key: string): string {
+  return (
+    `${field} names "${key}", which starts with _: that file holds code the graphics ` +
+    `share, not a graphic. Name a graphic, and import "./${key}" in it.`
+  );
+}
+
+/* Each graphic is drawn with its showcase's assets, so a graphics kit
+ * Picture can name one by key (src/components/graphics-kit). The asset
+ * list is read when the picture draws, so it is the current one. */
 function resolveGraphic(showcaseId: string, key: string): GraphicEntry {
+  const assetUrl = (asset: string) => assetsByShowcase.get(showcaseId)?.get(asset)?.url;
   const url = dataGraphicsByShowcase.get(showcaseId)?.get(key);
   if (url) {
     const file = `${showcaseId}/graphics/${key}.tsx`;
-    return { component: remoteGraphic(url, file), file };
+    return { component: withGraphicAssets(remoteGraphic(url, file), showcaseId, assetUrl), file };
   }
   const bundled = graphicsByShowcase.get(showcaseId)?.get(key);
-  if (bundled) return bundled;
+  if (bundled) {
+    return { ...bundled, component: withGraphicAssets(bundled.component, showcaseId, assetUrl) };
+  }
   throw new Error(missingGraphic(key).message);
 }
 
@@ -655,6 +674,11 @@ function resolveMedia(
     return placeholderAsset(key);
   };
   if (media.kind === "graphic") {
+    if (isSharedGraphicFile(media.graphic)) {
+      warn(sharedGraphicWarning("media.graphic", media.graphic));
+      const stand = placeholderAsset(media.graphic, "landscape");
+      return { kind: "image", src: stand.url, file: stand.file, alt: media.alt };
+    }
     try {
       const graphic = resolveGraphic(showcaseId, media.graphic);
       return {
@@ -688,6 +712,8 @@ function resolveMedia(
   if (media.overlay !== undefined) {
     if (typeof media.overlay !== "string" || !media.overlay) {
       warn("media.overlay must be a graphic key (a file name in graphics/, without .tsx)");
+    } else if (isSharedGraphicFile(media.overlay)) {
+      warn(sharedGraphicWarning("media.overlay", media.overlay));
     } else {
       try {
         const graphic = resolveGraphic(showcaseId, media.overlay);
@@ -1022,6 +1048,9 @@ function lintScene(raw: RawScene): { theme: SceneTheme; warnings: string[] } {
   }
   if (theme === "footage" && raw.title) {
     warnings.push(`footage doesn't display a title — remove it (the eyebrow labels the script)`);
+  } else if (raw.title) {
+    const long = titleLengthWarning(raw.title);
+    if (long) warnings.push(long);
   }
   if (raw.captionsIn != null) {
     warnings.push(
@@ -1221,6 +1250,27 @@ function buildShowcase(
       ...(warnings.length > 0 ? { warnings } : {}),
       ...(missing.length > 0 ? { missing } : {}),
     };
+  });
+  /* Slides with nothing to look at (pictureWarnings in status-rules.mjs).
+   * A picture that isn't added yet still counts: it's planned. */
+  const pictureProblems = pictureWarnings(
+    scenes.map((scene, index) => {
+      const authored = doc.scenes[index]?.media;
+      return {
+        theme: scene.theme,
+        picture: authored != null && authored.kind !== "none",
+        captions: scene.captions.length,
+        durationMs: scene.durationMs,
+        planned: Boolean(scene.note),
+      };
+    }),
+    { view: playerView(doc.meta.view) ?? undefined },
+  );
+  scenes.forEach((scene, index) => {
+    const problems = pictureProblems[index] ?? [];
+    if (problems.length === 0) return;
+    scene.warnings = [...(scene.warnings ?? []), ...problems];
+    for (const message of problems) warn(scene.id, message);
   });
   const lengthWarning = showcaseLengthWarning(scenes, targetMs);
   if (lengthWarning) warn("", lengthWarning);

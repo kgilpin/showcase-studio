@@ -21,7 +21,8 @@ export const RUNTIME_DEPS = [
  * their staged-relative ../src paths: the timing model (prompter-script.mjs,
  * exporter.mjs), what counts as media (asset-files.mjs), the brand mark's
  * rules, where captions may sit and what a TikTok fit may say
- * (edit-yaml.mjs), what a theme may hold (edit-theme.mjs), the text a
+ * (edit-yaml.mjs), what a theme may hold (edit-theme.mjs), what a graphic
+ * may import (graphic-imports.mjs), the text a
  * post uses and where it can go (edit-yaml.mjs, share.mjs), what's done
  * and what's left for a showcase (the showcase_status tool), the lock rule
  * (server/app-studio.mjs, electron/main.mjs), the last page error
@@ -33,12 +34,14 @@ export const SHARED_SRC = [
   "content/caption-position-rules.mjs",
   "content/caption-starts-rules.mjs",
   "content/cover-rules.mjs",
+  "content/graphic-imports-rules.mjs",
   "content/publish-rules.mjs",
   "content/showcase-schema.mjs",
   "content/status-rules.mjs",
   "content/theme-rules.mjs",
   "content/tiktok-fit-rules.mjs",
   "content/timing.mjs",
+  "content/title-rules.mjs",
   "content/watermark-rules.mjs",
   "lib/window-lock.mjs",
   "lib/page-error.mjs",

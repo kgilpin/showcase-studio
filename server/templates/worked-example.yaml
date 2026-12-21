@@ -31,18 +31,20 @@ guidance: |
   its best. Put it in meta.notes in one sentence. If there isn't one,
   ask the user for one before you outline.
 
-  - title: the name of the feature and one line on what it does, on a
-    statement slide.
+  - title: a picture of the feature at work on the case, with its name
+    and one line on what it does above it. The first caption names it;
+    the second says what the video will show.
   - setup: the case: what the code or task is, stated plainly.
-  - problem: what should happen and what happens instead, in the title.
-    The specific number or result goes in the picture and the caption.
+  - problem: what should happen and what happens instead, in the first
+    caption. The title is a short name for the problem. The specific
+    number or result goes in the picture and the caption.
   - gap: why the usual tools, tests or reviews miss it.
   - move: what the product does that catches it, for this case.
   - proof: the evidence, on screen, for this same case.
   - wider: one slide at most on what else it does or another way to use
     it. Delete it if the case says enough.
   - end: the command, download or link, and nothing to set up first if
-    that is true.
+    that is true. One caption.
 
   One case beats a list. "Four kinds of bug" on one slide is a category;
   one bug with its numbers is a story. Don't widen out until the case is
@@ -53,28 +55,28 @@ guidance: |
   the viewer would miss if it were gone. If the answer is a detail, cut
   it.
 
-  Titles are claims about this case, written as sentences. They are not
-  labels for what is on screen ("The report", "How to use it"). Read the
-  titles in order as one paragraph: they should tell the story without
-  the pictures. A title that would still be true with a competitor's name
-  in it is too general.
+  Titles are a few words that name the step in the case: "A busy
+  device", "4,309 reads", "No test makes it busy". The picture and the
+  captions tell the story; the titles tell the viewer where they are in
+  it. Don't write a title as a sentence, and don't write the titles to be
+  read in order as a summary. A title that would still be true with a
+  competitor's name in it is too general.
 
   Eyebrows name the step in the case ("the bug", "the test", "the
   proof"), never a section such as "Why it exists" or "What you get".
 
-  When you show the outline, give the titles as one paragraph first, then
-  what each slide shows, and say in one sentence which case the video
-  follows.
+  When you show the outline, say in one sentence which case the video
+  follows, then give each slide's title and what it shows.
 
 titles:
   good:
-    - The client polls the device until a timeout
-    - The client should wait for a busy device, but keeps reading
-    - No test caught it, because no test makes the device busy
+    - A busy device
+    - 4,309 reads in one command
+    - No test makes the device busy
   bad:
+    - The client should wait for a busy device, but keeps reading
     - Introducing the analyze skill
     - Some bugs only show up when the code runs
-    - You get a report that starts with the bugs
 
 captions:
   good:
@@ -86,12 +88,13 @@ captions:
 
 scenes:
   - id: title
-    theme: statement
+    theme: console
     eyebrow: title
     title: The feature's name and what it does
-    note: The title scene, with the feature's name and one line on what it does.
+    note: A picture of the feature at work on the case, with its name and what it does as the title. Two captions.
     captions:
       - text: Say the name and what it does, in one plain sentence.
+      - text: Say what the video will show.
   - id: setup
     theme: statement
     eyebrow: the case
@@ -102,7 +105,7 @@ scenes:
   - id: problem
     theme: console
     eyebrow: the problem
-    title: What should happen, and what happens instead
+    title: The problem, in a few words
     note: The case going wrong, with the specific result.
     captions:
       - text: Say what happens, with the number.
@@ -138,6 +141,6 @@ scenes:
     theme: statement
     eyebrow: the end
     title: The command or where to get it
-    note: The command, download or link. Add a cta if there is one.
+    note: The command, download or link, as a cta if there is one. One caption.
     captions:
       - text: Say how to start.

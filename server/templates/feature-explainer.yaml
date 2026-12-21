@@ -33,16 +33,21 @@ guidance: |
   point gets one slide that shows it working on the example. Leave out
   every other feature, even good ones.
 
-  - title: the name of the feature, or what the points have in common,
-    and one line on what it does, on a statement slide.
-  - problem: the problem the feature solves, in one plain sentence. Keep
-    it only when the video persuades, such as a TikTok for people who
-    haven't tried the product. Delete it for a video that explains, such
-    as one for the product's own website.
+  - title: a picture of the feature (the screen or the place in the
+    product where it lives), with its name, or what the points have in
+    common, above it. The first caption names it and says what it does;
+    the second says what the video will show.
+  - The problem the feature solves has no slide of its own. When the
+    video persuades, such as a TikTok for people who haven't tried the
+    product, say it in one sentence as the first caption of the first
+    point. Leave it out of a video that explains, such as one for the
+    product's own website.
   - point-1 to point-4: one point each, shown working. The first caption
     says what the viewer sees happening; the second says why it matters
     to them, or the next step. Delete the slides you don't need.
-  - end: the product name and where to get it, with a cta.
+  - end: the product name and where to get it, with a cta. One caption.
+    With nothing to link to, delete it and let the last point end the
+    video.
 
   Show each point working, not described. On a web page the points are
   usually printed right beside the video, so a slide that only states a
@@ -118,18 +123,13 @@ captions:
 
 scenes:
   - id: title
-    theme: statement
+    theme: console
     eyebrow: title
     title: The feature's name and what it does
-    note: The title slide, with the feature's name (or what the points have in common) and one line on what it does.
+    note: A picture of the feature, the screen or the place in the product where it lives, with its name (or what the points have in common) as the title. Two captions. When the video persuades, the problem it solves is the first caption of the first point.
     captions:
       - text: Say the name and what it does, in one plain sentence.
-  - id: problem
-    theme: statement
-    title: The problem it solves
-    note: The problem this feature solves, in one plain sentence. Keep it only when the video persuades; delete it for a video that explains.
-    captions:
-      - text: Replace this with the problem, in one short sentence.
+      - text: Say what the video will show.
   - id: point-1
     theme: console
     eyebrow: first point
@@ -157,6 +157,6 @@ scenes:
   - id: end
     theme: statement
     title: Product name
-    note: The product name and where to get it. Add a cta.
+    note: The product name and where to get it, as a cta. One caption. With nothing to link to, delete it.
     captions:
       - text: Say the product name and where to get it.

@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -31,6 +31,11 @@ beforeAll(() => {
   write("alpha/graphics/badge.tsx", "export default function Badge() { return <em>ok</em>; }\n");
   write("alpha/graphics/broken.tsx", "export default function ( { return <; }\n");
   write("alpha/graphics/README.md", "not a graphic\n");
+  write("alpha/graphics/_shared.tsx", "export const Mark = () => <b>shared-mark</b>;\n");
+  write(
+    "alpha/graphics/uses.tsx",
+    'import { Mark } from "./_shared";\nexport default function Uses() { return <Mark />; }\n',
+  );
   write("beta/showcase.yaml", "meta:\n  title: Beta\nscenes: []\n");
   mkdirSync(path.join(dir, "drafts"));
   write("stray.txt", "loose file\n");
@@ -57,7 +62,7 @@ describe("showcaseIndex", () => {
       "voice.words.json",
       "voiceover.mp3",
     ]);
-    expect(alpha.graphics.sort()).toEqual(["badge.tsx", "broken.tsx"]);
+    expect(alpha.graphics.sort()).toEqual(["badge.tsx", "broken.tsx", "uses.tsx"]);
   });
 
   it("gives every asset and graphic a version — its modified time — for the page's URLs", () => {
@@ -71,10 +76,20 @@ describe("showcaseIndex", () => {
       "assets/voiceover.mp3",
       "graphics/badge.tsx",
       "graphics/broken.tsx",
+      "graphics/uses.tsx",
     ]);
     expect(alpha.versions["assets/voice.m4a"]).toBe(
       Math.round(statSync(path.join(dir, "alpha", "assets", "voice.m4a")).mtimeMs),
     );
+  });
+
+  it("dates a graphic by the newest of its file and the shared files it imports", () => {
+    const old = new Date("2026-01-01T00:00:00Z");
+    const newer = new Date("2026-06-01T00:00:00Z");
+    utimesSync(path.join(dir, "alpha", "graphics", "uses.tsx"), old, old);
+    utimesSync(path.join(dir, "alpha", "graphics", "_shared.tsx"), newer, newer);
+    const alpha = showcaseIndex(dir).showcases[0];
+    expect(alpha.versions["graphics/uses.tsx"]).toBe(newer.getTime());
   });
 
   it("gives a bare showcase empty collections", () => {
@@ -171,6 +186,16 @@ describe("handleShowcaseRequest", () => {
     expect(res.type).toBe("text/javascript; charset=utf-8");
     expect(res.body).toContain("jsx");
     expect(res.body).toContain("Badge");
+  });
+
+  it("bundles the shared files a graphic imports", async () => {
+    const res = await handleShowcaseRequest(dir, "/alpha/graphics/uses.js");
+    expect(res.status).toBe(200);
+    expect(res.body).toContain("shared-mark");
+  });
+
+  it("doesn't serve a shared file as a graphic", async () => {
+    expect(await handleShowcaseRequest(dir, "/alpha/graphics/_shared.js")).toBeUndefined();
   });
 
   it("reports a graphic compile error as a 500 with the message", async () => {

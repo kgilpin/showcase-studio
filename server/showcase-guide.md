@@ -8,10 +8,10 @@ showcase.yaml (the fields, their types and where each goes are in .studio/showca
       persuade   make the viewer want something they don't have yet
       explain    say what features of a known product do
       teach      walk the viewer through doing a task
-      report     tell developers about a problem or a change in the code
+      report     tell the people who work on the product about a problem or a change in the code
 
   create_showcase writes both from the user's answers (see "Video templates"). Change them with edit_showcase {field: "meta.set", name: "audience", value: "…"} or name: "goal"; null removes one. A goal that isn't one of the four is a validate warning. An older showcase may have neither: when the user tells you who it is for, set them.
-- scenes: a list of slides with fields: id; theme; optional title (on-screen display text ONLY — never spoken, never timed; omit it on scenes that don't display one); optional eyebrow (a label shown only on the teleprompter and script pages — never on slides); optional note (an outline note: what the scene is for, written while planning and removed once the scene has captions — see "Scene notes"; script page only, never rendered); captions (the narration: list of {text, id?, durationMs?, position?, voiceover? — voiceover gives the line its own synthesized voice, see "More than one voice"; id names a line so a graphic can start with it, see "Drawing a graphic"; position: see "Caption position" below}); optional captionStyle (chip | karaoke | reveal — worded styles paint overlay captions word by word, paced by the reading model, or exactly synced when assets/<soundtrack-src>.words.json holds the transcribe tool's word timestamps; meta.captionStyle sets it showcase-wide). Caption colors are themeable in theme.yaml: colors.caption-chip / caption-text / caption-word, and atmosphere.gradient-stage is the slide background; media; optional support (small supporting line, statement slides); optional cta {label, url, kind?} plus ctaNote (a small note line under the button) — kind defaults to app-store, which draws the App Store badge; kind: github draws a "View on GitHub" badge with GitHub's mark; kind: link draws a labeled pill button for any other destination — every theme renders them: statement centers them under the text, the stacked layouts pin them below the media; export: false leaves the scene out of the App Store screenshot set (the video always includes every scene; footage scenes default out — export: true opts one back in); optional watermark (false | true | a map) overrides the showcase's brand mark for this slide; durationMs pins a slide's timing explicitly (on a showcase cut from a recording or voiced by meta.voiceover, the build writes it — see "Recorded pitches" and "Synthesized voiceovers" — so don't set it by hand there); maxMs is the longest this one slide should run, overriding meta.sceneMaxMs (see "Length"); take names the span of the master recording the scene owns, on those showcases only; transition: rise opts a slide into the rise/drift-in entrance animation (off by default so scenes cut cleanly).
+- scenes: a list of slides with fields: id; theme; optional title (on-screen display text ONLY — never spoken, never timed; a few words on one line, see "Titles"; omit it on scenes that don't display one); optional eyebrow (a label shown only on the teleprompter and script pages — never on slides); optional note (an outline note: what the scene is for, written while planning and removed once the scene has captions — see "Scene notes"; script page only, never rendered); captions (the narration: list of {text, id?, durationMs?, position?, voiceover? — voiceover gives the line its own synthesized voice, see "More than one voice"; id names a line so a graphic can start with it, see "Drawing a graphic"; position: see "Caption position" below}); optional captionStyle (chip | karaoke | reveal — worded styles paint overlay captions word by word, paced by the reading model, or exactly synced when assets/<soundtrack-src>.words.json holds the transcribe tool's word timestamps; meta.captionStyle sets it showcase-wide). Caption colors are themeable in theme.yaml: colors.caption-chip / caption-text / caption-word, and atmosphere.gradient-stage is the slide background; media; optional support (small supporting line, statement slides); optional cta {label, url, kind?} plus ctaNote (a small note line under the button) — kind defaults to app-store, which draws the App Store badge; kind: github draws a "View on GitHub" badge with GitHub's mark; kind: link draws a labeled pill button for any other destination — every theme renders them: statement centers them under the text, the stacked layouts pin them below the media; export: false leaves the scene out of the App Store screenshot set (the video always includes every scene; footage scenes default out — export: true opts one back in); optional watermark (false | true | a map) overrides the showcase's brand mark for this slide; durationMs pins a slide's timing explicitly (on a showcase cut from a recording or voiced by meta.voiceover, the build writes it — see "Recorded pitches" and "Synthesized voiceovers" — so don't set it by hand there); maxMs is the longest this one slide should run, overriding meta.sceneMaxMs (see "Length"); take names the span of the master recording the scene owns, on those showcases only; transition: rise opts a slide into the rise/drift-in entrance animation (off by default so scenes cut cleanly).
 - Themes are layouts, nothing more: "statement" — centered display text (claims, intros, outros; optional app-mark media above the title, full-bleed media becomes a dimmed backdrop; optional CTA); "feature" — title header over a phone-framed screenshot; "console" — title above a wide landscape media panel (desktop screenshots, TSX diagrams); "footage" — the media IS the slide, edge-to-edge with no title (on-camera segments; captions act as subtitles in the video presentation). "title" is a legacy alias for statement. A theme linter warns (diagnostics tray at the bottom of the app, and per-scene in the player and validate tool) on legacy or incoherent themes but always renders — never leave warnings unresolved.
 - media: {kind: none} or {kind: image|video, asset: <key>, alt, motion? zoom-in|zoom-out|pan-up|pan-left|still, frame? phone|full|mark, fit? cover|contain, align? top|center|bottom, tiktok? {fit, focus, bands} — see "TikTok fit" below, overlay? <graphic key> — a TSX graphic drawn over the picture, see "Pointing at things in a recording", fadeTo? {asset, alt, align?}, speed? (video only: the clip's playing rate, 0.25–4 — see "Length")}. motion defaults to zoom-in for images and still for video. fadeTo works on image media only — a video never fades to a still.
 - TikTok fit: the TikTok view and the TikTok video are 1080x1920 (9:16), TikTok's own shape; App Screens stays 1320x2868, the App Store size. A picture that isn't 9:16 — an iPhone screen recording or App Store screenshot is 1320x2868, taller and narrower — goes into the TikTok frame by its tiktok fit. fit: fill fills the frame and crops what sticks out (a 1320x2868 recording loses about 18% of its height); focus picks what stays: top, center, bottom, or a percentage that slides the kept part from the top (0%) to the bottom (100%). fit: fit shows the whole picture, smaller (a 1320x2868 recording fills about 82% of the width), with bands beside it: bands: blur fills them with a blurred copy of the picture (TikTok's usual look), bands: color leaves the plain stage background. meta.tiktok sets it for every scene ({fit: fill, focus: 40%}); a scene's media.tiktok wins field by field. What neither sets comes from the media's fit and align: cover means fill, contain means fit with plain bands, align is the focus — so leaving it all unset keeps a scene as it was. It applies only to image and video media outside the console theme, and never to the app mark (frame: mark). area puts the picture in one part of the frame instead of the whole of it, as insets from each edge in percent of the frame — fit and fill then work inside that box, and blurred bands still fill the whole frame. Use it to keep a picture clear of the captions and of TikTok's interface: with captions at 16% and up to three lines, {top: 31%, right: 16%, bottom: 25%, left: 5%} keeps a picture below them and out of every area TikTok covers. Set it once in meta.tiktok. Check it in the TikTok view: the safe area button (on the stage, top right, in TikTok view) shades where TikTok's tabs, buttons and description will cover the frame, and the sides a tall phone crops.
@@ -50,12 +50,54 @@ meta.watermark draws a small logo in one corner of every slide, the way a TV net
 - The wordmark is white. theme.yaml's colors.watermark-text changes it (caption colors don't affect it).
 - The mark is decorative chrome: it is hidden from screen readers (so the same logo isn't announced on every slide) and never takes a click.
 
-Custom TSX diagrams: write <id>/graphics/<key>.tsx default-exporting a React component (no imports needed — JSX only; you may not import anything besides react), and reference it as media {kind: graphic, graphic: <key>, alt: ...} — usually with theme: console. Animate with CSS only (inline <style> keyframes; no JS timers) and make the resting state the fully revealed diagram. The first part of a graphic is on screen from the scene's first frame, with no fade-in. Only the later parts animate in. A scene never opens on an empty panel. Style with the theme's CSS variables (e.g. var(--card), var(--primary)). Compile or runtime errors render inside the slide, so read the slide's error and iterate until it renders.
+Custom TSX diagrams: write <id>/graphics/<key>.tsx default-exporting a React component (JSX needs no import), and reference it as media {kind: graphic, graphic: <key>, alt: ...} — usually with theme: console. Animate with CSS only (inline <style> keyframes; no JS timers) and make the resting state the fully revealed diagram. The first part of a graphic is on screen from the scene's first frame, with no fade-in. Only the later parts animate in. A scene never opens on an empty panel. Style with the theme's CSS variables (e.g. var(--card), var(--primary)). Compile or runtime errors render inside the slide, so read the slide's error and iterate until it renders.
+
+Sharing code between graphics: when several graphics draw the same thing (the same screen mock-up, frame or styles), put it once in a file whose name starts with _, such as graphics/_shared.tsx, export it, and import it where it's used: `import { Phone, styles } from "./_shared";`. A graphic can import only react, the graphics kit ("studio", below) and files in its own graphics/ folder. A file starting with _ is not a graphic, so media.graphic and overlay can't name it. A change to a shared file reloads every graphic that imports it. validate warns, on the scene, about an import that isn't allowed or names a file that isn't there.
+
+The graphics kit: a few plain parts for drawing the screens a user saw and the steps between them. Import them from "studio": `import { Device, Steps, Step, Mark, Pointer, Picture } from "studio";`. They take their colours, font and corners from the theme. No part is required, and the layout is still yours: a fork, a second row or a tag above one step is ordinary code around the same parts.
+
+| Part | What it draws | Props |
+|---|---|---|
+| Device | A phone, browser window or terminal, as large as fits its box. Its screen is a size container: size what you draw on it in cqw and cqh. | kind (phone, browser, terminal), title (the address or the terminal's title), picture or src, ratio |
+| Steps | A row or column of Step items, with an arrow between each pair. It fills its box, so give that box the size you want. | direction (row, column) |
+| Step | One item of Steps, with a label under it. Holds a Device, a Picture or anything else. | label, picture or src |
+| Mark | A tag on an item, with the item's outline in the tag's colour. Round a Device it marks the device's frame. | kind (wrong, changed, before, now), label |
+| Pointer | A ring round the control the user pressed. Wrap the control, or place it on a screen with x and y. | kind (ring, pulse), x, y, size |
+| Picture | A picture filling its box. | picture or src, alt, fit (cover, contain) |
+
+- picture is an asset key from this showcase's assets/, so a drawn screen can become a real screenshot later without changing the layout: replace a Device's children with picture="shot-home". src takes a URL.
+- Every part takes appearAt, the id of the caption it appears with. It does the same as animation-delay: var(--caption-<id>-start), and validate checks the id the same way. In Steps, the arrow appears with the step it points to.
+
+      <Steps>
+        <Step label="Search"><Device kind="phone" picture="shot-search" /></Step>
+        <Step label="No results" appearAt="empty">
+          <Mark kind="wrong">
+            <Device kind="phone">
+              <p style={{ fontSize: "7cqw" }}>Nothing found</p>
+              <Pointer kind="pulse" x="50%" y="85%" appearAt="empty" />
+            </Device>
+          </Mark>
+        </Step>
+      </Steps>
 
 ## Drawing a graphic
-- Size: one file is drawn in a different box in each view, so size everything from the box, not the frame. In TikTok the box is tall: the full width, from the top down to where the captions start. In 4:3 it is wide, about 3:2, under the title, and the captions sit over its bottom fifth, so keep that part clear. In App Screens it is tall, under the title. Put container-type: size on the outer element, and size type and spacing in cqw and cqh, for example font-size: min(3.7cqw, 2.75cqh). Check both shapes with screenshot_frame (view "tiktok" and "43").
-- Words: use labels, not sentences. The graphic can show the same fact as the caption, but must not repeat its wording. Put each number on the thing it counts, with at most three words saying what it counts.
-- Kind: before drawing, choose the kind of picture that suits the subject. Use a sequence diagram for calls between parts. Use a list with ticks and crosses for a check. For a before-and-after, use one diagram and mark what changed. Don't use two panels of text, either next to each other or one above the other. To compare what was expected with what happened, use one diagram and label both cases on it.
+- Size: one file is drawn in a different box in each view, so size everything from the box, not the frame. In TikTok the box is tall: the full width, from the top down to where the captions start. In 4:3 it is wide, about 3:2, under the title, and the captions sit over its bottom part. In App Screens it is tall, under the title. Put container-type: size on the outer element, and size type and spacing in cqw and cqh, for example font-size: min(3.7cqw, 2.75cqh). Check both shapes with screenshot_frame (view "tiktok" and "43").
+- Captions: each view tells the graphic where its captions sit, as four CSS variables on the graphic's box: --safe-top, --safe-right, --safe-bottom and --safe-left. Together they mark the part of the box no caption covers. They are measured against the scene's longest caption, so the box doesn't move when the caption changes. In TikTok the sides also stay clear of TikTok's buttons. Where no caption is drawn over the graphic, all four are 0. Put the content that must stay readable in that box: position: absolute; inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left). A background can still fill the whole box.
+- Show the screen first. When the story happens on a screen, show that screen. Draw what the user saw, not a description of it. A box with a label in it, joined to the next by an arrow, is the last choice: every box has to be read, and none of them looks like anything. Pick the picture in this order:
+
+      1  a recording or screenshot of the real product   when one exists, or the user can make one
+      2  a drawing of the real screen, as a TSX graphic  when there is none
+      3  a diagram of boxes and arrows                   only for things with no screen: a server,
+                                                         data moving between parts, systems talking
+
+  A screenshot is a file only the user can make (see "Working rules"), but you can always draw the screen.
+- A row of screens (a storyboard): one screen per step the user took, in order, with the step that went wrong, or that changed, marked. Use it for any before-and-after of something a user does. For the after, draw the same row and mark the screens that changed, so the difference is the only thing that moves.
+- Real wording: a drawn screen uses the product's own text (its titles, buttons and messages), read from the product's source. Made-up text makes it a different product.
+- Movement: where the product moves, move the drawing. A progress bar fills, a button pulses, the next screen slides in. Movement shows an action that a label can only name.
+- Say when it's drawn: when a drawn screen stands in for a result nobody has recorded yet, say so on the slide, in a small line such as "drawn from the code, not a recording".
+- Words: on a drawn screen, the words are the product's own. On a diagram, use labels, not sentences. The graphic can show the same fact as the caption, but must not repeat its wording. Put each number on the thing it counts, with at most three words saying what it counts.
+- Kind: for what has no screen, choose the kind of picture that suits the subject. Use a sequence diagram for calls between parts. Use a list with ticks and crosses for a check. For a before-and-after with no screen, use one diagram and mark what changed. Don't use two panels of text, either next to each other or one above the other. To compare what was expected with what happened, use one picture and label both cases on it.
+- Check it before you show it: render each graphic with screenshot_slide and look at the frame alone. Ask: could a viewer follow it with the labels covered? If not, redraw it, closer to the screen it stands for.
 - Timing: when part of a graphic belongs to a later caption, show it when that caption starts. Don't type the time in. Give the caption an id, and use the start the studio provides under that name:
 
       captions:                                          graphics/<key>.tsx, in its <style>:
@@ -72,7 +114,7 @@ A screen recording or a game replay plays through, and the viewer can't tell whe
 
     media: {kind: video, asset: clip-betrayal, alt: "...", overlay: betrayal-marks}
 
-- Write <id>/graphics/<key>.tsx exactly like a diagram (no imports, CSS animation only), and name it in overlay. The same file can't also be the scene's media; an overlay is always drawn over a picture.
+- Write <id>/graphics/<key>.tsx exactly like a diagram (CSS animation only; it can import shared files the same way), and name it in overlay. The same file can't also be the scene's media; an overlay is always drawn over a picture.
 - Its box covers exactly the picture as shown — not the slide. With fit contain the bands stay outside it; with cover (or TikTok fill) the box is as big as the whole picture and the cropped part is clipped. So one overlay lands on the same spot in App Screens, TikTok and 4:3, whatever each view's fit. It moves with the picture's motion (a zoom-in zooms both). The box is a size container, so cqw and cqh in an overlay are the picture's width and height in every view: size a label's text and padding in them, and it keeps its shape in 4:3, where the picture is much narrower than the canvas.
 - Draw in the picture's own pixels: an svg with viewBox "0 0 <width> <height>" of the source (the video's size, e.g. 796x820), width and height 100%, and preserveAspectRatio "none". Then a ring at a star is the star's pixel position in a frame grabbed with ffmpeg. Keep strokes and text readable at phone size: a picture shrunk to fit a 9:16 frame shows at about the width of the phone.
 - Time it to the clip with animation-delay: the overlay mounts when the scene starts, which is when the clip starts at 0, and the video recorder scrubs both on one clock, so a ring with animation-delay 1.5s appears 1.5 s into the clip in every export. Use animation-fill-mode both, so a mark waits invisible before its delay and holds after. For a mark that follows something moving, give its keyframes positions read from frames at those times.
@@ -187,7 +229,7 @@ The studio checks the setup before any build. When no profile is named, or the n
        region = us-east-1
 
    An app opened from the Dock or Finder, and a studio started by the Claude desktop app, don't see variables set in a shell profile. So when the user works in either, the default profile is the way. To give the profile a region: aws configure set region <region> --profile <name>.
-3. Never write the profile or region into the library: no aws_profile or aws_region in showcase_settings.yaml, no profile or region in meta.voiceover. Both files are committed and shared.
+3. Never write the profile or region into the library: no aws_profile or aws_region in showcase_settings.yaml, no profile or region in meta.voiceover. Both files are committed and shared. The polly block takes only voice and engine; an older showcase whose polly block names a profile or region is a validate error. Ask the user before you take that line out: without it, their own profile pays.
 
 An older library may already have aws_profile in showcase_settings.yaml. It still works, and it wins over AWS_PROFILE and the default profile. Offer to take it out; the user then sets their own profile as above. If the build says the aws command isn't signed in, tell the user the command it names (e.g. aws sso login --profile <name>). It's theirs to run.
 
@@ -219,12 +261,12 @@ A recorded pitch (meta.source) can keep the speaker's timing and delivery and ch
 
 This is the only meta.voiceover a recorded showcase can have, and it takes nothing beside the elevenlabs block: track, say, scenes and the timing settings are for captions read aloud. A scene or a caption can't name its own voice either (see "More than one voice"): one request makes the whole track, so the recording has one voice, and validate says so. A say entry can't change a recorded word: fix it in the recording. build_media joins the voiceover as always, keeps that copy in .studio/build/voice-changer/<showcase>/, sends it to ElevenLabs in one request, and writes the answer as assets/<voiceover>.mp3, padded or trimmed to exactly the cut's length. If ElevenLabs sends back a voice more than a quarter of a second longer or shorter, the build's notes say so: listen for words that land early or late. A changed cut, voice or model makes it again; nothing else calls ElevenLabs. It takes at most five minutes of voiceover. The key and the account are as for the ElevenLabs voice above, and the media status says so before a build when no key is found. ElevenLabs bills it at about 1,000 characters per minute of audio.
 
-Older showcases kept Polly's settings (voice, engine, profile, region) flat in meta.voiceover. The studio moves them into the polly block, comments kept, when it opens the library; a flat one that turns up later is a validate error saying where each setting goes.
+Older showcases kept Polly's settings (voice, engine) flat in meta.voiceover. The studio moves them into the polly block, comments kept, when it opens the library; a flat one that turns up later is a validate error saying where each setting goes.
 
 Without whisper the words file still gets written, with word times spread by length, and the build's notes say so: tell the user, as with any estimated timing.
 
 ### More than one voice
-For a dialogue (an ad of short lines between a man and a woman, say), a scene or a single caption can name its own voice. Give it a voiceover block holding one voice block, the same shape as meta.voiceover's, with only what the voice sounds like: polly takes voice and engine, elevenlabs takes voice and model. A caption's voice wins over its scene's, and a scene's over meta.voiceover's. A setting it leaves out comes from the voice it replaces when that is the same provider (a Polly scene that names only voice keeps the showcase's engine), else from that provider's default (a switch to ElevenLabs must name voice). meta.voiceover is still needed: it holds the showcase's own voice, and the profile, region, track, say list and timing for every voice.
+For a dialogue (an ad of short lines between a man and a woman, say), a scene or a single caption can name its own voice. Give it a voiceover block holding one voice block, the same shape as meta.voiceover's, with only what the voice sounds like: polly takes voice and engine, elevenlabs takes voice and model. A caption's voice wins over its scene's, and a scene's over meta.voiceover's. A setting it leaves out comes from the voice it replaces when that is the same provider (a Polly scene that names only voice keeps the showcase's engine), else from that provider's default (a switch to ElevenLabs must name voice). meta.voiceover is still needed: it holds the showcase's own voice, and the track, say list and timing for every voice.
 
     meta:
       voiceover:
@@ -354,9 +396,11 @@ Before you write anything for a new showcase:
        │         How does it show its value?
        │         ├─ as soon as you see it used ─────────► feature-explainer
        │         └─ by what it finds or prevents ───────► worked-example
-       └─ a developer working on the code
-            ├─ to fix a problem (an issue) ─────────────► code-issue
-            └─ to review or use a change (a PR) ────────► code-change
+       └─ someone who works on the product
+            ├─ to understand a problem (an issue) ──────► code-issue
+            └─ to understand and check a change (a PR) ─► code-change
+
+   Don't offer an audience that wants to read the diff: the code review is for that. A developer audience still gets a video without code on screen (see "Content").
 
    Settle the audience before you count anything. A feature that finds several things (bugs, mistakes, slow steps) is still one feature: a worked example follows the clearest of them. A feature explainer takes one to four points, each shown working on one slide: one feature, the sides of one feature, or a release's few highlights. A product launch sells a new product; a feature explainer explains features of one the viewer already knows.
 
@@ -377,8 +421,8 @@ Before you write anything for a new showcase:
        Question                                         Skip it when
        Is there text the video has to follow?           the user already gave it (a screenshot of a
        (a website section, release notes)               website section counts): read its points back
-       Should it open with the problem, or just say     the template has no problem scene
-       what each feature does?
+       Should it say the problem first, or just say     the template's guidance already says
+       what each feature does?                          (every template but feature-explainer)
        Which showcase should it match?                  the library has no other showcase
 
    For the last one, look at the library's showcases yourself first, and offer the ones with the same view and about the same length, plus "none". Before you write the outline, read the one the user picks: how many scenes it has, how much each scene explains, and what its pictures look like.
@@ -406,11 +450,11 @@ Write an outline before you build anything, and stop for the user to review it. 
 
 An outline is an ordinary showcase.yaml. Each scene has only:
 - id and theme (the theme tells the reader what kind of slide it will be: a statement, a phone screen, a wide panel, footage)
-- title (what the slide will show on screen; leave it out on footage)
+- title (a few words: where the viewer is, or what the slide shows; leave it out on footage)
 - eyebrow (the section the scene belongs to, or for a worked example the step in the case; the template's starting scenes show which)
 - note: one line on what the scene shows and why it is there. Describe the picture concretely enough to disagree with: "a prompt asking to update the video, then one of three scenes marked updated", not "point 2". The user reviews the picture through this line; a vague note lets a wrong picture through to the build.
 
-No captions and no media. The linter doesn't warn about a scene with no captions or media, so validate stays clean, and the script page marks the showcase "Outline, waiting for your review" until a scene has either.
+No captions and no media. The linter doesn't warn about a scene with no captions or media, and its checks for slides with nothing to look at wait while a scene has its note, so validate stays clean, and the script page marks the showcase "Outline, waiting for your review" until a scene has either.
 
 Put what you worked out from the repository in meta.notes, so the user can catch a wrong reading before anything is built:
 - what exists already, and what is different about this feature
@@ -437,8 +481,27 @@ When meta.audience is set, write for those people, even where that changes a def
 meta.goal says what the video has to do: persuade the viewer to want it, explain what features do, teach a task step by step, or report a problem or change in the code. Keep each scene to that job.
 
 Opening
-- Open with a title scene: a statement slide with the name of the product, feature, task, issue or change, and one line on what it does. Add one when the template has none.
-- Then the background a newcomer needs before the feature makes sense: the problem, and where the feature fits. Leave the problem out when the template has no problem scene, or the user said the video explains rather than persuades.
+- Every slide carries something. Before you keep a slide, say what it shows that the next slide doesn't. If the answer is "nothing", put its one sentence in the next slide's first caption and delete it.
+- Open on the subject, shown: a picture of the thing the video is about (the screen, the object, the place in the product where the feature lives), with the title above it. The title names the product, feature, task, issue or change. The first caption names it; the second says what the video will show. A viewer who has never seen it learns what it looks like in the first five seconds. Add this slide when the template has none.
+- A bare title card (a statement slide with no picture) is the exception. Use one only when there is nothing to show yet, and keep it to one caption and a few seconds. For App Store screenshots and other stills, a title card is still right.
+- The problem has no card of its own. It is the first caption of the slide that shows it going wrong: "Here's the problem: …". Keep a separate problem slide only when the problem needs its own picture, and then give it one. Leave the problem out when the template's guidance says to, or the user said the video explains rather than persuades.
+- The background a newcomer needs (where the feature fits) goes in the captions of the first pictures, not on a text slide.
+- End cards follow the same rule. An end card carries a name or a link (a cta), with one caption. If there's no name or link to show, delete it and let the last picture slide end the video ("That's it.").
+
+    Before                                              After
+    1  Title card, 3 captions, about 20 s               1  The screen, with the title above it, 2 captions
+    2  Problem card, 3 captions, about 20 s             2  The problem, drawn: "Here's the problem: …"
+    3  The problem, drawn: "Here's how that plays out"
+    First picture at about 40 s                         First picture at 0 s
+
+- validate warns about slides with nothing to look at:
+
+    Warning                                    What to do
+    "3 captions and nothing to look at"        give the slide a picture, or move its lines to a slide that has one
+    "a second statement slide in a row"        show something on one of them, or fold this one's line into the next slide
+    "the first picture comes at 24.0 s"        open on a picture of the subject, within the first 10 s (not checked for App Store screenshots)
+
+  A scene that still has its note is being planned, so these checks wait until its note is gone. The Script page counts the slides with no picture at the top ("9 slides, 2 with no picture"), so the user sees them before anything is built.
 
 Plain facts
 - State facts plainly, for a technical viewer. No teasers: no questions to the viewer ("Ever lost a receipt?"), no "what if", and no holding back the name or the point for a reveal.
@@ -482,13 +545,17 @@ Plain words
 - The example's own words (a game's "jump gate", a shop's product names) go in the pictures, as labels, not in the narration. The viewer is thinking about their own product, so narrate in their terms ("one part of the screen", "your screenshots"), and let the picture show the example.
 
 Titles
-- A template's guidance and its good and bad titles say how its titles work, and come first, except that a title naming a problem always follows the next rule. A worked example's titles are claims that tell its story; check_titles checks them that way.
-- A title that names a problem says what should happen and what happens instead, in words the viewer already knows: "Failed requests should be retried, but aren't". Describe the behavior. Don't name the function, loop or class that causes it. Put counts, error messages and other evidence in the picture. TikTok videos don't show titles, so say the problem in the scene's first caption too.
-- Otherwise, a title says what is on screen, names the feature, or states a benefit. A clever phrase that says nothing is wrong.
+- A title tells the viewer where they are in the video. The picture and the narration do the explaining. "Before", "After", "How to check it" and the feature's name are good titles.
+- Keep it to a few words, on one line in the 4:3 view: 40 characters at most. The linter warns about a longer one. A whole sentence, or two clauses joined by "but", is too long: the viewer spends the slide's first seconds reading it while the caption and the picture say the same thing.
+- The titles are not the video's summary. Don't write them to be read in order as a paragraph. A text summary goes in meta.description.
+- A template's guidance and its good and bad titles say how its titles work, and come first.
+- A title that names a problem is a short name for it, in words the viewer already knows: "Retries that never happen", "Duplicate drafts". What should happen and what happens instead goes in the scene's first caption, which TikTok needs anyway, since TikTok videos don't show titles. Describe the behavior. Don't name the function, loop or class that causes it. Put counts, error messages and other evidence in the picture.
+- Otherwise, a title says what is on screen, names the feature, or states a benefit, in a few words. A clever phrase that says nothing is wrong, and so is an empty label ("Overview", "Changes in this PR").
 
-    Avoid                                  Write instead
-    "From one recording to one page"       what happens, the feature's name, or a benefit
-    "A changed trace marks every step"     "See what changed between two traces"
+    Avoid                                                         Write instead
+    "From one recording to one page"                              what happens, the feature's name, or a benefit
+    "A changed trace marks every step"                            "See what changed between two traces"
+    "Saving a draft again should update it, but creates a copy"   "Duplicate drafts"
 
 - A statement slide has its title and at most one more line. Never two subtitles.
 
@@ -506,13 +573,15 @@ Check the titles
                                                  │
                     can't say, or says it wrong ─┴─► rewrite that title, check again
 
-- For a template whose titles tell a story, check is "story": brief asks the reader to retell what happens, and to name the titles that don't fit. Compare the retelling with the case in meta.notes and the captions. A title it left out or got wrong is rewritten.
+- For a template whose titles follow a story (before, the change, after), check is "story": brief asks the reader which part of the video each slide is, and which titles they couldn't take in at a glance. Compare each answer with the slide's eyebrow, which names its part of the story. A slide placed wrongly, or a title the reader found hard, gets a shorter, plainer title.
+- Never fix a title by adding words. If the reader can't place a slide, the title needs a plainer word, not the slide's content. What the slide shows belongs in its picture and its first caption. slides marks each title over one line with long: shorten those too.
 - Hand brief to the subagent exactly as check_titles returns it. Give it nothing more: no notes, no captions, no repository, no hint about the product.
 - Compare each answer with what the slide shows. slides in the result maps each number to its scene and gives its captions as said, or its note on a scene that has no captions yet. A scene with neither: compare with its picture. The reader rarely says "Can't tell": it makes a confident guess, so a wrong guess is the usual sign of a bad title. An answer that is vague, wrong, or "Can't tell" means the title is rewritten. An answer that is right in other words is fine.
 - Run it before you show an outline to the user, and again before you report a showcase as done.
 
 Content
 - Show how to use the feature (what to type, what comes back), not how it works inside.
+- A showcase explains with pictures. Code on screen needs a reason: the user asked for it, or it is something the viewer types (a command, an API, a config key). Diff lines, function names and file names are not.
 - Every command on screen is one a user would really type.
 - Show each step the way the viewer really does it. In each scene's note, say who does the step: the viewer in the app, the viewer asking their AI agent, or the viewer typing a command. Don't draw a terminal or a command for something the product or the agent does for them: a git log on screen says the viewer runs git.
 - Captions describe what is visible. Check them again after a picture is cropped or replaced.
@@ -540,6 +609,6 @@ Clicking Script or Video while something is left opens the first slide to write 
 - Edit showcase.yaml through the edit_showcase MCP tool, and pass ifVersion (see "Working alongside the user" above). It can set every field of the file — a new showcase's scenes too, with scene.insert — and one call applies a whole batch of edits (retiming every scene, say) as a single checked write that keeps the file's formatting. Never edit showcase.yaml with sed, awk, or throwaway scripts, which have mangled these files before. If the tool refuses a change you need, tell the user what it said.
 - Working context lives in note fields, not YAML comments: a scene's note (while it's an outline; see "Scene notes") and meta.notes (showcase-level context) travel with the data through every edit and show on the script page. Don't add YAML comments — they aren't addressable by the edit tool, and a comment above a scene does NOT follow it through scene.move or scene.delete, so banners end up labeling the wrong scene. Section labels belong in eyebrow.
 - Read a file before rewriting it, and keep YAML valid — a showcase that fails to parse is shown as an error card until fixed. Referencing a picture or graphic that doesn't exist yet is fine: the slide shows a stand-in (a box with an X and the key), and the studio lists it as not added yet ("Graphic "flow" isn't drawn yet."). validate and showcase_status give its `file`, where it goes (graphics/flow.tsx, assets/shot-recall.*). The slide heals when the file lands. The user sees only the sentence, so when you tell them about one, say what it shows, not the path.
-- Screenshots are binary; you cannot create them. Ask the user to drop images into the showcase's assets/ folder, or to paste or drag them onto the studio's Assets page, then reference them by key. (An image pasted into the Claude chat never reaches a file you can read.)
+- Screenshots are binary; you cannot create them. Ask the user to drop images into the showcase's assets/ folder, or to paste or drag them onto the studio's Assets page, then reference them by key. (An image pasted into the Claude chat never reaches a file you can read.) If there is none, draw the screen as a TSX graphic, with the product's own wording (see "Drawing a graphic"). Don't fall back to boxes and arrows.
 - Keep narration natural to read aloud (see "Narration"), and slides focused — one idea per slide.
 - Never run destructive git operations (reset --hard, force pushes, deleting branches) — see "History" above for how to undo a change safely.

@@ -64,7 +64,7 @@ export const SHOWCASE_GOALS = {
   persuade: "make the viewer want something they don't have yet",
   explain: "say what features of a known product do",
   teach: "walk the viewer through doing a task",
-  report: "tell developers about a problem or a change in the code",
+  report: "tell the people who work on the product about a problem or a change in the code",
 };
 
 const PERCENT_PATTERN = "^\\d+(\\.\\d+)?%$";
@@ -412,11 +412,6 @@ const META = object(
         polly: object("voiceover.polly", "AWS Polly, on the user's own AWS account.", {
           voice: string("The Polly voice id (default Matthew)."),
           engine: oneOf(VOICEOVER_ENGINES, "The Polly engine (default generative)."),
-          profile: string(
-            "The AWS profile. Rarely right: a showcase is shared, so the user sets AWS_PROFILE " +
-              "or the aws command's default profile instead.",
-          ),
-          region: string("The AWS region, when not AWS_REGION or the profile's own."),
         }),
         elevenlabs: object(
           "voiceover.elevenlabs",
