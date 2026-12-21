@@ -69,8 +69,8 @@
  * what the voice sounds like. A caption's wins over its scene's, and a
  * scene's over meta.voiceover's; a setting it leaves out comes from the
  * voice it replaces when that is the same provider, else from the
- * provider's default (readVoiceOverride). The profile, region, track and
- * the rest stay in meta.voiceover. Each caption's clip is keyed by its
+ * provider's default (readVoiceOverride). The track and the rest stay
+ * in meta.voiceover. Each caption's clip is keyed by its
  * own voice, so nothing else changes:
  *
  *   scenes:
@@ -579,7 +579,9 @@ export function readVoiceOverride(raw, base, at, errors) {
     if (own.includes(key)) continue;
     ok = false;
     errors.push(
-      PROVIDER_SETTINGS[provider]?.includes(key)
+      provider === "polly" && AWS_NOT_IN_SHOWCASE[key]
+        ? `${where}.${key}: ${AWS_NOT_IN_SHOWCASE[key]}`
+        : PROVIDER_SETTINGS[provider]?.includes(key)
           ? `${where}.${key} is set once, in meta.voiceover.${provider} — a scene or a caption ` +
             `names only ${own.join(" and ")}`
           : `${where}.${key} isn't one of ${PROVIDER_NAMES[provider]} settings here — use: ` +
