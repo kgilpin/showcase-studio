@@ -93,8 +93,11 @@ scenes:
     title: Saving a draft again should update it, but creates a copy
 `,
     );
-    expect(warningsFor("short")).toEqual([]);
-    expect(warningsFor("sentence")).toEqual([
+    // The first slide also gets the "no slide has a picture" warning; this
+    // test is only about titles.
+    const titleWarnings = (id: string) => warningsFor(id).filter((w) => w.includes("title"));
+    expect(titleWarnings("short")).toEqual([]);
+    expect(titleWarnings("sentence")).toEqual([
       expect.stringContaining("title is 57 characters, so it wraps to two lines"),
     ]);
     expect(warningsFor("clip")).toEqual([
