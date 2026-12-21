@@ -98,6 +98,7 @@ import { showcaseStatus } from "../src/content/status-rules.mjs";
 import { showcaseIndex } from "./showcase-data.mjs";
 import { librarySay } from "./library-config.mjs";
 import { graphicTimingWarnings } from "./graphic-timing.mjs";
+import { graphicImportWarnings } from "./graphic-imports.mjs";
 import {
   LIBRARY_TEMPLATES_DIR,
   libraryViews,
@@ -1807,11 +1808,13 @@ export async function callTool(context, { name, arguments: args = {} } = {}) {
       const { kind, ok, stale, upToDate, problem } = media;
       loaded.media = { kind, ...(ok ? { upToDate, stale } : { upToDate: false, problem }) };
     }
-    /* Captions that graphics wait for and that aren't there. */
-    const untimed = (report.loaded ?? []).flatMap(({ id }) =>
-      graphicTimingWarnings(showcasesDir, id),
-    );
-    if (untimed.length) report.warnings = [...(report.warnings ?? []), ...untimed];
+    /* Captions that graphics wait for and that aren't there, and
+     * imports a graphic can't use. */
+    const graphicWarnings = (report.loaded ?? []).flatMap(({ id }) => [
+      ...graphicImportWarnings(showcasesDir, id),
+      ...graphicTimingWarnings(showcasesDir, id),
+    ]);
+    if (graphicWarnings.length) report.warnings = [...(report.warnings ?? []), ...graphicWarnings];
     return { content: [{ type: "text", text: JSON.stringify(report, null, 2) }] };
   }
   throw new Error(`Unknown tool: ${name}`);

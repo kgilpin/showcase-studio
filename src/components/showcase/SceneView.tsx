@@ -6,6 +6,8 @@ import { captionPlacement } from "./caption-placement";
 import type { CaptionPreset } from "@/content/caption-position-rules.mjs";
 import { SceneWatermark } from "./SceneWatermark";
 import { TikTokSafeArea } from "./TikTokSafeArea";
+import { CaptionProbes } from "./CaptionProbes";
+import { CAPTION_STAGE_ATTRIBUTE } from "./caption-safe-area";
 import { usesTikTokFit } from "@/content/tiktok-fit";
 import { EditableText } from "@/components/studio/EditableText";
 import appStoreBadge from "@/assets/app-store-badge.svg";
@@ -134,7 +136,10 @@ function FixedStage({
   );
   if (frameless) {
     return (
-      <div className="@container absolute inset-0 overflow-hidden bg-card">
+      <div
+        className="@container absolute inset-0 overflow-hidden bg-card"
+        {...{ [CAPTION_STAGE_ATTRIBUTE]: canvas }}
+      >
         {children}
         {bug}
       </div>
@@ -158,6 +163,7 @@ function FixedStage({
         <div
           className="@container relative h-full w-full overflow-hidden rounded-[2.2rem] border border-border bg-card"
           style={{ boxShadow: "var(--shadow-device)" }}
+          {...{ [CAPTION_STAGE_ATTRIBUTE]: canvas }}
         >
           {children}
           {bug}
@@ -282,6 +288,16 @@ export function SceneView({
    * spoken-word colors are themeable (colors.caption-* in theme.yaml). */
   const stageCaptionClass =
     "text-[5.2cqw] font-semibold leading-[1.55] text-[color:var(--caption-text,#fff)]";
+  /* Every caption of the scene, laid out unseen beside the one showing,
+   * so its graphic knows where all of them sit (caption-safe-area.ts). */
+  const probes = hideCaption ? null : (
+    <CaptionProbes
+      scene={scene}
+      className={captionInset}
+      presets={captionPositionClass}
+      textClass={stageCaptionClass}
+    />
+  );
 
   /* THEME: statement — centered display text; optional app-mark media
    * above the title, or full-bleed media as a dimmed backdrop behind it. */
@@ -439,6 +455,7 @@ export function SceneView({
             {hideTitle && scene.media.kind !== "graphic" && (
               <div aria-hidden className="min-h-0 flex-[2]" />
             )}
+            {probes}
             {body && !hideCaption && (
               <div
                 key={captionKey}
@@ -470,6 +487,7 @@ export function SceneView({
           >
             {media}
             {pickMedia}
+            {probes}
             {body && !hideCaption && (
               <div
                 key={captionKey}

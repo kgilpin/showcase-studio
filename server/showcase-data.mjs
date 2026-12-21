@@ -14,14 +14,28 @@
  *   GET <base>/<id>/assets/<file>
  *   GET <base>/<id>/graphics/<key>.tsx  → raw source
  *   GET <base>/<id>/graphics/<key>.js   → the source compiled with esbuild
- *                                         (CJS, automatic JSX) for the app's
- *                                         graphics runtime; compile errors
- *                                         return 500 with the message
+ *                                         (CJS, automatic JSX), with the files
+ *                                         it imports from graphics/ bundled
+ *                                         in (graphic-imports.mjs), for the
+ *                                         app's graphics runtime; compile
+ *                                         errors return 500 with the message
+ *
+ * A file in graphics/ whose name starts with _ holds shared code: it is
+ * not listed as a graphic. A graphic's version is the newest of its own
+ * file and the files it imports, so a change to a shared file reloads
+ * every graphic that uses it.
  *
  * Assets answer byte-range requests, which media elements need to seek.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
+import { isSharedGraphicFile } from "../src/content/graphic-imports-rules.mjs";
+import {
+  GRAPHIC_EXTENSIONS,
+  compileGraphic,
+  graphicSourceFile,
+  graphicVersion,
+} from "./graphic-imports.mjs";
 
 export const MIME = {
   ".png": "image/png",
@@ -45,8 +59,6 @@ export const MIME = {
   ".jsx": "text/plain; charset=utf-8",
 };
 
-const GRAPHIC_EXTENSIONS = [".tsx", ".jsx"];
-
 /** The index.json payload for a folder of showcase folders. */
 export function showcaseIndex(dir) {
   const showcases = readdirSync(dir, { withFileTypes: true })
@@ -59,8 +71,8 @@ export function showcaseIndex(dir) {
         ? readdirSync(path.join(dir, id, "assets")).filter((f) => !f.startsWith("."))
         : [];
       const graphics = existsSync(path.join(dir, id, "graphics"))
-        ? readdirSync(path.join(dir, id, "graphics")).filter((f) =>
-            GRAPHIC_EXTENSIONS.includes(path.extname(f)),
+        ? readdirSync(path.join(dir, id, "graphics")).filter(
+            (f) => GRAPHIC_EXTENSIONS.includes(path.extname(f)) && !isSharedGraphicFile(f),
           )
         : [];
       return {
@@ -70,10 +82,18 @@ export function showcaseIndex(dir) {
         assets,
         graphics,
         modifiedMs: statSync(path.join(dir, id, "showcase.yaml")).mtimeMs,
-        versions: fileVersions(path.join(dir, id), [
-          ...assets.map((f) => `assets/${f}`),
-          ...graphics.map((f) => `graphics/${f}`),
-        ]),
+        versions: {
+          ...fileVersions(
+            path.join(dir, id),
+            assets.map((f) => `assets/${f}`),
+          ),
+          ...Object.fromEntries(
+            graphics.map((f) => {
+              const graphicsDir = path.join(dir, id, "graphics");
+              return [`graphics/${f}`, graphicVersion(graphicsDir, path.join(graphicsDir, f))];
+            }),
+          ),
+        },
       };
     });
   return { showcases };
@@ -169,19 +189,12 @@ export async function handleShowcaseRequest(dir, urlPath, { range } = {}) {
   // Compiled TSX graphics: <id>/graphics/<key>.js compiles <key>.tsx|.jsx.
   if (parts.length === 3 && parts[1] === "graphics" && parts[2].endsWith(".js")) {
     const key = parts[2].slice(0, -3);
-    const source = GRAPHIC_EXTENSIONS.map((ext) =>
-      path.join(dir, parts[0], "graphics", key + ext),
-    ).find(existsSync);
+    const graphicsDir = path.join(dir, parts[0], "graphics");
+    const source = isSharedGraphicFile(key) ? undefined : graphicSourceFile(graphicsDir, key);
     if (!source) return undefined;
     try {
-      const { transform } = await import("esbuild");
-      const result = await transform(readFileSync(source, "utf8"), {
-        loader: "tsx",
-        format: "cjs",
-        jsx: "automatic",
-        target: "es2020",
-      });
-      return { status: 200, type: "text/javascript; charset=utf-8", body: result.code };
+      const code = await compileGraphic(graphicsDir, source);
+      return { status: 200, type: "text/javascript; charset=utf-8", body: code };
     } catch (error) {
       return {
         status: 500,
