@@ -446,19 +446,14 @@ describe("buildVoiceover", () => {
 });
 
 /* Which AWS profile and region the voice is made with (resolveAws): the
- * showcase, else the library's showcase_settings.yaml, else the
+ * library's showcase_settings.yaml (older libraries), else the
  * environment, else the aws command's default profile — checked against
  * the profiles the machine has before the first Polly call, so a missing
  * profile is a question for the user rather than a failed build. */
 describe("the AWS setup", () => {
-  /* The Polly block's settings, given as they go in it. */
-  const settingsOf = (polly = {}) =>
-    readVoiceoverPlan({
-      meta: { voiceover: { polly } },
-      scenes: [{ id: "a", captions: [{ text: "Hi" }] }],
-    }).settings;
-  const resolve = (voiceover, { aws = AWS, env = NO_ENV } = {}) =>
-    resolveAws({ settings: settingsOf(voiceover), showcasesDir: library, aws, env });
+  /* The environment the studio starts in: AWS_PROFILE and AWS_REGION. */
+  const resolve = (env = NO_ENV, { aws = AWS } = {}) =>
+    resolveAws({ showcasesDir: library, aws, env });
   const librarySettings = (text) =>
     writeFileSync(path.join(library, "showcase_settings.yaml"), text);
 
@@ -469,14 +464,17 @@ describe("the AWS setup", () => {
       region: "us-west-2",
       note: undefined,
     });
-    expect(resolve({ profile: "work" })).toMatchObject({ profile: "work", region: "eu-west-1" });
-    expect(resolve({ profile: "work", region: "ap-south-1" })).toMatchObject({
+    expect(resolve({ AWS_PROFILE: "work" })).toMatchObject({
+      profile: "work",
+      region: "eu-west-1",
+    });
+    expect(resolve({ AWS_PROFILE: "work", AWS_REGION: "ap-south-1" })).toMatchObject({
       region: "ap-south-1",
     });
   });
 
   it("asks for a profile, naming the machine's, when there is no default one", () => {
-    const result = resolve({}, { aws: NO_DEFAULT });
+    const result = resolve(NO_ENV, { aws: NO_DEFAULT });
     expect(result.ok).toBe(false);
     expect(result.problem).toMatch(
       /^No AWS profile for Polly: this machine has no default profile/,
@@ -489,13 +487,11 @@ describe("the AWS setup", () => {
     expect(result.problem).toContain("AWS_PROFILE");
     expect(result.problem).toContain("Never write it into showcase_settings.yaml");
     expect(result.problem).not.toMatch(/set aws_profile|\$\{USER\}/);
-    /* The showcase's own, the library's, or the environment's profile
-     * settles it. */
-    expect(resolve({ profile: "work" }, { aws: NO_DEFAULT })).toMatchObject({ ok: true });
+    /* The library's or the environment's profile settles it. */
     librarySettings("aws_profile: personal\n");
-    expect(resolve({}, { aws: NO_DEFAULT })).toMatchObject({ ok: true, profile: "personal" });
+    expect(resolve(NO_ENV, { aws: NO_DEFAULT })).toMatchObject({ ok: true, profile: "personal" });
     librarySettings("");
-    expect(resolve({}, { aws: NO_DEFAULT, env: { AWS_PROFILE: "work" } })).toMatchObject({
+    expect(resolve({ AWS_PROFILE: "work" }, { aws: NO_DEFAULT })).toMatchObject({
       ok: true,
       profile: "work",
       region: "eu-west-1",
@@ -503,29 +499,28 @@ describe("the AWS setup", () => {
   });
 
   it("refuses a profile the machine doesn't have, saying where it came from", () => {
-    const own = resolve({ profile: "nobody" }).problem;
+    const own = resolve({ AWS_PROFILE: "nobody" }).problem;
     expect(own).toMatch(
-      /^No AWS profile named "nobody" on this machine \(meta\.voiceover\.polly\.profile\)\. This machine's profiles: default, work\. Ask the user which one/,
+      /^No AWS profile named "nobody" on this machine \(AWS_PROFILE in the environment\)\. This machine's profiles: default, work\. Ask the user which one/,
     );
     expect(own).not.toContain("offer to take it out");
     /* An older library's aws_profile still works, and wins over the
      * user's own setting, so the session offers to remove it. */
     librarySettings("aws_profile: nobody\n");
-    const library = resolve({}).problem;
+    const library = resolve({ AWS_PROFILE: "work" }).problem;
     expect(library).toContain("(aws_profile in showcase_settings.yaml)");
     expect(library).toContain("offer to take it out of showcase_settings.yaml");
-    librarySettings("");
-    expect(resolve({}, { env: { AWS_PROFILE: "nobody" } }).problem).toContain(
-      "(AWS_PROFILE in the environment)",
-    );
   });
 
   it("reads the library's setting with its variables expanded, and reports one that isn't set", () => {
     librarySettings("aws_profile: ${LOGIN}\naws_region: ${PLACE}\n");
-    expect(
-      resolve({}, { aws: NO_DEFAULT, env: { LOGIN: "personal", PLACE: "ca-central-1" } }),
-    ).toEqual({ ok: true, profile: "personal", region: "ca-central-1", note: undefined });
-    const result = resolve({}, { aws: NO_DEFAULT, env: { LOGIN: "personal" } });
+    expect(resolve({ LOGIN: "personal", PLACE: "ca-central-1" }, { aws: NO_DEFAULT })).toEqual({
+      ok: true,
+      profile: "personal",
+      region: "ca-central-1",
+      note: undefined,
+    });
+    const result = resolve({ LOGIN: "personal" }, { aws: NO_DEFAULT });
     expect(result.ok).toBe(false);
     expect(result.problem).toBe(
       "showcase_settings.yaml aws_region: ${PLACE} — PLACE isn't set in the environment",
@@ -533,7 +528,7 @@ describe("the AWS setup", () => {
   });
 
   it("falls back to a region, and says so, when the profile has none", () => {
-    expect(resolve({ profile: "personal" }, { aws: NO_DEFAULT })).toEqual({
+    expect(resolve({ AWS_PROFILE: "personal" }, { aws: NO_DEFAULT })).toEqual({
       ok: true,
       profile: "personal",
       region: DEFAULT_REGION,
@@ -542,16 +537,13 @@ describe("the AWS setup", () => {
       ),
     });
     librarySettings("aws_region: eu-north-1\n");
-    expect(resolve({ profile: "personal" }, { aws: NO_DEFAULT })).toMatchObject({
+    expect(resolve({ AWS_PROFILE: "personal" }, { aws: NO_DEFAULT })).toMatchObject({
       region: "eu-north-1",
       note: undefined,
     });
     librarySettings("");
     expect(
-      resolve(
-        { profile: "personal" },
-        { aws: NO_DEFAULT, env: { AWS_DEFAULT_REGION: "sa-east-1" } },
-      ),
+      resolve({ AWS_PROFILE: "personal", AWS_DEFAULT_REGION: "sa-east-1" }, { aws: NO_DEFAULT }),
     ).toMatchObject({ region: "sa-east-1" });
   });
 
@@ -979,9 +971,26 @@ describe("the voice block", () => {
       /has polly and elevenlabs — one voice block/,
     );
     expect(errors({ polly: { model: "eleven_v4" } })).toMatch(
-      /meta.voiceover.polly.model isn't one of Polly's settings — use: voice, engine, profile, region/,
+      /meta.voiceover.polly.model isn't one of Polly's settings — use: voice, engine/,
     );
     expect(errors({ polly: "Matthew" })).toMatch(/meta.voiceover.polly must be a map/);
+  });
+
+  it("refuses an AWS profile or region in the showcase, saying the user sets them", () => {
+    const profile = errors({ polly: { voice: "Joanna", profile: "work" } });
+    expect(profile).toMatch(
+      /meta.voiceover.polly.profile: the AWS profile isn't a showcase setting/,
+    );
+    expect(profile).toContain("AWS_PROFILE or the aws command's default profile");
+    expect(profile).toContain("Ask them before you remove it");
+    expect(errors({ polly: { region: "eu-west-1" } })).toMatch(
+      /meta.voiceover.polly.region: the AWS region isn't a showcase setting/,
+    );
+    /* An older, flat one too: the migration leaves it, and it isn't taken
+     * for a setting that goes in the block. */
+    expect(errors({ voice: "Joanna", profile: "work" })).toMatch(
+      /meta.voiceover.profile: the AWS profile isn't a showcase setting/,
+    );
   });
 
   it("moves flat Polly settings into the block, keeping comments and layout", () => {
@@ -993,16 +1002,16 @@ describe("the voice block", () => {
     );
     const block =
       "# a showcase\nmeta:\n  voiceover:\n    track: vo # the track\n    voice: Joanna # warm\n" +
-      "    region: eu-west-1\n    say:\n      GitHub: Git Hub # spelled out\nscenes: []\n";
+      "    engine: neural\n    say:\n      GitHub: Git Hub # spelled out\nscenes: []\n";
     expect(migrateVoiceoverYaml(block)).toBe(
       "# a showcase\nmeta:\n  voiceover:\n    track: vo # the track\n    polly:\n" +
-        "      voice: Joanna # warm\n      region: eu-west-1\n    say:\n" +
+        "      voice: Joanna # warm\n      engine: neural\n    say:\n" +
         "      GitHub: Git Hub # spelled out\nscenes: []\n",
     );
     const moved = parse(migrateVoiceoverYaml(block));
     expect(
       readVoiceoverPlan({ ...moved, scenes: [{ id: "a", captions: [{ text: "Hi" }] }] }),
-    ).toMatchObject({ ok: true, settings: { voice: "Joanna", region: "eu-west-1" } });
+    ).toMatchObject({ ok: true, settings: { voice: "Joanna", engine: "neural" } });
   });
 
   it("leaves a showcase with nothing to move alone", () => {

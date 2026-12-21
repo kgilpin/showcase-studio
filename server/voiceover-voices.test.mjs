@@ -148,7 +148,7 @@ describe("reading each caption's voice", () => {
       /has polly and elevenlabs/,
     );
     expect(errors({ polly: { profile: "work" } })).toMatch(
-      /a voiceover.polly.profile is set once, in meta.voiceover.polly/,
+      /a voiceover.polly.profile: the AWS profile isn't a showcase setting/,
     );
     expect(errors({ polly: { engine: "loud" } })).toMatch(/engine must be one of/);
     expect(errors({ polly: { voice: "" } })).toMatch(/voice must be text/);
