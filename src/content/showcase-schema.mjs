@@ -64,7 +64,7 @@ export const SHOWCASE_GOALS = {
   persuade: "make the viewer want something they don't have yet",
   explain: "say what features of a known product do",
   teach: "walk the viewer through doing a task",
-  report: "tell developers about a problem or a change in the code",
+  report: "tell the people who work on the product about a problem or a change in the code",
 };
 
 const PERCENT_PATTERN = "^\\d+(\\.\\d+)?%$";

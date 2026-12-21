@@ -8,7 +8,7 @@ showcase.yaml (the fields, their types and where each goes are in .studio/showca
       persuade   make the viewer want something they don't have yet
       explain    say what features of a known product do
       teach      walk the viewer through doing a task
-      report     tell developers about a problem or a change in the code
+      report     tell the people who work on the product about a problem or a change in the code
 
   create_showcase writes both from the user's answers (see "Video templates"). Change them with edit_showcase {field: "meta.set", name: "audience", value: "…"} or name: "goal"; null removes one. A goal that isn't one of the four is a validate warning. An older showcase may have neither: when the user tells you who it is for, set them.
 - scenes: a list of slides with fields: id; theme; optional title (on-screen display text ONLY — never spoken, never timed; omit it on scenes that don't display one); optional eyebrow (a label shown only on the teleprompter and script pages — never on slides); optional note (an outline note: what the scene is for, written while planning and removed once the scene has captions — see "Scene notes"; script page only, never rendered); captions (the narration: list of {text, id?, durationMs?, position?, voiceover? — voiceover gives the line its own synthesized voice, see "More than one voice"; id names a line so a graphic can start with it, see "Drawing a graphic"; position: see "Caption position" below}); optional captionStyle (chip | karaoke | reveal — worded styles paint overlay captions word by word, paced by the reading model, or exactly synced when assets/<soundtrack-src>.words.json holds the transcribe tool's word timestamps; meta.captionStyle sets it showcase-wide). Caption colors are themeable in theme.yaml: colors.caption-chip / caption-text / caption-word, and atmosphere.gradient-stage is the slide background; media; optional support (small supporting line, statement slides); optional cta {label, url, kind?} plus ctaNote (a small note line under the button) — kind defaults to app-store, which draws the App Store badge; kind: github draws a "View on GitHub" badge with GitHub's mark; kind: link draws a labeled pill button for any other destination — every theme renders them: statement centers them under the text, the stacked layouts pin them below the media; export: false leaves the scene out of the App Store screenshot set (the video always includes every scene; footage scenes default out — export: true opts one back in); optional watermark (false | true | a map) overrides the showcase's brand mark for this slide; durationMs pins a slide's timing explicitly (on a showcase cut from a recording or voiced by meta.voiceover, the build writes it — see "Recorded pitches" and "Synthesized voiceovers" — so don't set it by hand there); maxMs is the longest this one slide should run, overriding meta.sceneMaxMs (see "Length"); take names the span of the master recording the scene owns, on those showcases only; transition: rise opts a slide into the rise/drift-in entrance animation (off by default so scenes cut cleanly).
@@ -383,9 +383,11 @@ Before you write anything for a new showcase:
        │         How does it show its value?
        │         ├─ as soon as you see it used ─────────► feature-explainer
        │         └─ by what it finds or prevents ───────► worked-example
-       └─ a developer working on the code
-            ├─ to fix a problem (an issue) ─────────────► code-issue
-            └─ to review or use a change (a PR) ────────► code-change
+       └─ someone who works on the product
+            ├─ to understand a problem (an issue) ──────► code-issue
+            └─ to understand and check a change (a PR) ─► code-change
+
+   Don't offer an audience that wants to read the diff: the code review is for that. A developer audience still gets a video without code on screen (see "Content").
 
    Settle the audience before you count anything. A feature that finds several things (bugs, mistakes, slow steps) is still one feature: a worked example follows the clearest of them. A feature explainer takes one to four points, each shown working on one slide: one feature, the sides of one feature, or a release's few highlights. A product launch sells a new product; a feature explainer explains features of one the viewer already knows.
 
@@ -542,6 +544,7 @@ Check the titles
 
 Content
 - Show how to use the feature (what to type, what comes back), not how it works inside.
+- A showcase explains with pictures. Code on screen needs a reason: the user asked for it, or it is something the viewer types (a command, an API, a config key). Diff lines, function names and file names are not.
 - Every command on screen is one a user would really type.
 - Show each step the way the viewer really does it. In each scene's note, say who does the step: the viewer in the app, the viewer asking their AI agent, or the viewer typing a command. Don't draw a terminal or a command for something the product or the agent does for them: a git log on screen says the viewer runs git.
 - Captions describe what is visible. Check them again after a picture is cropped or replaced.
