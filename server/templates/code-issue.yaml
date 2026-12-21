@@ -38,7 +38,8 @@ guidance: |
     concrete case, with its real numbers or messages in the picture.
   - reproduce: the steps that show it, exactly as someone would do
     them in the product. A command only when that is how a user meets
-    the problem.
+    the problem. When the steps happen on a screen, show the screens
+    the user saw, in order, with the step that goes wrong marked.
   - expected: one diagram of the case, with what should happen and what
     does happen labeled on it. Not two panels of text.
   - cause: where it goes wrong, as a simple flow or diagram with the
@@ -97,7 +98,7 @@ scenes:
     theme: console
     eyebrow: how to see it
     title: The steps that show it
-    note: Exactly what someone would do in the product to see the problem.
+    note: Exactly what someone would do in the product to see the problem. The screens the user saw, in order, with the step that goes wrong marked.
     captions:
       - text: Say how to see it.
   - id: expected
