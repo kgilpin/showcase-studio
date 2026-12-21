@@ -143,4 +143,4 @@ scenes:
     title: The command or where to get it
     note: The command, download or link, as a cta if there is one. One caption.
     captions:
-      - text: Say how to start.
+      - text: Say how to start, naming the same command or place as the cta.

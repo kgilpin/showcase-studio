@@ -17,7 +17,7 @@ picker:
     - a product the viewer hasn't heard of (product-launch)
   examples:
     - "A quick video of the new search"
-    - "Make a video for the 'Built on your code' section of the site"
+    - "Make a video for the 'Your video lives in your repo' section of the site"
     - "A video of what's new in 2.0"
 
 meta:
@@ -33,21 +33,30 @@ guidance: |
   point gets one slide that shows it working on the example. Leave out
   every other feature, even good ones.
 
-  - title: a picture of the feature (the screen or the place in the
-    product where it lives), with its name, or what the points have in
-    common, above it. The first caption names it and says what it does;
-    the second says what the video will show.
-  - The problem the feature solves has no slide of its own. When the
-    video persuades, such as a TikTok for people who haven't tried the
-    product, say it in one sentence as the first caption of the first
-    point. Leave it out of a video that explains, such as one for the
-    product's own website.
+  - title: opens on a picture, not text. The first caption names the
+    situation the viewer is in, in their words ("When you post a video,
+    the site guesses a cover."). The second says what the feature does
+    about it ("Showcase Studio lets you design it yourself."). The
+    picture is the example, where the viewer meets the problem. Its
+    title says what the picture shows, as it is now ("Your code here,
+    your video over there"), never the feature's name.
+  - problem: the bad case, shown large, from the same example, with one
+    short caption ("And it's often a bad one."). Keep it when the problem
+    is easy to see; delete it when it is obvious. Its title says what
+    goes wrong ("The video only knows what you tell it").
+  - answer: the same example, fixed by the feature. Its title says what
+    the viewer does instead, starting with a verb ("Keep your video next
+    to your code", "Design your own cover").
   - point-1 to point-4: one point each, shown working. The first caption
     says what the viewer sees happening; the second says why it matters
     to them, or the next step. Delete the slides you don't need.
-  - end: the product name and where to get it, with a cta. One caption.
-    With nothing to link to, delete it and let the last point end the
-    video.
+  - end: the product name, with a cta, and one caption: the video's
+    point ("So your video lives right next to the code it's about"). Say
+    where to get it out loud only for TikTok or Shorts, where the viewer
+    can't click through; then name the same place as the cta.
+
+  Every slide shows something, and the first picture comes at once: the
+  situation is a picture, and so are the problem and the answer.
 
   Show each point working, not described. On a web page the points are
   usually printed right beside the video, so a slide that only states a
@@ -104,32 +113,48 @@ titles:
     - Your notes, sorted while you sleep
     - Knows how your app works
     - "Ask for a diagram, and it's drawn"
+    - Your code here, your video over there
+    - Keep your video next to your code
   bad:
     - Introducing Smart Search 2.0
     - Powerful AI-driven organization
     - Ever lost a receipt?
     - Made to order
     - Version control, reimagined
+    - The video is a folder in your repo
 
 captions:
   good:
     - "Tap the search bar, type a store's name, and there's every receipt from it."
     - "That's two taps, and you never had to sort anything."
     - "When your feature changes, you ask it to update the video."
+    - "When you post a video, the site guesses a cover, and it's often a bad one."
   bad:
     - "Search. Two taps. Done."
     - "Instant receipt search."
     - "Smart updates. No rework."
+    - "Covers are the first thing people see."
 
 scenes:
   - id: title
     theme: console
     eyebrow: title
-    title: The feature's name and what it does
-    note: A picture of the feature, the screen or the place in the product where it lives, with its name (or what the points have in common) as the title. Two captions. When the video persuades, the problem it solves is the first caption of the first point.
+    title: What the picture shows, as things are now
+    note: A picture of the example at the moment the viewer meets the problem (not a slide of text). The caption names that situation in the viewer's words. The title says what the picture shows, not the feature's name.
     captions:
-      - text: Say the name and what it does, in one plain sentence.
-      - text: Say what the video will show.
+      - text: Name the situation the viewer recognizes, in their words.
+  - id: problem
+    theme: console
+    title: What goes wrong
+    note: The bad case, large, from the same example, so the points that follow fix this same thing. Delete it when the problem is obvious.
+    captions:
+      - text: Say what is wrong with it, in one short sentence.
+  - id: answer
+    theme: console
+    title: What the viewer does instead, starting with a verb
+    note: The same example, fixed by the feature. The title asks the viewer to do something ("Keep your video next to your code"); the caption says what the product does.
+    captions:
+      - text: Say what the feature does about it.
   - id: point-1
     theme: console
     eyebrow: first point
@@ -157,6 +182,6 @@ scenes:
   - id: end
     theme: statement
     title: Product name
-    note: The product name and where to get it, as a cta. One caption. With nothing to link to, delete it.
+    note: The product name, as a cta. One caption, saying the video's point. Say where to get it out loud only for TikTok or Shorts, naming the same place as the cta.
     captions:
-      - text: Say the product name and where to get it.
+      - text: Say the video's point in one line.
