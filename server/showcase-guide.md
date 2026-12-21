@@ -183,7 +183,7 @@ The studio checks the setup before any build. When no profile is named, or the n
        region = us-east-1
 
    An app opened from the Dock or Finder, and a studio started by the Claude desktop app, don't see variables set in a shell profile. So when the user works in either, the default profile is the way. To give the profile a region: aws configure set region <region> --profile <name>.
-3. Never write the profile or region into the library: no aws_profile or aws_region in showcase_settings.yaml, no profile or region in meta.voiceover. Both files are committed and shared.
+3. Never write the profile or region into the library: no aws_profile or aws_region in showcase_settings.yaml, no profile or region in meta.voiceover. Both files are committed and shared. The polly block takes only voice and engine; an older showcase whose polly block names a profile or region is a validate error. Ask the user before you take that line out: without it, their own profile pays.
 
 An older library may already have aws_profile in showcase_settings.yaml. It still works, and it wins over AWS_PROFILE and the default profile. Offer to take it out; the user then sets their own profile as above. If the build says the aws command isn't signed in, tell the user the command it names (e.g. aws sso login --profile <name>). It's theirs to run.
 
@@ -199,7 +199,7 @@ Choose ElevenLabs when the machine has no AWS sign-in (a cloud session, say), or
 
 The elevenlabs block takes voice and model only; a Polly setting in it is a validate error, as is having both blocks. Everything beside the block (say, scenes, leadMs, tailMs, holdMs, track) works as above. To switch provider, replace the block (edit_showcase meta.set voiceover with the whole map): every clip is made again, since the cache is per provider and model. The API key is read from the environment variable ELEVENLABS_API_KEY and nowhere else: the user sets it in the environment the studio runs in (their shell profile, or the Claude Code session's environment), never in showcase.yaml, showcase_settings.yaml or any file in the library, and never paste it into a message, a log or a commit. Which ElevenLabs account pays for the voice is the user's choice, never yours: when the key isn't set, the media status in studio_info and validate say so before any build — ask the user for their key's account; don't look for one. ElevenLabs bills by the character sent, about one minute of voice per 1,000 characters. A respelling say entry works with ElevenLabs; an ipa entry can't be sent (its default model takes no phoneme tags), so the word is read as written and the build's notes say so — give that word a respelling instead.
 
-Older showcases kept Polly's settings (voice, engine, profile, region) flat in meta.voiceover. The studio moves them into the polly block, comments kept, when it opens the library; a flat one that turns up later is a validate error saying where each setting goes.
+Older showcases kept Polly's settings (voice, engine) flat in meta.voiceover. The studio moves them into the polly block, comments kept, when it opens the library; a flat one that turns up later is a validate error saying where each setting goes.
 
 Without whisper the words file still gets written, with word times spread by length, and the build's notes say so: tell the user, as with any estimated timing.
 
