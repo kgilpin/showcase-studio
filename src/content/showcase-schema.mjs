@@ -412,11 +412,6 @@ const META = object(
         polly: object("voiceover.polly", "AWS Polly, on the user's own AWS account.", {
           voice: string("The Polly voice id (default Matthew)."),
           engine: oneOf(VOICEOVER_ENGINES, "The Polly engine (default generative)."),
-          profile: string(
-            "The AWS profile. Rarely right: a showcase is shared, so the user sets AWS_PROFILE " +
-              "or the aws command's default profile instead.",
-          ),
-          region: string("The AWS region, when not AWS_REGION or the profile's own."),
         }),
         elevenlabs: object(
           "voiceover.elevenlabs",
