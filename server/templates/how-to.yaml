@@ -30,6 +30,8 @@ guidance: |
   - step-1, step-2, step-3: one step per scene, in order. Each title is an
     instruction that starts with a verb. Add or remove step scenes to match
     the task; split a step that needs more than the longest scene length.
+    When the viewer picks an option that isn't obvious, say which one and
+    why ("Choose PDF, so anyone can open it").
   - result: the finished result, so the viewer can check theirs matches.
   - next: one related task or where to learn more, in one caption.
     With nothing to point to, delete it and let the result end the

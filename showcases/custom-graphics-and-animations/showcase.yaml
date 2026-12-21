@@ -96,8 +96,10 @@ scenes:
     title: Showcase Studio
     captions: [ { text: So every idea in your video can have a graphic of its own., durationMs: 5126 } ]
     media:
-      kind: none
+      kind: image
+      asset: app-icon
+      alt: The Showcase Studio app icon
+      frame: mark
     eyebrow: End
-    support: Product videos for your team, your website and your channel.
     cta: { label: showcasestudio.dev, url: https://showcasestudio.dev, kind: link }
     durationMs: 5126

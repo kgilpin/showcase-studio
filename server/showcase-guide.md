@@ -243,7 +243,7 @@ Choose ElevenLabs when the machine has no AWS sign-in (a cloud session, say), or
           model: eleven_multilingual_v2   # optional — the ElevenLabs model id (this is the default)
         track: voiceover
 
-The elevenlabs block takes voice and model (and voiceChanger, for a recording only: see "A recording in another voice" below); a Polly setting in it is a validate error, as is having both blocks. Everything beside the block (say, scenes, leadMs, tailMs, holdMs, track) works as above. To switch provider, replace the block (edit_showcase meta.set voiceover with the whole map): every clip is made again, since the cache is per provider and model. The API key is read from the environment variable ELEVENLABS_API_KEY, or else from an ELEVENLABS_API_KEY= line in a .env file in the library folder (or the top folder of the git repository the library is in), which is where ElevenLabs' setup command, npx @elevenlabs/cli onboard init, puts it. The studio reads a .env only when git ignores it, so the key can't be committed; when git doesn't, the media status says so, and adding .env to .gitignore is the user's change to make. The studio never writes the key anywhere. Never put it in showcase.yaml or showcase_settings.yaml, never write a .env yourself, and never paste the key into a message, a log or a commit. Which ElevenLabs account pays for the voice is the user's choice, never yours: when no key is found, the media status in studio_info and validate say so before any build — ask the user for their key's account; don't look for one. ElevenLabs bills by the character sent, about one minute of voice per 1,000 characters.
+The elevenlabs block takes voice and model (and voiceChanger, for a recording only: see "A recording in another voice" below); a Polly setting in it is a validate error, as is having both blocks. Everything beside the block (say, scenes, leadMs, tailMs, holdMs, track) works as above. To switch provider, replace the block (edit_showcase meta.set voiceover with the whole map): every clip is made again, since the cache is per provider and model. The API key is read from the environment variable ELEVENLABS_API_KEY, or else from an ELEVENLABS_API_KEY= line in a .env file in the library folder (or the top folder of the git repository the library is in, or, for a library in a git worktree, the main checkout's top folder), which is where ElevenLabs' setup command, npx @elevenlabs/cli onboard init, puts it. The studio reads a .env only when git ignores it, so the key can't be committed; when git doesn't, the media status says so, and adding .env to .gitignore is the user's change to make. The studio never writes the key anywhere. Never put it in showcase.yaml or showcase_settings.yaml, never write a .env yourself, and never paste the key into a message, a log or a commit. Which ElevenLabs account pays for the voice is the user's choice, never yours: when no key is found, the media status in studio_info and validate say so before any build — ask the user for their key's account; don't look for one. ElevenLabs bills by the character sent, about one minute of voice per 1,000 characters.
 
 A respelling say entry works with every ElevenLabs model. An ipa entry depends on the model: eleven_flash_v2 gets it as a phoneme tag and eleven_v4 as the IPA between slashes, the two forms ElevenLabs' docs say they read. When a scene or a caption names its own ElevenLabs voice, its own model decides. Any other model, including the default eleven_multilingual_v2, can't take it, so the word is read as written and the build's notes say so. For a word a respelling can't fix, set model: eleven_flash_v2 (English only) or eleven_v4; otherwise give the word a respelling.
 
@@ -457,6 +457,7 @@ An outline is an ordinary showcase.yaml. Each scene has only:
 No captions and no media. The linter doesn't warn about a scene with no captions or media, and its checks for slides with nothing to look at wait while a scene has its note, so validate stays clean, and the script page marks the showcase "Outline, waiting for your review" until a scene has either.
 
 Put what you worked out from the repository in meta.notes, so the user can catch a wrong reading before anything is built:
+- first, one sentence on what the viewer can do after watching ("open the Cover page, choose a picture, write a headline"). Check every scene against it: a scene that doesn't help with it goes.
 - what exists already, and what is different about this feature
 - the one example that runs through the whole video (one project, one command, one screen)
 
@@ -482,11 +483,21 @@ meta.goal says what the video has to do: persuade the viewer to want it, explain
 
 Opening
 - Every slide carries something. Before you keep a slide, say what it shows that the next slide doesn't. If the answer is "nothing", put its one sentence in the next slide's first caption and delete it.
-- Open on the subject, shown: a picture of the thing the video is about (the screen, the object, the place in the product where the feature lives), with the title above it. The title names the product, feature, task, issue or change. The first caption names it; the second says what the video will show. A viewer who has never seen it learns what it looks like in the first five seconds. Add this slide when the template has none.
+- A video that explains or persuades (feature-explainer, product-launch) opens on the viewer's situation, as a picture, website videos included. The first caption names the situation the viewer is in, in their own words. The next says what the product does about it, over a picture of that:
+
+      Scene        Caption                                           Picture
+      situation    "When you post a video, the site guesses a        where the viewer meets the problem
+                   cover."
+      the problem  "And it's often a bad one."                       the bad case, large
+      the answer   "Showcase Studio lets you design it yourself."    the same place, fixed
+
+- Show the problem rather than say it: the bad case, large, from the video's one example, so the fix that follows is the same thing made right. Leave the problem scene out when the problem is obvious, or the user said the video only explains.
+- A situation is a plain statement of something the viewer does, not a question ("Ever lost a receipt?"). Keep it to one sentence, over a picture; never a slide of text with nothing to look at.
+- Other videos (a how-to, a worked example, a report on an issue or a change) open on the subject, shown: a picture of the thing the video is about (the screen, the object, the place in the product where the feature lives), with the title above it. The title names the product, feature, task, issue or change. The first caption names it; the second says what the video will show. A viewer who has never seen it learns what it looks like in the first five seconds. Add this slide when the template has none.
 - A bare title card (a statement slide with no picture) is the exception. Use one only when there is nothing to show yet, and keep it to one caption and a few seconds. For App Store screenshots and other stills, a title card is still right.
-- The problem has no card of its own. It is the first caption of the slide that shows it going wrong: "Here's the problem: …". Keep a separate problem slide only when the problem needs its own picture, and then give it one. Leave the problem out when the template's guidance says to, or the user said the video explains rather than persuades.
+- The problem never gets a text card. Either show it on its own picture (the situation opening above), or make it the first caption of the slide that shows it going wrong: "Here's the problem: …".
 - The background a newcomer needs (where the feature fits) goes in the captions of the first pictures, not on a text slide.
-- End cards follow the same rule. An end card carries a name or a link (a cta), with one caption. If there's no name or link to show, delete it and let the last picture slide end the video ("That's it.").
+- End cards follow the same rule. An end card carries a name or a link (a cta), with one caption (see "Ending"). If there's no name or link to show, delete it and let the last picture slide end the video ("That's it.").
 
     Before                                              After
     1  Title card, 3 captions, about 20 s               1  The screen, with the title above it, 2 captions
@@ -503,11 +514,16 @@ Opening
 
   A scene that still has its note is being planned, so these checks wait until its note is gone. The Script page counts the slides with no picture at the top ("9 slides, 2 with no picture"), so the user sees them before anything is built.
 
+Ending
+- Say where to get it out loud only when the viewer isn't there already and can't click through: a TikTok or a Short, where captions have no links. Then the line names the same place as the button ("Try it at showcasestudio.dev"), and a say entry fixes the address if the voice reads it badly.
+- On the product's own website the viewer is already there, and on YouTube the description carries the link. There, end on the video's point ("So your video lives right next to the code it's about") and let the button show the address.
+
 Plain facts
 - State facts plainly, for a technical viewer. No teasers: no questions to the viewer ("Ever lost a receipt?"), no "what if", and no holding back the name or the point for a reveal.
 - Plain is not clipped. A plain fact is still a whole spoken sentence (see "Narration").
 - A version number alone tells the viewer nothing. When the script names a version of a language, a library, an operating system or the product, say where it stands, in the same sentence or the next: how old it is, and whether it still gets updates. "Ruby 3.0, which stopped getting updates in 2024" lets the viewer judge whether a gap matters; "Ruby 3.0" doesn't. Look the dates up; don't guess.
 - When something works differently on some versions, say why (what the older version lacks), and what that means for the viewer.
+- Every number and every result in the script comes from something the user gave you or that you ran: docs, release notes, a real run of the product. "Twice as fast" needs a measurement; without one, leave the claim out.
 
 Narration
 - The captions are one person talking through the whole video, from the first scene to the last. Each line follows on from the one before, with joining words like "first", "then", "here" and "so".
@@ -542,6 +558,9 @@ Plain words
 - Call each of the product's things by the product's own name for it, and use the same word every time.
 - When a feature is used through an AI agent, write "your AI agent". Name one agent (Claude, say) only when the feature works with that one alone.
 - When you draw a prompt or a chat, keep it plain. Don't copy the look of one agent's product unless the feature works with that one alone.
+- Name the thing, not a category it belongs to. "The platform" can be heard as the product itself; "the site" (after "when you post a video") can't. Don't list every case either ("TikTok, YouTube, Instagram or…"): pick the plain word that covers them.
+- Don't leave out the noun: "a frame from your video, or any image you like", not "from your video or your own".
+- Pick the verb that fits everything the feature does. "Pick a cover" says it is a frame of the video; "design a cover" covers a picture, a headline and graphics.
 - The example's own words (a game's "jump gate", a shop's product names) go in the pictures, as labels, not in the narration. The viewer is thinking about their own product, so narrate in their terms ("one part of the screen", "your screenshots"), and let the picture show the example.
 
 Titles
@@ -551,6 +570,17 @@ Titles
 - A template's guidance and its good and bad titles say how its titles work, and come first.
 - A title that names a problem is a short name for it, in words the viewer already knows: "Retries that never happen", "Duplicate drafts". What should happen and what happens instead goes in the scene's first caption, which TikTok needs anyway, since TikTok videos don't show titles. Describe the behavior. Don't name the function, loop or class that causes it. Put counts, error messages and other evidence in the picture.
 - Otherwise, a title says what is on screen, names the feature, or states a benefit, in a few words. A clever phrase that says nothing is wrong, and so is an empty label ("Overview", "Changes in this PR").
+- In an opening that shows the situation, the problem and the answer, each scene's title has its own job:
+
+      Scene          Its title                                Example
+      the situation  says what the picture shows, as it is     "Your code here, your video over there"
+      the problem    names what goes wrong, in a few words     "The video only knows what you tell it"
+      the answer     says what the viewer does instead,        "Keep your video next to your code"
+                     starting with a verb
+      each point     says what the viewer gets, shown working  "Reads your code, shows an outline"
+
+- The situation's title must be true of its picture. Don't put the feature's name there when the picture shows the world before the feature ("Your video lives in your repo" over a video in a separate editor): it contradicts the picture and gives away the answer.
+- The answer is something you ask the viewer to do, so say it as an action, not a fact about the product: "Keep your video next to your code", not "The video is a folder in your repo".
 
     Avoid                                                         Write instead
     "From one recording to one page"                              what happens, the feature's name, or a benefit
@@ -585,7 +615,8 @@ Content
 - Every command on screen is one a user would really type.
 - Show each step the way the viewer really does it. In each scene's note, say who does the step: the viewer in the app, the viewer asking their AI agent, or the viewer typing a command. Don't draw a terminal or a command for something the product or the agent does for them: a git log on screen says the viewer runs git.
 - Captions describe what is visible. Check them again after a picture is cropped or replaced.
-
+- Pictures use sample data. Blur or redraw real names, email addresses, keys and customer data before a screenshot goes in assets/; the video is public once posted.
+- Draw the example the video is about. A real frame from some other video or product, standing in for the example, doesn't match what comes after it.
 ## Scene notes
 A scene's note is for planning only. It says what the scene is for while the scene is just an outline, so the user can review the outline and check_titles has something to compare with.
 
