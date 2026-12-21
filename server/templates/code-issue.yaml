@@ -50,10 +50,12 @@ guidance: |
   - ask: what a fix needs to do, and where to pick it up (the issue
     link, a cta).
 
-  Titles are claims about this problem, written as sentences: "Saving a
-  draft again should update it, but creates a copy", not "Bug report" or
-  "Steps to reproduce". Read them in order as one paragraph: they should
-  explain the issue without the pictures.
+  Titles are a few words that tell the viewer which part of the problem
+  they are looking at: "Duplicate drafts", "How to see it", "Where it
+  goes wrong". The picture and the captions do the explaining. Don't
+  write a title as a sentence, and don't write the titles to be read in
+  order as a summary. "Bug report" is wrong because it says nothing, not
+  because it is short.
 
   No code on screen unless the user asks for it, or the problem is in
   something a user types (an API, a command, a config key). Then keep
@@ -63,12 +65,12 @@ guidance: |
 
 titles:
   good:
-    - Saving a draft again should update it, but creates a copy
-    - It only happens when the network is slow
-    - The first save hasn't finished when the second one starts
+    - Duplicate drafts
+    - How to see it
+    - Only on a slow network
   bad:
+    - Saving a draft again should update it, but creates a copy
     - Bug report
-    - Steps to reproduce
     - "Issue #142: draft duplication"
 
 captions:
@@ -83,28 +85,28 @@ scenes:
   - id: title
     theme: statement
     eyebrow: title
-    title: The issue, in one plain sentence
+    title: The issue, in a few words
     note: The title scene, with what goes wrong and where, in one line. The issue's number can go in a support line.
     captions:
       - text: Say the issue in one plain sentence.
   - id: symptom
     theme: console
     eyebrow: the symptom
-    title: What should happen, and what happens instead
+    title: What goes wrong
     note: One concrete case of the problem, with its real numbers or messages in the picture.
     captions:
       - text: Say what goes wrong.
   - id: reproduce
     theme: console
     eyebrow: how to see it
-    title: The steps that show it
+    title: How to see it
     note: Exactly what someone would do in the product to see the problem. The screens the user saw, in order, with the step that goes wrong marked.
     captions:
       - text: Say how to see it.
   - id: expected
     theme: console
     eyebrow: expected
-    title: Where what happens parts from what should happen
+    title: Expected and actual
     note: One diagram of the case, with expected and actual labeled on it.
     captions:
       - text: Say what should happen instead.
@@ -118,7 +120,7 @@ scenes:
   - id: impact
     theme: statement
     eyebrow: who it hits
-    title: Who it hits and how often
+    title: Who it hits
     note: Delete it if the issue doesn't say.
     captions:
       - text: Say who it hits.

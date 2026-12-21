@@ -80,7 +80,8 @@ const ID = /^[a-z0-9][a-z0-9-]*$/;
 
 /** What check_titles asks its reader, set by a template's titleCheck:
  *    screen  "what does each slide show?" (titles say what is on screen)
- *    story   "retell what happened" (titles are claims that tell a story) */
+ *    story   "which part of the video is each slide?" (titles are a few
+ *            words that say where the viewer is in the story) */
 export const TITLE_CHECKS = ["screen", "story"];
 
 /** What a template's picker.goal may be: the same goals a showcase's
