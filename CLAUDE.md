@@ -30,7 +30,10 @@ phase by phase, is in [docs/ui-plan.md](docs/ui-plan.md).
   repo is public.
   A flagged value that is safe goes in `not-secret-strings.txt`, with a
   comment saying what it is; a file to skip goes in `not-secret-paths.txt`.
-  Never bypass it with `--no-verify`.
+  A git worktree with no `node_modules` of its own (such as one under
+  `.claude/worktrees/`) uses the main checkout's tools. If neither has
+  them, the hook stops the commit and says to run `npm install` in the
+  main checkout. Never bypass it with `--no-verify`.
 
 ## Commands
 

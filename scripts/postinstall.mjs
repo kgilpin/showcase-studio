@@ -38,8 +38,14 @@ try {
     } catch {
       /* Not set. */
     }
+    // A worktree the Claude app makes points core.hooksPath at the main
+    // checkout's .githooks, by absolute path. That copy runs, so it's fine.
+    const mainHooks = path.join(
+      path.dirname(git("rev-parse", "--path-format=absolute", "--git-common-dir")),
+      ".githooks",
+    );
     if (!current) git("config", "core.hooksPath", ".githooks");
-    else if (current !== ".githooks")
+    else if (current !== ".githooks" && path.resolve(current) !== mainHooks)
       console.log(`git hooks: core.hooksPath is ${current}, so .githooks/pre-commit won't run.`);
   }
 } catch {

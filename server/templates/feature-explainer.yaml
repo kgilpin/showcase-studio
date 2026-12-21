@@ -50,10 +50,13 @@ guidance: |
   - point-1 to point-4: one point each, shown working. The first caption
     says what the viewer sees happening; the second says why it matters
     to them, or the next step. Delete the slides you don't need.
-  - end: the product name, with a cta. The last caption says the video's
+  - end: the product name, with a cta, and one caption: the video's
     point ("So your video lives right next to the code it's about"). Say
     where to get it out loud only for TikTok or Shorts, where the viewer
     can't click through; then name the same place as the cta.
+
+  Every slide shows something, and the first picture comes at once: the
+  situation is a picture, and so are the problem and the answer.
 
   Show each point working, not described. On a web page the points are
   usually printed right beside the video, so a slide that only states a
@@ -179,6 +182,6 @@ scenes:
   - id: end
     theme: statement
     title: Product name
-    note: The product name, with a cta. The caption says the point; say where to get it only for TikTok or Shorts, naming the same place as the cta.
+    note: The product name, as a cta. One caption, saying the video's point. Say where to get it out loud only for TikTok or Shorts, naming the same place as the cta.
     captions:
       - text: Say the video's point in one line.

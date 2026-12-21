@@ -5,6 +5,8 @@ import { SceneMedia } from "./SceneMedia";
 import { captionStartStyle } from "@/content/caption-starts-rules.mjs";
 import { captionPlacement } from "./caption-placement";
 import { SceneWatermark } from "./SceneWatermark";
+import { CaptionProbes } from "./CaptionProbes";
+import { CAPTION_STAGE_ATTRIBUTE } from "./caption-safe-area";
 import { CtaContent, WordLine } from "./SceneView";
 
 /* The 4:3 embed canvas — the YouTube/desktop rendition of a showcase.
@@ -71,13 +73,25 @@ export function EmbedSceneView({
   const captionKey = caption?.text ?? "body";
   const placement = captionPlacement(caption?.position, chipPlacement);
 
+  const chipTextClass =
+    "text-[2.6cqw] font-semibold leading-[1.55] text-[color:var(--caption-text,#fff)]";
+  /* Every caption of the scene, laid out unseen, so the graphic knows
+   * where all of them sit (caption-safe-area.ts). */
+  const probes = (
+    <CaptionProbes
+      scene={scene}
+      className="inset-x-[6%]"
+      presets={chipPlacement}
+      textClass={chipTextClass}
+    />
+  );
   const chips = body && (
     <div
       key={captionKey}
       className={cn("caption-fade absolute inset-x-[6%] text-center", placement.className)}
       style={placement.style}
     >
-      <p className="text-[2.6cqw] font-semibold leading-[1.55] text-[color:var(--caption-text,#fff)]">
+      <p className={chipTextClass}>
         <span className="caption-chip">
           {caption != null &&
           (scene.captionStyle === "karaoke" || scene.captionStyle === "reveal") ? (
@@ -190,6 +204,7 @@ export function EmbedSceneView({
           )}
           <div className="relative m-[3cqw] mt-[2.2cqw] min-h-0 flex-1 overflow-hidden rounded-[1cqw] border border-border bg-card">
             {media}
+            {captions && probes}
             {captions && chips}
           </div>
         </div>
@@ -243,6 +258,7 @@ function Stage({
     <div
       className="@container absolute inset-0 overflow-hidden"
       style={{ background: "var(--gradient-stage)" }}
+      {...{ [CAPTION_STAGE_ATTRIBUTE]: "embed" }}
     >
       {children}
       <SceneWatermark watermark={watermark} canvas="embed" />

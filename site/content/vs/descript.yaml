@@ -1,0 +1,157 @@
+# The "Showcase Studio vs. Descript" page, at /vs/descript. The layout
+# and the rules for these pages are at the top of ngram.yaml.
+#
+# Every fact about Descript here was read from Descript's own pages on
+# the date in `checked`. Its pricing page shows two prices per plan next
+# to a Monthly/Annual toggle; the higher one is monthly (its Business
+# help page gives $65 a month). The export resolutions come from the
+# lower part of the pricing page's comparison table, which was not read
+# word for word: check them before the page goes live. Descript publishes
+# no price for a single AI action, so the receipt shows none.
+
+head:
+  title: Showcase Studio vs. Descript
+  description: >-
+    Descript edits video with its own AI and charges AI credits for it,
+    even when Claude asks. Showcase Studio uses the Claude subscription
+    you already have, for a flat $9.50 a month with no limit on videos.
+
+name: Descript
+checked: 2026-12-13
+sources:
+  - https://www.descript.com/pricing
+  - https://www.descript.com/mcp
+  - https://help.descript.com/api-and-mcp/mcp-claude
+
+title: Showcase Studio vs. Descript
+lede: >-
+  Descript runs its own AI and charges AI credits for it, even when Claude
+  asks for the edit. Showcase Studio uses the Claude subscription you
+  already pay for. You don't pay for AI twice.
+
+cards:
+  them:
+    name: Descript Creator
+    price: $35
+    per: / month
+    buys: for <strong>800 AI credits</strong> and 30 hours of media a month
+  us:
+    name: Showcase Studio
+    price: $9.50
+    per: / month
+    buys: for <strong>unlimited</strong> full-quality video
+
+why:
+  title: One AI bill, not two
+  text:
+    - >-
+      Descript's AI editor, Underlord, does its work with AI credits from
+      your Descript plan. Claude can ask it for edits, but each edit still
+      uses Descript credits. Even a chat message to Underlord uses a few.
+    - >-
+      Showcase Studio doesn't sell AI. Your Claude Code does that work, on
+      the subscription you already have. So the price is flat, and a redo
+      costs nothing.
+  receipts:
+    them:
+      title: With Descript
+      lines:
+        - [Claude subscription, already paid]
+        - [Descript Creator, $35 / mo]
+        - [AI credits, 800 / mo]
+        - [Edit asked by Claude, Descript credits]
+        - [More credits, buy a top up]
+      total: [You pay for AI, twice]
+    us:
+      title: With Showcase Studio
+      lines:
+        - [Claude subscription, already paid]
+        - [Showcase Studio, $9.50 / mo]
+        - [AI credits, none needed]
+        - [Edit asked by Claude, $0]
+        - [Redo, $0]
+      total: [You pay for AI, once]
+
+table:
+  title: Side by side
+  them: Descript
+  us: Showcase Studio
+  rows:
+    - label: Who it's made for
+      them: Anyone who edits recordings, from podcasters to marketing and sales teams
+      us: Developers and technical product people who use Claude Code
+    - label: Where the AI comes from
+      them: Descript's own AI, paid for with a monthly allowance of AI credits
+      us: Your Claude Code subscription
+    - label: Price
+      them: Hobbyist $24, Creator $35 and Business $65 a month, or $16, $24 and $50 a month paid yearly
+      us: $9.50 a month
+    - label: Video quality
+      them: 720p free, 1080p on Hobbyist, 4K on Creator
+      us: 1080×1920 and 1440×1080, in the trial too
+    - label: How much video
+      them: 10, 30 or 40 hours of media and 400, 800 or 1,500 AI credits a month, then top ups on Creator and up
+      us: No limit
+    - label: Free
+      them: 60 minutes of media a month and 100 AI credits, at 720p
+      us: Two full-quality videos on each computer, no watermark, and unlimited drafts
+    - label: Where you start
+      them: A recording in its app, a remote session with guests, or an upload, edited by its transcript
+      us: Your screenshots and recordings, a web page or a document, plus your code repo, in Claude Code
+    - label: Where the video lives
+      them: Your Descript drive, with share links
+      us: A <code>showcases</code> folder in your git repo
+    - label: When the app changes
+      them: Record again, and edit the video in Descript
+      us: Ask Claude to update the scenes that changed
+    - label: Voice
+      them: Your recorded voice, AI voices, voice clones and AI avatars
+      us: Your own voice through the teleprompter, or a voice from Amazon Polly or ElevenLabs on your own account, including a voice you cloned in ElevenLabs
+    - label: Shapes
+      them: Any shape, by reframing a composition, for example to 9:16
+      us: 9:16 for TikTok, Reels and Shorts, 4:3 for YouTube, and App Store screenshots, from the same scenes
+    - label: Your files
+      them: Uploaded to Descript
+      us: Stay on your computer
+
+choose:
+  us:
+    title: Choose Showcase Studio if
+    items:
+      - You already pay for Claude and don't want another AI bill.
+      - You already use Claude Code.
+      - You post short videos on TikTok, Reels or Shorts, or need App Store screenshots.
+      - You want a product video built from your app, not cut from a long recording.
+      - You want your videos in git, next to the code, and updated when the app changes.
+  them:
+    title: Choose Descript if
+    items:
+      - Your video makers don't use Claude Code.
+      - You edit long recordings, like podcasts, interviews and webinars.
+      - You want to edit a video by editing its transcript, and clean up the sound.
+      - You need translation and dubbing, team seats, or a handoff to Premiere or Resolve.
+
+questions_title: Questions
+questions:
+  - q: Do I need a Claude subscription?
+    a: >-
+      Yes. Showcase Studio runs in Claude Code, on the subscription you
+      already have. You don't need an API key, and there are no AI credits
+      to buy.
+  - q: Does Descript work with Claude too?
+    a: >-
+      Yes. Descript's MCP server lets Claude import media, run
+      edits and publish a share link. But Descript's own AI does each
+      edit, and Descript says it uses AI credits from your Descript plan.
+      So you pay Claude and Descript for the same edit. With Showcase
+      Studio, Claude does the work itself, on your computer.
+  - q: I record myself talking. Can Showcase Studio handle that?
+    a: >-
+      Yes. Its teleprompter shows your script while you record, and the
+      studio cuts the recording into scenes, with captions timed to your
+      words. That suits a short product video. For a long recording, like
+      a podcast or an interview, Descript may be the better tool.
+  - q: What does it cost to redo a video?
+    a: >-
+      Nothing. Drafts are always free, and the subscription has no limit
+      on full-quality videos. See <a href="/pricing">Pricing</a>.

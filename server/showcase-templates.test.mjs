@@ -55,11 +55,30 @@ describe("the shipped templates", () => {
     }
   });
 
-  it("each open with a title scene: a picture for videos that explain or persuade, text for the rest", () => {
-    const opensOnPicture = ["feature-explainer", "product-launch"];
+  /* The opening shows the subject: a picture with the title above it,
+   * not a text card (server/showcase-guide.md, "Opening"). */
+  it("each open on a picture of the subject, with the title", () => {
     for (const t of listTemplates(library).templates) {
-      const theme = opensOnPicture.includes(t.id) ? "console" : "statement";
-      expect(t.scenes[0]).toMatchObject({ id: "title", theme });
+      expect(t.scenes[0]?.id).toBe("title");
+      expect(["console", "feature"]).toContain(t.scenes[0]?.theme);
+    }
+  });
+
+  it("never put two statement slides in a row, or a problem card on its own", () => {
+    for (const t of listTemplates(library).templates) {
+      t.scenes.forEach((scene, index) => {
+        if (scene.theme !== "statement") return;
+        expect(t.scenes[index - 1]?.theme, `${t.id}: ${scene.id}`).not.toBe("statement");
+        expect(scene.id, t.id).not.toBe("problem");
+      });
+    }
+  });
+
+  it("end on a card with one caption", () => {
+    for (const t of listTemplates(library).templates) {
+      const last = t.scenes.at(-1);
+      expect(last?.theme, t.id).toBe("statement");
+      expect(last?.captions, t.id).toHaveLength(1);
     }
   });
 
@@ -70,6 +89,18 @@ describe("the shipped templates", () => {
         for (const key of Object.keys(scene)) expect(sceneFields).toContain(key);
         expect(["statement", "feature", "console", "footage"]).toContain(scene.theme);
       }
+    }
+  });
+
+  /* The code templates once asked for diff lines and a test command,
+   * so every video of a change came out as a code review. */
+  it("keep code off the screen in the code templates unless asked for", () => {
+    for (const id of ["code-change", "code-issue"]) {
+      const t = findTemplate(library, id);
+      expect(t.guidance).toMatch(/No code on screen/);
+      expect(t.guidance).not.toMatch(/The viewer is a developer/);
+      const notes = t.scenes.map((s) => s.note ?? "").join("\n");
+      expect(notes).not.toMatch(/diff|the test to run|the command/i);
     }
   });
 });

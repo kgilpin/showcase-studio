@@ -20,7 +20,7 @@
  *   length  the video's length against the template's target.
  *   checks  everything left, each tied to a scene (or "" for the whole
  *           video), with what kind it is, so the page can offer a fix.
- *           Level "warn" is a problem to fix (a missing picture, a
+ *           Level "warn" is a problem to fix (a missing picture or graphic, a
  *           validate warning); "todo" is work not done yet (a slide
  *           with no captions). toFix and toDo count them.
  *   scenes  each scene's state, for the dots on the scene rail.
@@ -51,6 +51,12 @@ export function contentFacts(showcase, warnings = []) {
       captions: scene.captions.length,
       titleCard: isTitleCard(scene),
       warnings: scene.warnings ?? [],
+      missing: (scene.missing ?? []).map(({ kind, key, message, file }) => ({
+        kind,
+        key,
+        message,
+        file,
+      })),
     })),
   };
 }
@@ -79,10 +85,6 @@ function isTitleCard(scene) {
   );
 }
 
-/* The loader draws a missing asset as a stand-in and warns
- * "Unknown asset …": that warning is a missing picture. */
-const isMissingAssetWarning = (message) => message.startsWith("Unknown asset ");
-
 /** The summary (see the top of this file). `content` is contentFacts;
  *  `server` is what server/showcase-status.mjs returns. */
 export function showcaseStatus(content, server = {}) {
@@ -99,13 +101,24 @@ export function showcaseStatus(content, server = {}) {
         source: "the script",
       });
     }
-    for (const message of scene.warnings) {
+    /* A picture or graphic the scene names with no file yet: the loader
+     * draws a stand-in and says which kind it is and where the file goes.
+     * Its message is among the warnings too, so it isn't listed twice. */
+    const missing = scene.missing ?? [];
+    for (const file of missing) {
       own.push({
-        kind: isMissingAssetWarning(message) ? "picture" : "warning",
+        kind: file.kind,
         level: "warn",
-        message,
+        message: file.message,
         source: "validate",
+        file: file.file,
+        /* The page can't draw a graphic; Claude can. */
+        ...(file.kind === "graphic" ? { hint: "Ask Claude to draw it." } : {}),
       });
+    }
+    for (const message of scene.warnings) {
+      if (missing.some((file) => file.message === message)) continue;
+      own.push({ kind: "warning", level: "warn", message, source: "validate" });
     }
     for (const overlap of server.faces?.overlaps ?? []) {
       if (overlap.sceneId !== scene.id) continue;
@@ -272,4 +285,79 @@ function postedStep(posts) {
     state: "ok",
     text: places.map((id) => DESTINATIONS[id]?.label ?? id).join(", "),
   };
+}
+
+/* ---------- every slide shows something ---------- */
+
+/* A slide with captions and nothing to look at holds the viewer on text
+ * they could have read in the description. Three checks, from the
+ * guide's "Every slide carries something" (server/showcase-guide.md):
+ *
+ *   a slide with no picture and more than one caption
+ *   a statement slide right after another statement slide
+ *   the first picture later than FIRST_PICTURE_BY_MS into the video
+ *
+ * The loader runs them, so their warnings show in validate, the
+ * diagnostics tray, the Checks card, the Script page and the
+ * showcase_status tool, like every other scene warning.
+ *
+ * A scene that still has its note is still being planned (a template's
+ * starting scenes, an outline), so it's left alone until the note goes,
+ * which the guide says happens when its captions are written. App Store
+ * screenshots are stills, so the first picture's time doesn't apply to
+ * them. */
+
+/** How far into the video the first picture should appear, in ms. */
+export const FIRST_PICTURE_BY_MS = 10000;
+
+/** The warnings for slides with nothing to look at. Each scene is
+ *  { theme, picture (its media is something other than none), captions
+ *  (how many), durationMs, planned (it still has a note) }. Returns one
+ *  list of warnings per scene, in order. The first picture's warning goes
+ *  on the first slide, since that's where it's fixed. */
+export function pictureWarnings(scenes, { view } = {}) {
+  const out = scenes.map(() => []);
+  scenes.forEach((scene, index) => {
+    if (scene.planned) return;
+    if (!scene.picture && scene.captions > 1) {
+      out[index].push(
+        `${scene.captions} captions and nothing to look at — give the slide a picture, ` +
+          `or move its lines to a slide that has one`,
+      );
+    }
+    const before = scenes[index - 1];
+    if (before && !before.planned && before.theme === "statement" && scene.theme === "statement") {
+      out[index].push(
+        `a second statement slide in a row — show something on one of them, ` +
+          `or fold this one's line into the next slide's first caption`,
+      );
+    }
+  });
+  if (view !== "screens" && scenes.length > 0) {
+    const first = scenes.findIndex((scene) => scene.picture);
+    const shown = first === -1 ? scenes.length : first;
+    const startMs = scenes.slice(0, shown).reduce((sum, scene) => sum + scene.durationMs, 0);
+    const planned = scenes.slice(0, shown).some((scene) => scene.planned);
+    if (!planned && startMs > FIRST_PICTURE_BY_MS) {
+      const by = `${FIRST_PICTURE_BY_MS / 1000} s`;
+      out[0].push(
+        first === -1
+          ? `no slide has a picture — open on a picture of the subject, within the first ${by}`
+          : `the first picture comes at ${(startMs / 1000).toFixed(1)} s — open on a picture ` +
+              `of the subject, within the first ${by}`,
+      );
+    }
+  }
+  return out;
+}
+
+/** How many slides have no picture, for the Script page's count. A
+ *  scene that still has its note is being planned, and gets its picture
+ *  when it's built, so it counts only when it's a statement slide: those
+ *  are the ones planned as text. */
+export function slidesWithoutPicture(scenes) {
+  return scenes.filter(
+    (scene) =>
+      (scene.media?.kind ?? "none") === "none" && (!scene.note || scene.theme === "statement"),
+  ).length;
 }

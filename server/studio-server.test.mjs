@@ -672,6 +672,29 @@ scenes:
     expect(slide(outline.id).said).toBeUndefined();
   });
 
+  it("check_titles marks a title too long for one line", async () => {
+    const { studio, library } = await startStudio();
+    const file = path.join(library, "nova", "showcase.yaml");
+    const doc = parse(readFileSync(file, "utf8"));
+    doc.scenes.push(
+      { id: "short", theme: "statement", title: "Before" },
+      {
+        id: "sentence",
+        theme: "statement",
+        title: "Saving a draft again should update it, but creates a copy",
+      },
+    );
+    writeFileSync(file, stringify(doc));
+    const { slides, next } = JSON.parse(
+      (await studio.callTool({ name: "check_titles", arguments: { showcaseId: "nova" } }))
+        .content[0].text,
+    );
+    const slide = (id) => slides.find((s) => s.sceneId === id);
+    expect(slide("short").long).toBeUndefined();
+    expect(slide("sentence").long).toBe(true);
+    expect(next).toContain("marked long");
+  });
+
   it("check_script returns the narration alone, numbered, and a key back to the scenes", async () => {
     const { studio, library } = await startStudio();
     const doc = parse(readFileSync(path.join(library, "nova", "showcase.yaml"), "utf8"));
@@ -702,8 +725,13 @@ scenes:
         .content[0].text,
     );
     expect(story.check).toBe("story");
-    expect(story.brief).toContain("retell what happens");
-    expect(story.next).toContain("meta.notes");
+    /* It asks where each slide sits, not for the story back: a check
+     * that wants the titles to retell the video is passed only by
+     * making them longer (issue #127). */
+    expect(story.brief).toContain("which part of the video");
+    expect(story.brief).not.toContain("retell");
+    expect(story.next).toContain("Never fix a title by adding words");
+    expect(story.slides.find((s) => s.sceneId === "problem").eyebrow).toBe("the problem");
     const screen = JSON.parse(
       (await studio.callTool({ name: "check_titles", arguments: { showcaseId: "nova" } }))
         .content[0].text,

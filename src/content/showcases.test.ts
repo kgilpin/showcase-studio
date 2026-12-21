@@ -74,6 +74,37 @@ scenes:
 });
 
 describe("loading a showcase", () => {
+  it("warns about a title too long for one line, but not on footage, which has its own warning", async () => {
+    await load(
+      "long-titles",
+      `
+meta:
+  title: Long titles
+  description: d
+scenes:
+  - id: short
+    theme: statement
+    title: Before
+  - id: sentence
+    theme: console
+    title: Saving a draft again should update it, but creates a copy
+  - id: clip
+    theme: footage
+    title: Saving a draft again should update it, but creates a copy
+`,
+    );
+    // The first slide also gets the "no slide has a picture" warning; this
+    // test is only about titles.
+    const titleWarnings = (id: string) => warningsFor(id).filter((w) => w.includes("title"));
+    expect(titleWarnings("short")).toEqual([]);
+    expect(titleWarnings("sentence")).toEqual([
+      expect.stringContaining("title is 57 characters, so it wraps to two lines"),
+    ]);
+    expect(warningsFor("clip")).toEqual([
+      expect.stringContaining("footage doesn't display a title"),
+    ]);
+  });
+
   it("turns YAML into scenes with resolved media and timing", async () => {
     const showcase = await load(
       "plain",
@@ -131,7 +162,7 @@ scenes:
     );
     const positions = showcase.scenes[0]!.captions.map((caption) => caption.position);
     expect(positions).toEqual(["top", "14%", undefined, undefined]);
-    expect(warningsFor("one")).toEqual([
+    expect(warningsFor("one").filter((message) => message.includes("position"))).toEqual([
       expect.stringContaining('captions[2].position "middle"'),
       expect.stringContaining('captions[3].position "95%"'),
     ]);
@@ -150,6 +181,85 @@ scenes:
 `,
     );
     expect(showcaseAssets(showcase).missing).toEqual([{ key: "not-there", usedBy: ["one"] }]);
+  });
+
+  it("says a missing picture or graphic isn't added yet, and where its file goes", async () => {
+    const showcase = await load(
+      "unmade",
+      `
+meta: { title: Unmade, description: d }
+scenes:
+  - id: shot
+    theme: feature
+    media: { kind: image, asset: not-there, alt: Missing, overlay: ring }
+    captions: [{ text: Hi }]
+  - id: flow
+    theme: console
+    media: { kind: graphic, graphic: flow, alt: How it flows }
+    captions: [{ text: Then }]
+`,
+    );
+    const [shot, flow] = showcase.scenes;
+    expect(shot?.missing).toEqual([
+      {
+        kind: "picture",
+        key: "not-there",
+        message: 'Picture "not-there" isn\'t in assets/ yet.',
+        file: "assets/not-there.*",
+      },
+      {
+        kind: "graphic",
+        key: "ring",
+        message: 'Overlay graphic "ring" isn\'t drawn yet.',
+        file: "graphics/ring.tsx",
+      },
+    ]);
+    expect(flow?.missing).toEqual([
+      {
+        kind: "graphic",
+        key: "flow",
+        message: 'Graphic "flow" isn\'t drawn yet.',
+        file: "graphics/flow.tsx",
+      },
+    ]);
+    expect(flow?.warnings).toEqual(['Graphic "flow" isn\'t drawn yet.']);
+    expect(showcaseWarnings.filter((w) => w.showcaseId === "unmade")).toContainEqual({
+      showcaseId: "unmade",
+      sceneId: "flow",
+      message: 'Graphic "flow" isn\'t drawn yet.',
+      file: "graphics/flow.tsx",
+    });
+  });
+});
+
+describe("a shared graphics file named as a graphic", () => {
+  it("warns on the scene and draws a stand-in", async () => {
+    const showcase = await load(
+      "shared-named",
+      `
+meta: { title: Shared, description: d }
+scenes:
+  - id: flow
+    theme: console
+    media: { kind: graphic, graphic: _shared, alt: Shared }
+    captions: [{ text: Hi }]
+  - id: over
+    theme: feature
+    media: { kind: image, asset: shot, alt: Shot, overlay: _shared }
+    captions: [{ text: Hi }]
+`,
+      ["shot.png"],
+    );
+    const [flow, over] = showcase.scenes;
+    expect(flow?.media.kind).toBe("image");
+    expect(flow?.missing ?? []).toEqual([]);
+    expect(warningsFor("flow")).toContainEqual(
+      'media.graphic names "_shared", which starts with _: that file holds code the graphics share, not a graphic. Name a graphic, and import "./_shared" in it.',
+    );
+    expect(over?.media.kind === "image" && over.media.overlay).toBeFalsy();
+    expect(warningsFor("over")).toContainEqual(
+      expect.stringContaining('media.overlay names "_shared"'),
+    );
   });
 });
 
@@ -221,7 +331,7 @@ scenes:
     expect(about("no-such-mark").map((warning) => warning.sceneId)).toEqual([""]);
     expect(warningsFor("three")).toHaveLength(1);
     expect(warningsFor("three")[0]).toContain('"gone-too"');
-    expect(warningsFor("one")).toEqual([]);
+    expect(warningsFor("one").filter((message) => message.includes("mark"))).toEqual([]);
   });
 
   it("warns when the mark's file is not an image, and draws the wordmark alone", async () => {
@@ -542,6 +652,60 @@ scenes:
 
   it("is not an outline with no scenes", () => {
     expect(isOutline([])).toBe(false);
+  });
+});
+
+/* Slides with nothing to look at (pictureWarnings in status-rules.mjs):
+ * the loader runs the checks, so validate and the page both see them. */
+describe("slides with nothing to look at", () => {
+  const yaml = (note = "") => `
+meta:
+  title: Opening
+  description: Opens on two text cards
+scenes:
+  - id: title
+    theme: statement
+    title: Export in one step
+    captions:
+      - text: Exporting used to take four steps, and now it takes one.
+      - text: Here's what changed, and how to use it from the toolbar.
+      - text: First, a quick look at how it worked before this release.
+  - id: problem
+    theme: statement
+    title: Exporting took four steps
+${note}    captions:
+      - text: You had to pick a format, a folder, a size and then a name.
+  - id: steps
+    theme: console
+    title: The four old steps
+    media:
+      kind: image
+      asset: steps
+      alt: The four steps
+    captions:
+      - text: Here's how that plays out.
+`;
+
+  it("warns about the opening's text cards, each on its slide", async () => {
+    await load("opening", yaml(), ["steps.png"]);
+    expect(warningsFor("title")).toEqual([
+      expect.stringContaining("3 captions and nothing to look at"),
+      expect.stringMatching(/^the first picture comes at \d+\.\d s/),
+    ]);
+    expect(warningsFor("problem")).toEqual([
+      expect.stringContaining("a second statement slide in a row"),
+    ]);
+    expect(warningsFor("steps")).toEqual([]);
+  });
+
+  it("waits while a scene still has its note", async () => {
+    await load("opening", yaml("    note: The problem, in one sentence.\n"), ["steps.png"]);
+    expect(warningsFor("problem")).toEqual([]);
+    /* The title card is written, but the first picture comes after a
+     * slide still being planned, so its time isn't judged yet. */
+    expect(warningsFor("title")).toEqual([
+      expect.stringContaining("3 captions and nothing to look at"),
+    ]);
   });
 });
 

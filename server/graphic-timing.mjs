@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
 import { missingCaptionStarts } from "../src/content/caption-starts-rules.mjs";
+import { graphicFiles, graphicSourceFile } from "./graphic-imports.mjs";
 
 /** [{showcaseId, sceneId, message}] for one showcase. A showcase.yaml
  *  that doesn't parse has none: validate reports that as its error. */
@@ -23,13 +24,17 @@ export function graphicTimingWarnings(showcasesDir, showcaseId) {
     const media = scene?.media;
     const key = media?.kind === "graphic" ? media.graphic : media?.overlay;
     if (typeof key !== "string" || path.basename(key) !== key) return [];
-    const file = [".tsx", ".jsx"]
-      .map((extension) => path.join(folder, "graphics", key + extension))
-      .find((candidate) => existsSync(candidate));
+    const graphicsDir = path.join(folder, "graphics");
+    const file = graphicSourceFile(graphicsDir, key);
     if (!file) return [];
+    /* A start can be named in a shared file the graphic imports, too. */
+    const source = graphicFiles(graphicsDir, file)
+      .files.filter((each) => existsSync(each))
+      .map((each) => readFileSync(each, "utf8"))
+      .join("\n");
     return missingCaptionStarts({
       graphic: key,
-      source: readFileSync(file, "utf8"),
+      source,
       captions: Array.isArray(scene.captions) ? scene.captions : [],
     }).map((message) => ({ showcaseId, sceneId: scene.id, message }));
   });

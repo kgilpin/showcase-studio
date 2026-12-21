@@ -66,6 +66,15 @@ describe("missingCaptionStarts", () => {
     ).toEqual([expect.stringContaining("id: gone"), expect.stringContaining("id: 2")]);
   });
 
+  it("reads a graphics kit part's appearAt, in quotes or braces", () => {
+    expect(
+      check(
+        '<Step appearAt="missing" /> <Mark appearAt={"question"} /> <Pointer appearAt={`gone`} />',
+      ),
+    ).toEqual([expect.stringContaining('appearAt="gone"')]);
+    expect(check("<Device appearAt = 'later' />")).toEqual([expect.stringContaining("id: later")]);
+  });
+
   it("leaves the theme's caption colors alone", () => {
     expect(check("color: var(--caption-word); background: var(--caption-chip)")).toEqual([]);
   });
