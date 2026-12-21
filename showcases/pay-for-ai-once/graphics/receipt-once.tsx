@@ -1,8 +1,9 @@
 /* The Showcase Studio receipt, laid out like receipt-twice.tsx so the two
- * read as a pair: the Claude subscription already paid, the studio at
- * $9.50 a month, and the first cut and two redos at $0. The $0 lines
- * print one by one; the total lands when "So a redo costs nothing"
- * starts.
+ * read as a pair: the Claude subscription already paid, no AI credits,
+ * and the first cut and two redos at no credits each. It shows no price
+ * for the studio on purpose, so the ad stays true if the pricing
+ * changes. The credit lines print one by one; the total lands when the
+ * second caption starts.
  *
  * Captures render with animations off, so the plain style is the final
  * state: every line printed. */
@@ -24,10 +25,10 @@ export default function ReceiptOnce() {
   const mono = "ui-monospace, Menlo, monospace";
   const lines: [string, string, boolean][] = [
     ["Claude subscription", "already paid", false],
-    ["Showcase Studio", "$9.50 / mo", false],
-    ["First cut (30 s)", "$0", true],
-    ["Redo", "$0", true],
-    ["Redo", "$0", true],
+    ["AI credits", "none", false],
+    ["First cut (30 s)", "no credits", true],
+    ["Redo", "no credits", true],
+    ["Redo", "no credits", true],
   ];
   let printed = 0;
   return (
