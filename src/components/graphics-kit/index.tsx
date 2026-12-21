@@ -38,7 +38,7 @@
  *     "studio" is in GRAPHIC_MODULES (graphic-imports-rules.mjs), the
  *     bundler leaves it as require("studio"), and the page's graphics
  *     runtime answers with this module (graphics-runtime.tsx).
- * A Picture's asset key becomes a URL through graphic-assets.tsx, which
+ * A Picture's asset key becomes a URL through graphic-assets.ts, which
  * the loader (showcases.ts) puts round every graphic it resolves.
  */
 import {
@@ -164,8 +164,14 @@ export function Mark({ kind, label, appearAt, className, style, children }: Mark
   const child = only.length === 1 ? only[0] : undefined;
   if (isValidElement(child) && child.type === Device) {
     const device = child as ReactElement<DeviceProps>;
+    /* The Mark's own class and style go on the Device, after its own. */
     return (
-      <Device {...device.props} mark={{ kind, label, appearAt }}>
+      <Device
+        {...device.props}
+        className={[device.props.className, className].filter(Boolean).join(" ") || undefined}
+        style={style || device.props.style ? { ...device.props.style, ...style } : undefined}
+        mark={{ kind, label, appearAt }}
+      >
         {device.props.children}
       </Device>
     );

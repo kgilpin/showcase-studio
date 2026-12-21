@@ -83,6 +83,16 @@ describe("Mark", () => {
     expect(html).toMatch(/studio-mark-tag studio-appear"[^>]*>Wrong</);
   });
 
+  it("keeps its own class and style when it marks a Device", () => {
+    const html = draw(
+      <Mark kind="now" className="wide" style={{ opacity: 0.5 }}>
+        <Device className="mine" style={{ margin: 1 }} />
+      </Mark>,
+    );
+    expect(html).toContain('class="studio-device mine wide"');
+    expect(html).toContain("margin:1px;opacity:0.5");
+  });
+
   it("puts a box round anything else, with its own words", () => {
     const html = draw(
       <Mark kind="changed" label="New rule">
