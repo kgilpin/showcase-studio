@@ -441,13 +441,46 @@ describe("a frame of the video", () => {
     const placed = [];
     const page = {
       window: { __record: { seek: () => placed.push(animations.map((a) => a.name)) } },
-      document: { getAnimations: () => [...animations], querySelectorAll: () => [] },
+      document: {
+        getAnimations: () => [...animations],
+        querySelector: () => null,
+        querySelectorAll: () => [],
+      },
       requestAnimationFrame: (painted) => {
         if (animations.length === 1) animations.push({ name: "graphic" });
         painted();
       },
     };
     await new Function(...Object.keys(page), `return ${seekScript(9000)}`)(...Object.values(page));
+    expect(placed).toEqual([["caption-fade"], ["caption-fade", "graphic"]]);
+  });
+
+  it("waits for a graphic that is still loading, then places its animations", async () => {
+    /* A slide's graphic is fetched when the seek mounts it. */
+    const animations = [{ name: "caption-fade" }];
+    const placed = [];
+    let loading = true;
+    let painted = 0;
+    setTimeout(() => {
+      loading = false;
+      animations.push({ name: "graphic" });
+    }, 60);
+    const page = {
+      window: { __record: { seek: () => placed.push(animations.map((a) => a.name)) } },
+      document: {
+        getAnimations: () => [...animations],
+        querySelector: (selector) =>
+          selector === "[data-graphic-loading]" && loading ? { getAttribute: () => "flow" } : null,
+        querySelectorAll: () => [],
+      },
+      requestAnimationFrame: (paint) => {
+        if (loading) painted += 1;
+        paint();
+      },
+    };
+    await new Function(...Object.keys(page), `return ${seekScript(9000)}`)(...Object.values(page));
+    expect(loading).toBe(false);
+    expect(painted).toBe(0);
     expect(placed).toEqual([["caption-fade"], ["caption-fade", "graphic"]]);
   });
 

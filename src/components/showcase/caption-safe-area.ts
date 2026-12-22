@@ -13,9 +13,11 @@
  * graphic is measured against every caption at once: the worst case for
  * the scene. Then the box doesn't move when the caption changes. A
  * caption whose middle is in the lower half of the box takes space from
- * the bottom; any other, from the top. In the TikTok view the sides are
- * also kept clear of the like and share buttons and of what a tall phone
- * cuts off (TikTokSafeArea.tsx). A view with no captions over the graphic
+ * the bottom; any other, from the top. In the TikTok view the box is also
+ * kept clear of what TikTok draws over the video: the tabs and search at
+ * the top, the description at the bottom, the like and share buttons at
+ * the right, and what a tall phone cuts off at the left
+ * (TikTokSafeArea.tsx). Any other view with no captions over the graphic
  * (App Screens, a 4:3 slide with captions beside it) gives zeros.
  */
 import { useLayoutEffect, useRef, type RefObject } from "react";
@@ -26,18 +28,19 @@ export type Rect = { left: number; top: number; right: number; bottom: number };
 
 export type SafeInsets = { top: number; right: number; bottom: number; left: number };
 
-/** The TikTok frame's sides, as a fraction of its width: a tall phone
- *  cuts off 5% at the left, and the like and share buttons take the right
- *  16% (TikTokSafeArea.tsx). */
-export const TIKTOK_SIDES = { left: 0.05, right: 0.16 };
+/** What TikTok covers at each edge of its frame (TikTokSafeArea.tsx): top
+ *  and bottom as a fraction of the height (tabs and search; username,
+ *  description and sound), left and right of the width (a tall phone cuts
+ *  off 5%; the like and share buttons take 16%). */
+export const TIKTOK_COVERS: SafeInsets = { top: 0.13, right: 0.16, bottom: 0.25, left: 0.05 };
 
 /** Insets of `box` that keep it clear of every rectangle in `captions`,
- *  and of `sides` (fractions of `stage`'s width) when given. In the
- *  rectangles' own units; never more than the box. */
+ *  and of what `covers` each edge of `stage` (fractions of its size) when
+ *  given. In the rectangles' own units; never more than the box. */
 export function captionSafeInsets(
   box: Rect,
   captions: Rect[],
-  stage?: { rect: Rect; sides: { left: number; right: number } },
+  stage?: { rect: Rect; covers: SafeInsets },
 ): SafeInsets {
   const height = Math.max(0, box.bottom - box.top);
   const width = Math.max(0, box.right - box.left);
@@ -60,9 +63,13 @@ export function captionSafeInsets(
   let left = 0;
   let right = 0;
   if (stage) {
-    const stageWidth = stage.rect.right - stage.rect.left;
-    left = Math.max(0, stage.rect.left + stage.sides.left * stageWidth - box.left);
-    right = Math.max(0, box.right - (stage.rect.right - stage.sides.right * stageWidth));
+    const { rect, covers } = stage;
+    const stageWidth = rect.right - rect.left;
+    const stageHeight = rect.bottom - rect.top;
+    top = Math.max(top, rect.top + covers.top * stageHeight - box.top);
+    bottom = Math.max(bottom, box.bottom - (rect.bottom - covers.bottom * stageHeight));
+    left = Math.max(0, rect.left + covers.left * stageWidth - box.left);
+    right = Math.max(0, box.right - (rect.right - covers.right * stageWidth));
   }
   const clamp = (value: number, most: number) => Math.min(Math.max(0, value), most);
   top = clamp(top, height);
@@ -133,7 +140,7 @@ export function useCaptionSafeArea(ref: RefObject<HTMLElement | null>) {
       box,
       probes.map((probe) => probe.getBoundingClientRect()),
       stage?.getAttribute(CAPTION_STAGE_ATTRIBUTE) === "tiktok"
-        ? { rect: stage.getBoundingClientRect(), sides: TIKTOK_SIDES }
+        ? { rect: stage.getBoundingClientRect(), covers: TIKTOK_COVERS }
         : undefined,
     );
     const variables = safeAreaVariables({

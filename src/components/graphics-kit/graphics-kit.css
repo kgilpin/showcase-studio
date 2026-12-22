@@ -282,6 +282,12 @@
   transform: rotate(90deg);
 }
 
+/* It fades in without moving: studio-appear ends on transform: none, which
+ * would turn the arrow back to pointing sideways. */
+.studio-steps[data-direction="column"] > .studio-steps-arrow.studio-appear {
+  animation-name: studio-appear-still;
+}
+
 .studio-steps-arrow svg {
   width: 100%;
   height: auto;

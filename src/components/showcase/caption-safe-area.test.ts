@@ -3,7 +3,7 @@ import {
   captionSafeInsets,
   overlayLines,
   safeAreaVariables,
-  TIKTOK_SIDES,
+  TIKTOK_COVERS,
 } from "./caption-safe-area";
 
 const box = { left: 0, top: 100, right: 400, bottom: 500 };
@@ -40,14 +40,39 @@ describe("captionSafeInsets", () => {
     expect(insets.top + insets.bottom).toBeLessThanOrEqual(400);
   });
 
-  it("keeps the sides clear of TikTok's buttons and the cut-off edge", () => {
-    const stage = { left: 0, top: 0, right: 1000, bottom: 1800 };
-    const full = { left: 0, top: 100, right: 1000, bottom: 900 };
-    expect(captionSafeInsets(full, [], { rect: stage, sides: TIKTOK_SIDES })).toEqual({
-      top: 0,
-      right: 160,
-      bottom: 0,
-      left: 50,
+  describe("in the TikTok view", () => {
+    const tiktok = {
+      rect: { left: 0, top: 0, right: 1000, bottom: 2000 },
+      covers: TIKTOK_COVERS,
+    };
+
+    it("keeps clear of the tabs, the buttons, the description and the cut-off edge", () => {
+      const full = { left: 0, top: 0, right: 1000, bottom: 2000 };
+      expect(captionSafeInsets(full, [], tiktok)).toEqual({
+        top: 260,
+        right: 160,
+        bottom: 500,
+        left: 50,
+      });
+    });
+
+    it("takes nothing from a box that is already clear of them", () => {
+      const inside = { left: 60, top: 300, right: 800, bottom: 1400 };
+      expect(captionSafeInsets(inside, [], tiktok)).toEqual({
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+      });
+    });
+
+    it("keeps clear of a caption that reaches further than TikTok does", () => {
+      const full = { left: 0, top: 0, right: 1000, bottom: 2000 };
+      const high = { left: 100, top: 270, right: 800, bottom: 400 };
+      const low = { left: 100, top: 1300, right: 800, bottom: 1500 };
+      const insets = captionSafeInsets(full, [high, low], tiktok);
+      expect(insets.top).toBe(400);
+      expect(insets.bottom).toBe(700);
     });
   });
 });

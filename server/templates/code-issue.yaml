@@ -52,6 +52,11 @@ guidance: |
   - ask: what a fix needs to do, and where to pick it up (the issue
     link, a cta). One caption.
 
+  Draw screens with the graphics kit (import { Device, Steps, Step, Mark }
+  from "studio"; see the guide): a Device for the terminal, browser or
+  phone, Steps for screens in order, and a Mark on the one that goes
+  wrong. Don't write your own window frames, arrows or tags.
+
   Titles are a few words that tell the viewer which part of the problem
   they are looking at: "Duplicate drafts", "How to see it", "Where it
   goes wrong". The picture and the captions do the explaining. Don't

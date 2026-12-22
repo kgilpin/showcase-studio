@@ -153,8 +153,32 @@ async function withPage(renderer, size, work) {
   }
 }
 
+/* Waits until every picture on the page has loaded: each TSX graphic,
+ * which the page fetches (and the studio compiles) only when its slide
+ * first comes up, and each image, the ones a graphic draws included.
+ * Captured before that, the slide is an empty panel. A graphic that
+ * can't load stops waiting too: it draws its error. One that never
+ * answers fails the capture, since a video with a missing picture looks
+ * finished. The mark is graphics-runtime.tsx's. */
+const PICTURES_TIMEOUT_MS = 30_000;
+const PICTURES_LOADED = `(async () => {
+  const deadline = Date.now() + ${PICTURES_TIMEOUT_MS};
+  for (;;) {
+    const graphic = document.querySelector("[data-graphic-loading]");
+    const images = Array.from(document.querySelectorAll("img")).filter((img) => !img.complete);
+    if (!graphic && images.length === 0) return;
+    if (Date.now() >= deadline) {
+      if (!graphic) return;
+      throw new Error(
+        "The graphic " + graphic.getAttribute("data-graphic-loading") + " did not load within ${PICTURES_TIMEOUT_MS / 1000} s",
+      );
+    }
+    await new Promise((r) => setTimeout(r, 10));
+  }
+})()`;
+
 /* The page renders only after the client fetches the showcase data —
- * wait for the export page to mount, then for fonts, images, and the
+ * wait for the export page to mount, then for fonts, graphics, images, and the
  * first frame of any video (footage slides are all video). Then move the
  * scene to its still moment — the end of the scene, graphics fully
  * revealed (window.__still, the export page) — twice around a paint, so
@@ -162,6 +186,7 @@ async function withPage(renderer, size, work) {
  * Videos get a deadline so a broken source still captures. */
 const EXPORT_PAGE_READY = `(async () => {
   while (!document.querySelector(".export-static")) await new Promise((r) => setTimeout(r, 50));
+  await ${PICTURES_LOADED};
   await document.fonts.ready;
   await Promise.all(Array.from(document.images).map((img) => img.decode().catch(() => {})));
   const deadline = Date.now() + 5000;
@@ -182,13 +207,16 @@ const EXPORT_PAGE_READY = `(async () => {
  * its currentTime decodes asynchronously — capture before it settles and
  * the frame records the empty stage (a one-frame black flash at the cut).
  * Wait until every video has its frame, with a deadline so a broken
- * source degrades instead of hanging the export. */
+ * source degrades instead of hanging the export. The slide's graphic
+ * mounts at the same moment and loads the same way (PICTURES_LOADED);
+ * once it's there its animations are new, so it is seeked again. */
 export const seekScript = (ms) => `(async () => {
   const settled = (v) => v.readyState >= 2 && !v.seeking;
   const deadline = Date.now() + 2000;
   for (let pass = 0; pass < 4; pass++) {
     window.__record.seek(${ms});
     const placed = new Set(document.getAnimations());
+    await ${PICTURES_LOADED};
     while (!Array.from(document.querySelectorAll("video")).every(settled) && Date.now() < deadline) {
       await new Promise((r) => setTimeout(r, 10));
     }

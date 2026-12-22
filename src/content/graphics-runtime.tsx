@@ -80,7 +80,9 @@ export function remoteGraphic(url: string, label: string): ComponentType {
         </div>
       );
     }
-    if (!state.C) return null;
+    /* Nothing to see yet, but marked: a capture waits until no graphic is
+     * loading (PICTURES_LOADED in server/exporter.mjs). */
+    if (!state.C) return <span hidden data-graphic-loading={label} />;
     return <state.C />;
   };
 }

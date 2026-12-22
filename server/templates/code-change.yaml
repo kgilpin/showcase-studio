@@ -70,6 +70,11 @@ guidance: |
   - end: the pull request, branch or commit, and the issue it closes, as
     a cta. One caption.
 
+  Draw screens with the graphics kit (import { Device, Steps, Step, Mark }
+  from "studio"; see the guide): a Device for the terminal, browser or
+  phone, Steps for screens in order, and a Mark on the one that goes
+  wrong or that changed. Don't write your own window frames, arrows or tags.
+
   Titles are a few words that tell the viewer which part of the change
   they are looking at: "Duplicate drafts", "Before", "After", "How to
   check it". The picture and the captions do the explaining. Don't write
