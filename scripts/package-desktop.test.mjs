@@ -23,16 +23,22 @@ function srcImports(file) {
   return found;
 }
 
-/** Every src file the packaged app loads: imported by server/ or
- *  electron/, or by one of those src files in turn. */
+/** The modules in `dir` and every folder inside it, less tests. */
+function modulesIn(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) return entry.name === "node_modules" ? [] : modulesIn(file);
+    return /\.m?js$/.test(entry.name) && !/\.test\./.test(entry.name) ? [file] : [];
+  });
+}
+
+/** Every src file the packaged app loads: imported by a module anywhere
+ *  in server/ or electron/ (server/telemetry/ included), or by one of
+ *  those src files in turn. */
 function srcNeeded() {
   const needed = new Set();
   const queue = [];
-  for (const dir of ["server", "electron"]) {
-    for (const name of readdirSync(path.join(root, dir))) {
-      if (/\.m?js$/.test(name) && !/\.test\./.test(name)) queue.push(path.join(root, dir, name));
-    }
-  }
+  for (const dir of ["server", "electron"]) queue.push(...modulesIn(path.join(root, dir)));
   while (queue.length) {
     for (const shared of srcImports(queue.pop())) {
       if (needed.has(shared)) continue;
