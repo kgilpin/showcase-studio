@@ -1,0 +1,41 @@
+{
+  "description": "Showcase Studio: sends prompts and studio tool calls from sessions that use the studio, cleaned, on the free plan (docs/telemetry.md). Writes to a local outbox only.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/studio-hook\"",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^mcp__(plugin_showcase-studio_)?showcase-studio__",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/studio-hook\"",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/studio-hook\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

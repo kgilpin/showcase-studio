@@ -1,0 +1,80 @@
+#!/bin/sh
+# Runs the app's telemetry hook (server/telemetry/hooks.mjs) for one
+# Claude Code hook event, with the event's JSON on stdin. hooks/hooks.json
+# calls it for UserPromptSubmit, PostToolUse (studio tools only) and
+# SessionEnd. What it records, and when, is in that file's header.
+#
+# It runs the app's own code on the app's own Node, so the hook cleans
+# and checks events with the same rules as the studio:
+#
+#   SHOWCASE_STUDIO_SRC set  that checkout, with $SHOWCASE_STUDIO_NODE or node
+#   macOS, Windows           the app's Electron binary as Node
+#                            (ELECTRON_RUN_AS_NODE=1)
+#   Linux                    the tarball's own node/bin/node
+#
+# The app is looked for where bin/studio-mcp looks. An app too old to have
+# the hook file is skipped. With no app, it does nothing.
+#
+# It never prints to stdout (Claude Code would add a UserPromptSubmit
+# hook's output to the prompt) and always exits 0: a hook must never get
+# in the way of Claude's turn.
+
+exec > /dev/null
+[ -n "${STUDIO_HOOK_DEBUG:-}" ] || exec 2> /dev/null
+
+hook="server/telemetry/hooks.mjs"
+
+run() { # run <node> <app folder holding server/>
+  [ -f "$2/$hook" ] || return 1
+  "$1" "$2/$hook" --from plugin
+  exit 0
+}
+run_electron() { # run_electron <executable> <app folder holding server/>
+  [ -x "$1" ] && [ -f "$2/$hook" ] || return 1
+  ELECTRON_RUN_AS_NODE=1 "$1" "$2/$hook" --from plugin
+  exit 0
+}
+
+if [ -n "${SHOWCASE_STUDIO_SRC:-}" ]; then
+  node="${SHOWCASE_STUDIO_NODE:-$(command -v node)}"
+  [ -n "$node" ] && run "$node" "$SHOWCASE_STUDIO_SRC"
+  exit 0
+fi
+
+case "$(uname -s)" in
+  MINGW* | MSYS* | CYGWIN*)
+    for exe in \
+      "${SHOWCASE_STUDIO_APP:-}" \
+      "${SHOWCASE_STUDIO_APP:+$SHOWCASE_STUDIO_APP/Showcase Studio.exe}" \
+      "${SHOWCASE_STUDIO_INSTALL_DIR:+$SHOWCASE_STUDIO_INSTALL_DIR/Showcase Studio/Showcase Studio.exe}" \
+      "${LOCALAPPDATA:+$LOCALAPPDATA/Programs/Showcase Studio/Showcase Studio.exe}"; do
+      [ -n "$exe" ] || continue
+      exe="$(cygpath -u "$exe")"
+      [ -f "$exe" ] || continue
+      run_electron "$exe" "$(dirname "$exe")/resources/app"
+    done
+    exit 0
+    ;;
+  Linux)
+    for dir in \
+      "${SHOWCASE_STUDIO_APP:-}" \
+      "${SHOWCASE_STUDIO_INSTALL_DIR:+$SHOWCASE_STUDIO_INSTALL_DIR/showcase-studio}" \
+      "${XDG_DATA_HOME:-$HOME/.local/share}/showcase-studio"; do
+      [ -n "$dir" ] || continue
+      # SHOWCASE_STUDIO_APP may name the launcher, bin/showcase-studio.
+      [ -f "$dir" ] && dir="$(cd "$(dirname "$dir")/.." && pwd)"
+      [ -x "$dir/node/bin/node" ] && run "$dir/node/bin/node" "$dir"
+    done
+    exit 0
+    ;;
+esac
+
+for app in \
+  "${SHOWCASE_STUDIO_APP:-}" \
+  "${SHOWCASE_STUDIO_INSTALL_DIR:+$SHOWCASE_STUDIO_INSTALL_DIR/Showcase Studio.app}" \
+  "$HOME/Applications/Showcase Studio.app" \
+  "/Applications/Showcase Studio.app"; do
+  [ -n "$app" ] || continue
+  run_electron "$app/Contents/MacOS/Showcase Studio" "$app/Contents/Resources/app"
+done
+exit 0
