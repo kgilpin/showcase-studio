@@ -5,6 +5,21 @@
  *                                │ (offline: the last good check, for
  *                                │  OFFLINE_DAYS; else this machine's
  *                                │  free exports as last known)
+ *
+ * The free plan shares template data (docs/telemetry.md). Before a free
+ * full-quality export, the studio has already written that showcase's
+ * snapshot to the outbox; then:
+ *
+ *   beforeExport(kind, showcaseId)
+ *     1. telemetry.flush()          send the outbox now (sender.mjs)
+ *     2. POST /export { deviceId, kind, showcaseKey }
+ *                                   the service allows it once the
+ *                                   snapshot has arrived
+ *     3. sharing: "sent" when the outbox was emptied, else "queued"
+ *
+ *   offline, or the snapshot didn't get there:
+ *     outbox emptied under OFFLINE_DAYS ago ──► allowed, sharing "queued"
+ *     longer ago ──► refused, code "sharing-required"
  *   Subscribe ──► startCheckout ── POST /checkout ──► { checkoutUrl, key }
  *                    opens the browser, keeps the key as pending, and
  *                    asks /check every few seconds until it's paid
@@ -121,6 +136,12 @@ export function readHardwareId({ platform = process.platform, run = spawnSync } 
   }
 }
 
+/** A showcase as the services know it: sha256(device + showcase id),
+ *  base64url. The id is the user's own text and never leaves the
+ *  computer (docs/telemetry.md). */
+export const showcaseKeyFor = (device, showcaseId) =>
+  createHash("sha256").update(`${device}${showcaseId}`).digest("base64url");
+
 /** What the service is told: a hash, never the hardware ID itself. */
 export const deviceIdFor = (hardwareId) =>
   createHash("sha256").update(`showcase-studio:${hardwareId}`).digest("base64url");
@@ -134,11 +155,18 @@ export const ciDeviceIdFor = (repository) =>
  *  page shows its own dialog first; this is what Claude's `export` tool
  *  and anything else that skips the page see. */
 export class LicenseRequired extends Error {
-  constructor(message) {
+  constructor(message, code = "license-required") {
     super(message);
-    this.code = "license-required";
+    this.code = code;
   }
 }
+
+/** Why a free full-quality export is refused when the outbox hasn't
+ *  reached the service for OFFLINE_DAYS (docs/telemetry.md, section 5). */
+export const SHARING_MESSAGE =
+  "The free plan needs to share what's waiting before it can export at full quality, and " +
+  `the studio hasn't been online for ${OFFLINE_DAYS} days. Connect and try again, or ` +
+  "subscribe to export without sharing.";
 
 export const LIMIT_MESSAGE =
   `You've used your ${FREE_EXPORTS} free full-quality videos. Subscribe ($9.50/month) in ` +
@@ -146,7 +174,9 @@ export const LIMIT_MESSAGE =
 
 /** settings: { load(), save(patch) } (server/settings.mjs). openUrl opens
  *  a page in the user's browser. onChange(status) runs whenever what the
- *  page should show changes. */
+ *  page should show changes. telemetry: the studio's sender
+ *  (server/telemetry/sender.mjs: flush(), lastEmptied(), configured()),
+ *  or null where nothing is shared (the export scripts). */
 export function createLicense({
   settings,
   serviceUrl,
@@ -158,6 +188,7 @@ export function createLicense({
   pollMs = 3000,
   pollForMs = 30 * 60 * 1000,
   env = process.env,
+  telemetry = null,
 } = {}) {
   const ci = isCi(env);
 
@@ -290,20 +321,60 @@ export function createLicense({
 
   /* ---------- before an export ---------- */
 
-  /** { allowed, licensed?, offline?, freeLeft } — and when not allowed,
-   *  the message to show. Kinds outside COUNTED_KINDS are always allowed
-   *  and nothing is sent. */
-  async function beforeExport(kind) {
+  /** Whether this computer is on the free plan, as last heard: the same
+   *  test the telemetry policy uses (server/telemetry/outbox.mjs). */
+  const onFreePlan = () => {
+    const { key, lastCheck } = saved();
+    return !(key && lastCheck?.valid);
+  };
+
+  /** The free plan's sharing while the service can't take it: allowed,
+   *  as "queued", while the outbox was emptied under OFFLINE_DAYS ago;
+   *  null when there is nothing to share with (no sender). */
+  function sharingWhileAway() {
+    if (!telemetry || !telemetry.configured()) return null;
+    if (now() - telemetry.lastEmptied() < OFFLINE_DAYS * DAY) {
+      return { allowed: true, counted: true, licensed: false, sharing: "queued" };
+    }
+    return {
+      allowed: false,
+      counted: true,
+      code: "sharing-required",
+      message: SHARING_MESSAGE,
+      freeLeft: status().freeLeft,
+    };
+  }
+
+  /** { allowed, licensed?, offline?, freeLeft, sharing? } — and when not
+   *  allowed, the message to show (and code "sharing-required" when it
+   *  was the free plan's sharing). Kinds outside COUNTED_KINDS are always
+   *  allowed and nothing is sent. showcaseId names the showcase being
+   *  exported, whose snapshot is in the outbox. */
+  async function beforeExport(kind, showcaseId) {
     if (!COUNTED_KINDS.includes(kind)) return { allowed: true, counted: false };
     if (ci) return ciVerdict(kind);
     const { key } = saved();
+    const sharing = telemetry && onFreePlan() ? await shareFirst() : null;
     try {
       const [code, result] = await call("/export", {
         deviceId: device(),
         kind,
+        ...(sharing && showcaseId != null && { showcaseKey: showcaseKeyFor(device(), showcaseId) }),
         ...(key && { licenseKey: key }),
       });
       if (code !== 200) throw new Error(result.error ?? `license service: ${code}`);
+      if (!result.allowed && result.reason === "sharing-required") {
+        /* The snapshot didn't reach the service (the telemetry service
+         * is away while licensing isn't): the same rule as offline. */
+        return (
+          sharingWhileAway() ?? {
+            allowed: false,
+            counted: true,
+            code: "sharing-required",
+            message: SHARING_MESSAGE,
+          }
+        );
+      }
       if (result.freeExports) save({ free: result.freeExports, offlineUsed: 0 });
       if (key && result.licenseProblem) {
         save((license) => ({
@@ -321,10 +392,22 @@ export function createLicense({
             counted: true,
             licensed: Boolean(result.licensed),
             freeLeft: status().freeLeft,
+            ...(sharing && !result.licensed && { sharing }),
           }
         : { allowed: false, counted: true, message: LIMIT_MESSAGE, freeLeft: 0 };
     } catch {
       return offlineVerdict();
+    }
+  }
+
+  /** Sends the outbox before a free export: "sent" when it emptied,
+   *  "queued" when something is still waiting. */
+  async function shareFirst() {
+    try {
+      const { empty } = await telemetry.flush();
+      return empty ? "sent" : "queued";
+    } catch {
+      return "queued";
     }
   }
 
@@ -367,6 +450,9 @@ export function createLicense({
     if (key && lastCheck?.valid && now() - checkedAt < OFFLINE_DAYS * DAY) {
       return { allowed: true, counted: true, licensed: true, offline: true };
     }
+    /* The free plan with a sender: sharing, not a count, decides. */
+    const away = onFreePlan() ? sharingWhileAway() : null;
+    if (away) return { ...away, offline: true };
     if (status().freeLeft > 0) {
       save((license) => ({ offlineUsed: (license.offlineUsed ?? 0) + 1 }));
       changed();
@@ -506,6 +592,9 @@ export function createLicense({
 
   return {
     status,
+    /** This computer's id, as the services know it (the telemetry
+     *  sender sends the same one). */
+    device,
     refresh,
     beforeExport,
     startCheckout,

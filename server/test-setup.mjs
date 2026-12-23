@@ -29,8 +29,7 @@ process.env.AWS_CONFIG_FILE = nowhere;
 process.env.AWS_SHARED_CREDENTIALS_FILE = nowhere;
 /* No instance metadata either (an EC2 machine's own role). */
 process.env.AWS_EC2_METADATA_DISABLED = "true";
-/* No telemetry from tests: the policy (server/telemetry/outbox.mjs
- * telemetryPolicy) sends nothing on CI, as on GitHub's runners, so no
- * test writes this machine's real outbox. A test of telemetry passes its
- * own folder and policy. */
-process.env.CI = "true";
+/* No test writes to this computer's telemetry outbox or sends it
+ * (server/telemetry/studio-telemetry.mjs). Tests of telemetry itself pass
+ * their own folder and a fake service. */
+process.env.SHOWCASE_STUDIO_TELEMETRY = "off";

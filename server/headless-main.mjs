@@ -75,6 +75,7 @@ const startStudio = ({ showcasesDir, lock, features, port, log }) =>
     port,
     version,
     log,
+    mode: options.mcp ? "plugin" : "linux",
     renderer: createPlaywrightRenderer({ log, installHint: INSTALL_HINT }),
   });
 

@@ -8,7 +8,7 @@ import { eventProblem } from "../../src/content/telemetry-rules.mjs";
 import { applySceneEditsToFolder } from "../scene-edit.mjs";
 import { findTemplate, starterShowcaseYaml } from "../showcase-templates.mjs";
 import { createTemplateEvents, readRecord, recordFile } from "./scenes.mjs";
-import { emit, readEvents, OUTBOX_FILE } from "./outbox.mjs";
+import { emit, makeEvent, readEvents, OUTBOX_FILE } from "./outbox.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -20,13 +20,13 @@ beforeEach(() => {
   events = [];
   telemetry = createTemplateEvents({
     getLibrary: () => library,
-    appVersion: "1.3.0",
     env: {},
     /* Every event the studio writes has to be a good one: a problem here
      * is a bug, so it fails the test rather than being dropped. */
-    emit: (event) => {
+    emit: (type, { showcase, data }) => {
+      const event = makeEvent(type, { appVersion: "1.3.0", showcase, data });
       const problem = eventProblem(event, { form: "outbox" });
-      if (problem) throw new Error(`${event.type}: ${problem}`);
+      if (problem) throw new Error(`${type}: ${problem}`);
       events.push(event);
       return null;
     },
@@ -312,9 +312,12 @@ describe("the real outbox", () => {
     const dir = path.join(library, "outbox");
     const real = createTemplateEvents({
       getLibrary: () => library,
-      appVersion: "1.3.0",
       env: {},
-      emit: (event) => emit(event, { dir, policy: { templates: true, diagnostics: true } }),
+      emit: (type, event) =>
+        emit(makeEvent(type, { appVersion: "1.3.0", ...event }), {
+          dir,
+          policy: { templates: true, diagnostics: true },
+        }),
     });
     mkdirSync(path.join(library, "demo"));
     const template = findTemplate(library, "code-change");
@@ -334,8 +337,11 @@ describe("the real outbox", () => {
     const dir = path.join(library, "outbox");
     const real = createTemplateEvents({
       getLibrary: () => library,
-      appVersion: "1.3.0",
-      emit: (event) => emit(event, { dir, policy: { templates: false, diagnostics: true } }),
+      emit: (type, event) =>
+        emit(makeEvent(type, { appVersion: "1.3.0", ...event }), {
+          dir,
+          policy: { templates: false, diagnostics: true },
+        }),
     });
     mkdirSync(path.join(library, "demo"));
     writeFileSync(path.join(library, "demo", "showcase.yaml"), starterShowcaseYaml("D"));

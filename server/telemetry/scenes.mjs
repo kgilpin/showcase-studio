@@ -40,7 +40,6 @@ import {
   starterOrigins,
   templateSource,
 } from "../showcase-templates.mjs";
-import { emit as emitToOutbox, makeEvent } from "./outbox.mjs";
 import { buildSnapshot, checksLeftOf, pluginVersionFrom } from "./snapshot.mjs";
 
 /** The folder in a library that holds the records. */
@@ -288,22 +287,16 @@ function followEdits(record, edits) {
 /* ---------- the events ---------- */
 
 /** The template events of one studio. `getLibrary()` names the library
- *  (it can switch); `appVersion` is the studio's. `emit(event)` writes
- *  one event and returns null or why not (the outbox's emit, by
- *  default); `env` is where the plugin's folder and secrets are read.
- *  Every method returns the events it wrote, for the tests. */
-export function createTemplateEvents({
-  getLibrary,
-  appVersion,
-  emit = (event) => emitToOutbox(event),
-  env = process.env,
-  log = () => {},
-}) {
+ *  (it can switch). `emit(type, { showcase, data })` writes one event and
+ *  returns null, or why not: the studio's telemetry
+ *  (server/telemetry/studio-telemetry.mjs), which adds the app version
+ *  and the time and checks the policy. `env` is where the plugin's folder
+ *  and secrets are read. Every method returns the events it wrote, as
+ *  { type, showcase, data }, for the tests. */
+export function createTemplateEvents({ getLibrary, emit, env = process.env, log = () => {} }) {
   const send = (type, showcase, data) => {
-    const event = makeEvent(type, { appVersion, showcase, data });
-    const problem = emit(event);
-    if (problem && problem !== "not allowed") log(`telemetry: ${type} not written (${problem})`);
-    return problem ? [] : [event];
+    const problem = emit(type, { ...(showcase !== undefined && { showcase }), data });
+    return problem ? [] : [{ type, ...(showcase !== undefined && { showcase }), data }];
   };
 
   /** custom_template, once per version of a library's own template. */
