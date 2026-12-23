@@ -1,5 +1,6 @@
 # The FAQ page. Each answer is a fact about this app, checked against the
 # code: the studio only answers local requests (server/studio-server.mjs),
+# what the free plan shares is docs/telemetry.md,
 # the prompter link expires after 30 days (cdk/lib/prompter-stack.ts), the
 # export sizes are src/lib/export-kinds.mjs. The inline tags allowed in
 # text are listed at the top of shared.yaml; the same questions go to search
@@ -16,9 +17,11 @@ title: Frequently asked questions
 questions:
   - q: Is it free?
     a: >-
-      You can export two full-quality videos for free on each computer. After that, you can keep
-      making draft videos for free, as many as you like, or subscribe. See
-      <a href="/pricing">Pricing</a> for details.
+      Yes. The free plan makes unlimited full-quality videos. In return,
+      while you work on a showcase it shares your prompts to Claude, how you
+      changed the showcase from its template, any templates you write, and
+      diagnostics. Subscribe to keep your work private. See
+      <a href="/pricing">Pricing</a> and <a href="/privacy">Privacy</a>.
 
   - q: Do I need Claude Code?
     a: >-
@@ -28,10 +31,14 @@ questions:
 
   - q: Does my code or video leave my computer?
     a: >-
-      No. The studio only answers requests from your own computer, and your
-      videos stay on your disk. The one exception is the shared teleprompter:
-      it publishes the script's lines to a private link, which expires after
-      30 days.
+      Your repository, pictures and videos stay on your disk, and the studio
+      only answers requests from your own computer. On the free plan, it
+      shares your prompts to Claude while you work on a showcase (including
+      the start of anything you paste into them), how you changed the
+      showcase from its template, and any templates you write, with secrets
+      and personal details removed first. Subscribers share none of that.
+      The shared teleprompter publishes the script's lines to a private
+      link, which expires after 30 days. See <a href="/privacy">Privacy</a>.
 
   - q: Does it post to TikTok for me?
     a: >-

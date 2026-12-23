@@ -7,10 +7,16 @@ is `server/license.mjs` and the components in `src/components/studio/`
 
 ## The rules
 
-- Without a subscription, each computer gets **2 free full-quality
-  videos in all** (`video`, `video-43`). There is no monthly reset.
-- Drafts, App Store screenshots and the script are always free.
-- After that it needs a subscription: **$9.50/month** through Stripe.
+- **The free plan has unlimited full-quality videos** (`video`,
+  `video-43`). In return it shares template data and diagnostics, and
+  neither can be turned off. Subscribing keeps the user's work private:
+  no template data, and diagnostics they can turn off. What each kind
+  holds, and how it's sent, is [telemetry.md](telemetry.md).
+- This replaces the old free plan, **2 free full-quality videos per
+  computer** (`FREE_EXPORTS`).
+- Drafts, App Store screenshots and the script are always free, and
+  share nothing extra.
+- The subscription is **$9.50/month** through Stripe.
 - A license key works on **any number of computers**. Each licensed
   export is logged with the key and the computer, so a key shared
   widely shows up (see "Spotting a shared key"). A limit can come later.
@@ -19,13 +25,48 @@ is `server/license.mjs` and the components in `src/components/studio/`
   no free ones. Drafts, screenshots and the script are free there too.
   CI should have a subscription of its own, one per organization (for
   now), apart from anyone's personal one; nothing enforces that yet. See "In CI".
+  CI sends no template data and no diagnostics.
+
+## The free plan
+
+```
+ free user clicks Full quality…
+      │
+      ▼
+ studio sends this showcase's snapshot, and anything else waiting in
+ the outbox, to POST /telemetry
+      │
+      ▼
+ POST /export { deviceId, kind, showcaseKey }
+      │
+      ├─ a snapshot for (device, showcaseKey) arrived in the last
+      │  10 minutes ──► allowed
+      └─ none ──► refused
+```
+
+A subscriber's `/export` doesn't look for a snapshot. The words the
+user sees (settings, first run, the Export menu) are in telemetry.md,
+section 5.
+
+**Offline, a free full-quality video is allowed**, the same way a
+license works offline for `OFFLINE_DAYS` (7 days, `server/license.mjs`).
+Its snapshot waits in the outbox with everything else. Offline exports
+are allowed while the outbox was last emptied less than 7 days ago.
+After that the studio has to reach the service once. Without that
+limit, blocking the `/telemetry` address would give unlimited videos
+with nothing shared.
+
+**When someone subscribes**, unsent template events are deleted from
+the outbox, and the license webhook deletes the template events the
+service holds for every computer the license has used (its `USE#` rows).
+Diagnostics stay until they expire after 90 days.
 
 ## The pieces
 
 | Piece           | Where                                          | Job                                                                                    |
 | --------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------- |
 | Stripe          | Stripe (the Showcase Studio account)           | Takes payment, renews monthly, emails receipts, hosts the Customer Portal              |
-| License service | AWS: one Lambda + one DynamoDB table (`cdk/`)  | Makes keys, tracks status, counts free videos, logs licensed exports, serves the pages |
+| License service | AWS: one Lambda + one DynamoDB table (`cdk/`)  | Makes keys, tracks status, checks free videos, logs licensed exports, serves the pages |
 | Studio          | `server/license.mjs`, `src/components/studio/` | Shows the status, runs the checkout, asks before each full-quality video               |
 | Website         | `site/` (later)                                | A Buy button that posts to the service, and a "Manage subscription" link               |
 
@@ -38,9 +79,10 @@ website is needed to sell a subscription.
 ```
  Studio                                     Browser
  ──────                                     ───────
- Full quality… with no free videos left
+ Subscribe (the gear's Data sharing section,
+ or the free plan's first-run notice)
  ┌──────────────────────────────────┐
- │ You've used your 2 free videos   │
+ │ Subscribe to keep it private     │
  │ [I have a key] [Not now] [Subscribe ↗]──► POST /checkout {deviceId} (JSON)
  └──────────────────────────────────┘       ◄─ { checkoutUrl, licenseKey }
                                              studio saves the key as pending,
@@ -94,17 +136,17 @@ conditional write on `SUB#<subscription id>`).
 One Lambda, one Function URL, routed by path. The URL is the stack's
 `LicenseApiUrl` output.
 
-| Request                                               | Who calls it                                           | Answer                                                                          |
-| ----------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `POST /checkout` (form)                               | a Buy button                                           | `303` to Stripe Checkout                                                        |
-| `POST /checkout` (JSON `{ deviceId }`)                | the studio                                             | `{ checkoutUrl, licenseKey }`                                                   |
-| `POST /webhook`                                       | Stripe                                                 | `200` once handled; `400` on a bad signature                                    |
-| `GET /thanks?session_id=cs_…[&from=studio]`           | Stripe sends the buyer here                            | an HTML page with the key                                                       |
-| `GET /cancelled[?from=studio]`                        | Stripe, if the buyer backs out                         | an HTML page: nothing was charged                                               |
-| `GET /back`                                           | the Customer Portal's return link                      | "You can close this tab"                                                        |
-| `POST /check` `{ licenseKey?, deviceId? }`            | the studio                                             | `valid`, `status`, `validUntil`, `renews`, `freeExports: { used, limit, left }` |
-| `POST /export` `{ deviceId, licenseKey?, kind, ci? }` | the studio, as a full-quality video starts (in CI too) | `{ allowed, licensed, licenseProblem?, freeExports? }`                          |
-| `POST /portal` `{ licenseKey }`                       | the studio's Manage subscription                       | `{ url }` of Stripe's Customer Portal                                           |
+| Request                                                             | Who calls it                                                                           | Answer                                                                          |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `POST /checkout` (form)                                             | a Buy button                                                                           | `303` to Stripe Checkout                                                        |
+| `POST /checkout` (JSON `{ deviceId }`)                              | the studio                                                                             | `{ checkoutUrl, licenseKey }`                                                   |
+| `POST /webhook`                                                     | Stripe                                                                                 | `200` once handled; `400` on a bad signature                                    |
+| `GET /thanks?session_id=cs_…[&from=studio]`                         | Stripe sends the buyer here                                                            | an HTML page with the key                                                       |
+| `GET /cancelled[?from=studio]`                                      | Stripe, if the buyer backs out                                                         | an HTML page: nothing was charged                                               |
+| `GET /back`                                                         | the Customer Portal's return link                                                      | "You can close this tab"                                                        |
+| `POST /check` `{ licenseKey?, deviceId? }`                          | the studio                                                                             | `valid`, `status`, `validUntil`, `renews`, `freeExports: { used, limit, left }` |
+| `POST /export` `{ deviceId, licenseKey?, kind, ci?, showcaseKey? }` | the studio, as a full-quality video starts (in CI too); `showcaseKey` on the free plan | `{ allowed, licensed, licenseProblem?, freeExports? }`                          |
+| `POST /portal` `{ licenseKey }`                                     | the studio's Manage subscription                                                       | `{ url }` of Stripe's Customer Portal                                           |
 
 ## The table
 
@@ -115,7 +157,7 @@ One DynamoDB table, key `pk`:
 | `LICENSE#SS-XXXX-XXXX-XXXX-XXXX` | `status` (`pending` until paid), `validUntil`, `cancelAtPeriodEnd`, `subscriptionId`, `stripeCustomerId`, `lastEventAt`, `machineCount` |
 | `SUB#sub_…`                      | `licenseKey` — finds the license from a Stripe event                                                                                    |
 | `USE#<key>#<device id>`          | `firstSeen`, `lastSeen`, `exports`: one row per computer a key exported from; `ci: true` when the "computer" is a repository's CI runs  |
-| `FREE#<device id>`               | `count`: the computer's free videos used, in all                                                                                        |
+| `FREE#<device id>`               | `count`: the computer's free videos used, in all. From the old free plan; the new one checks the events table (telemetry.md, section 4) |
 
 A license is good while its status is `active`, `trialing` or
 `past_due` and the paid period hasn't ended more than 3 days ago. The 3
@@ -198,13 +240,14 @@ and asks for no further proof.
       └─ good license ──► the export runs
 ```
 
-| What                | Outside CI                | In CI                                      |
-| ------------------- | ------------------------- | ------------------------------------------ |
-| Exports that ask    | `video`, `video-43`       | `video`, `video-43`                        |
-| Free videos         | 2 per computer            | none                                       |
-| The key             | saved in `settings.json`  | `SHOWCASE_STUDIO_LICENSE_KEY`, never saved |
-| The device          | a hash of the hardware ID | a hash of the repository                   |
-| Service unreachable | 7 days on a good license  | no export                                  |
+| What                | Outside CI                                                       | In CI                                      |
+| ------------------- | ---------------------------------------------------------------- | ------------------------------------------ |
+| Exports that ask    | `video`, `video-43`                                              | `video`, `video-43`                        |
+| Free videos         | unlimited, sharing data                                          | none                                       |
+| Data sent           | template data, diagnostics (free); diagnostics only (subscribed) | nothing                                    |
+| The key             | saved in `settings.json`                                         | `SHOWCASE_STUDIO_LICENSE_KEY`, never saved |
+| The device          | a hash of the hardware ID                                        | a hash of the repository                   |
+| Service unreachable | 7 days on a good license                                         | no export                                  |
 
 **Which subscription:** CI should use a subscription of its own, not
 a person's: for now, one per organization, covering all of its
@@ -261,6 +304,11 @@ aws dynamodb scan --profile siteforward --region us-east-1 --table-name <the Lic
 
 ## The studio
 
+Some of this table, and the `free` and `offlineUsed` fields below,
+describe the old free plan's counter (2 videos per computer). The
+telemetry work replaces them; telemetry.md, "What changes, by place",
+lists where.
+
 | Where                       | What                                                                                                                                                                                                     |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `server/license.mjs`        | the computer's ID, the key in `settings.json`, the check before a full-quality video, the offline rule, the checkout and its waiting, and the CI rules                                                   |
@@ -295,12 +343,10 @@ is refused rather than writing over it. Changes to the `license` section
 are merged into what that same save read, so a failed read earlier can't
 drop the key.
 
-**Offline:** a good license works for **7 days** after its last check.
-Without one, the free videos left as last known can still be used, and
-are counted locally until the service is back.
-
-**When a free video is used:** as the export starts, in one atomic step
-on the server. A cancelled or failed export still uses one.
+**Offline:** a good license works for **7 days** after its last check
+(`OFFLINE_DAYS`). On the free plan, full-quality videos work offline
+while the outbox was last emptied less than 7 days ago (see "The free
+plan").
 
 **Which service:** `LICENSE_URL` in `server/license.mjs` — dev for now.
 `licenseUrl` in `settings.json` or `LICENSE_URL` in the environment

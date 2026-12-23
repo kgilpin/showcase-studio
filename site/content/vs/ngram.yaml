@@ -94,13 +94,13 @@ table:
       us: $9.50 a month
     - label: Video quality
       them: 720p at $29, 1080p at $59, 4K at $299
-      us: 1080×1920 and 1440×1080, in the trial too
+      us: 1080×1920 and 1440×1080, on the free plan too
     - label: How much video
       them: 300, 1,000 or 5,000 seconds a month, then more credits
       us: No limit
     - label: Free
       them: One video a month, up to 60 seconds, 720p, with a watermark and no download
-      us: Two full-quality videos on each computer, no watermark, and unlimited drafts
+      us: Unlimited full-quality videos, no watermark, in return for sharing your prompts and template changes
     - label: Where you start
       them: A web address, a screen recording or a document
       us: Any of those, plus your code repo, in Claude Code
@@ -160,5 +160,5 @@ questions:
       made on your computer, by your own Claude Code.
   - q: What does it cost to redo a video?
     a: >-
-      Nothing. Drafts are always free, and the subscription has no limit
-      on full-quality videos. See <a href="/pricing">Pricing</a>.
+      Nothing. Drafts and full-quality videos are unlimited, on the free
+      plan and the subscription. See <a href="/pricing">Pricing</a>.

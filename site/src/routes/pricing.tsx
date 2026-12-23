@@ -8,9 +8,9 @@ import { CHECKOUT_URL } from "../license-service";
 import { appData, jsonLd } from "../structured-data";
 
 /* The words are in content/pricing.yaml. Every line after the first is
- * the same on both plans: the trial has everything, and only the number of
- * full-quality exports differs (the license service's /export,
- * cdk/lambda-license/license-core.mjs). */
+ * the same on both plans: the free plan has everything, and the two differ
+ * only in what they share (docs/telemetry.md, "Who sends what") and in CI
+ * (docs/licensing.md). */
 export const Route = createFileRoute("/pricing")({
   head: () => ({ ...pageHead("/pricing", PRICING.head), scripts: [jsonLd(appData())] }),
   component: Pricing,
@@ -32,6 +32,7 @@ function Pricing() {
             name={trial.name}
             price={trial.price}
             first={trial.first}
+            sharing={trial.sharing}
             action={
               <a className="button" href="/download">
                 {trial.button}
@@ -48,6 +49,7 @@ function Pricing() {
               </>
             }
             first={subscription.first}
+            sharing={subscription.sharing}
             action={
               <>
                 {/* A plain form post: the license service makes the license
@@ -82,18 +84,21 @@ function Pricing() {
   );
 }
 
-/* One plan's card. The two cards share rows (name, price, list, action),
- * so they line up whatever their text: see .plans in styles.css. */
+/* One plan's card. The two cards share rows (name, price, list, data
+ * sharing, action), so they line up whatever their text: see .plans in
+ * styles.css. */
 function Plan({
   name,
   price,
   first,
+  sharing,
   action,
   featured,
 }: {
   name: ReactNode;
   price: ReactNode;
   first: string;
+  sharing: string;
   action: ReactNode;
   featured?: boolean;
 }) {
@@ -111,6 +116,12 @@ function Plan({
           </li>
         ))}
       </ul>
+      <div className="plan-sharing">
+        <h3>{PRICING.sharing_label}</h3>
+        <p>
+          <Markup text={sharing} />
+        </p>
+      </div>
       <div className="plan-action">{action}</div>
     </div>
   );

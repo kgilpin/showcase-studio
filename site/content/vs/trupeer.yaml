@@ -90,7 +90,7 @@ table:
       us: No limit
     - label: Free
       them: A 10-day trial with 1,000 credits, recordings up to 5 minutes, with a watermark
-      us: Two full-quality videos on each computer, no watermark, and unlimited drafts
+      us: Unlimited full-quality videos, no watermark, in return for sharing your prompts and template changes
     - label: Where you start
       them: A recording from its browser extension, an upload, or slides and documents
       us: Your screenshots and recordings, a web page or a document, plus your code repo, in Claude Code
@@ -142,6 +142,6 @@ questions:
       whole video, on your computer.
   - q: What does it cost to redo a video?
     a: >-
-      Nothing. Drafts are always free, and the subscription has no limit
-      on full-quality videos. With Trupeer, re-exporting a video is free,
+      Nothing. Drafts and full-quality videos are unlimited, on the free
+      plan and the subscription. With Trupeer, re-exporting a video is free,
       but each new take uses credits. See <a href="/pricing">Pricing</a>.

@@ -86,13 +86,13 @@ table:
       us: $9.50 a month
     - label: Video quality
       them: 1080p free, 2K on Solo, 4K on Business
-      us: 1080×1920 and 1440×1080, in the trial too
+      us: 1080×1920 and 1440×1080, on the free plan too
     - label: How much video
       them: 15 minutes a month on Solo, 30 on Business, then exports pause until next month
       us: No limit
     - label: Free
       them: 10 minutes of video a month and 1,000 AI credits once, up to 1080p, with a watermark
-      us: Two full-quality videos on each computer, no watermark, and unlimited drafts
+      us: Unlimited full-quality videos, no watermark, in return for sharing your prompts and template changes
     - label: Where you start
       them: A recording from its browser extension, an upload, slides, a document or a chat prompt. Its agent that records your product for you is on Enterprise only
       us: Your screenshots and recordings, a web page or a document, plus your code repo, in Claude Code
@@ -151,5 +151,5 @@ questions:
       works, not just what the screen shows.
   - q: What does it cost to redo a video?
     a: >-
-      Nothing. Drafts are always free, and the subscription has no limit
-      on full-quality videos. See <a href="/pricing">Pricing</a>.
+      Nothing. Drafts and full-quality videos are unlimited, on the free
+      plan and the subscription. See <a href="/pricing">Pricing</a>.

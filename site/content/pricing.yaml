@@ -1,34 +1,47 @@
-# The Pricing page: the trial and the subscription side by side, then
-# questions about the subscription (keep those here, not in the FAQ). The
-# inline tags allowed in text are listed at the top of shared.yaml. The
-# Subscribe button and the Stripe link are wired in src/license-service.ts.
+# The Pricing page: the free plan and the subscription side by side, then
+# questions about the plans (keep those here, not in the FAQ). The inline
+# tags allowed in text are listed at the top of shared.yaml. The Subscribe
+# button and the Stripe link are wired in src/license-service.ts. What
+# each plan shares is docs/telemetry.md, "Who sends what" and section 5;
+# the Privacy page (content/privacy.yaml) says it in full.
 
 head:
   title: Pricing
   description: >-
-    Free to try: two full-quality video exports on each computer, and drafts
-    are always free. Then $9.50/month for unlimited full-quality videos.
+    Free, with unlimited full-quality videos, in return for sharing your
+    prompts and how you change the templates. Or $9.50/month to keep your
+    work private.
 
 title: Pricing
-lede: Try everything for free. Subscribe to export and publish unlimited full-quality videos.
+lede: >-
+  Free, with unlimited videos, in return for helping us improve the
+  templates. Subscribe to keep your work private.
 
-# The two cards. Each lists its first line, then everything in included.
+# The two cards. Each lists its first line, then everything in included,
+# then what it shares (the Data sharing row).
 plans:
   trial:
-    name: Trial
-    price: Free
-    first: <strong>Two full-quality video exports</strong> on each computer (not in CI)
+    name: Free plan
+    price: $0
+    first: <strong>Unlimited video exports</strong> on your own computers (not in CI)
+    sharing: >-
+      Your prompts while you work on a showcase, how you changed its
+      template, templates you write, and diagnostics.
+      <a href="/privacy">What's sent</a>
     button: Download
   subscription:
     name: Subscription
     price: $9.50
     per: / month
-    first: <strong>Unlimited video exports</strong>
+    first: <strong>Unlimited video exports</strong>, in CI too
+    sharing: Diagnostics only, and you can turn them off
     button: Subscribe
     note: Or subscribe from within the app
 
-# The same on both plans: the trial has everything, and only the number of
-# full-quality exports differs.
+# The label of the Data sharing row, the same on both cards.
+sharing_label: Data sharing
+
+# The same on both plans: the two differ only in what they share, and in CI.
 included:
   - <strong>Unlimited drafts</strong> to check your work
   - App Store screenshots and script export
@@ -40,11 +53,28 @@ included:
 
 questions_title: Questions
 questions:
-  - q: What counts as a full-quality video?
+  - q: What does the free plan share?
     a: >-
-      The 1080×1920 video for short-form video (TikTok, Reels, YouTube
-      Shorts), and the 4:3 YouTube export. Drafts, App Store screenshots and
-      the script never count.
+      While you work on a showcase with Claude, your prompts to Claude, how
+      you changed the showcase from its template, and any templates you
+      write. Secrets and personal details are removed first. Also
+      diagnostics: errors, failed exports and which features you use. We
+      use it to make the templates and the app better. We never sell it or
+      use it to train AI models. The <a href="/privacy">Privacy</a> page
+      has the details.
+
+  - q: Why subscribe, if the free plan has unlimited videos?
+    a: >-
+      To keep your work private. A subscriber's prompts and showcases are
+      never sent, and anything your computers shared on the free plan is
+      deleted when you subscribe. Subscribers can turn diagnostics off
+      too. And full-quality videos in CI need a subscription.
+
+  - q: Can I use the free plan offline?
+    a: >-
+      Yes. What it shares waits on your computer and goes when you're back
+      online. After 7 days without going online, full-quality videos wait
+      until the studio connects once. Drafts always work.
 
   - q: Why is it cheaper than online video services?
     a: >-
@@ -73,7 +103,7 @@ questions:
       Yes. Drafts, screenshots and the script are free in CI, so you can try
       it there without a subscription. Full-quality videos in CI need a
       license key, saved as a secret named
-      <code>SHOWCASE_STUDIO_LICENSE_KEY</code>.
+      <code>SHOWCASE_STUDIO_LICENSE_KEY</code>. CI never shares anything.
 
   - q: Which subscription should CI use?
     a: >-
