@@ -3,6 +3,7 @@ import {
   clearPageError,
   currentPageError,
   mayShowErrorDetails,
+  onPageError,
   pageErrorField,
   pageLoadFailureMessage,
   recordPageError,
@@ -38,6 +39,22 @@ describe("the page error store", () => {
       globalThis as Record<symbol, { current: { message: string } | null } | undefined>
     )[Symbol.for("showcase-studio.page-error")];
     expect(store?.current?.message).toBe("shared");
+  });
+});
+
+describe("onPageError", () => {
+  it("tells each listener about a failed render until it stops", () => {
+    const heard: string[] = [];
+    const stop = onPageError((pageError) => heard.push(`${pageError.path} ${pageError.message}`));
+    const stopThrowing = onPageError(() => {
+      throw new Error("a listener's own trouble");
+    });
+    recordPageError(new Error("boom"), { path: "/showcase/demo" });
+    stop();
+    stopThrowing();
+    recordPageError(new Error("later"), { path: "/" });
+    expect(heard).toEqual(["/showcase/demo boom"]);
+    expect(currentPageError()?.message).toBe("later");
   });
 });
 

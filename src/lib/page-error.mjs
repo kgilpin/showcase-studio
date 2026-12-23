@@ -11,6 +11,7 @@
  *                                        │
  *   studio_info / studio_start ◄── currentPageError()
  *   validate / screenshot_slide / screenshot_frame ◄── pageLoadFailureMessage()
+ *   the studio's diagnostics (an "error" event) ◄── onPageError()
  *
  * A later page that renders clears it (clearPageError), so an old error
  * doesn't linger. The error page shows the error under Details only
@@ -23,6 +24,7 @@ const STACK_LINES = 8;
 
 function store() {
   globalThis[KEY] ??= { current: null, studios: 0 };
+  globalThis[KEY].listeners ??= new Set();
   return globalThis[KEY];
 }
 
@@ -54,7 +56,22 @@ export function summarizeError(error) {
 export function recordPageError(error, { path = "", at = new Date() } = {}) {
   const pageError = { ...summarizeError(error), path, at: new Date(at).toISOString() };
   store().current = pageError;
+  for (const listener of store().listeners) {
+    try {
+      listener(pageError);
+    } catch {
+      /* A listener's trouble mustn't hide the page's own error. */
+    }
+  }
   return pageError;
+}
+
+/** Calls `listener(pageError)` each time a page fails to render: the
+ *  studio server records it as a diagnostic. Returns a function that
+ *  stops it. */
+export function onPageError(listener) {
+  store().listeners.add(listener);
+  return () => store().listeners.delete(listener);
 }
 
 /** Forgets the current page error: a page rendered fine since. */
