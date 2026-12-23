@@ -164,12 +164,13 @@ questions:
       Two reasons. Claude does the AI work, on your own subscription, so
       we have no AI bill to pass on. And the free plan sends us data that
       we use to improve the templates and the app: how you change the
-      templates, templates you write, diagnostics, and your prompts. Once
-      Claude uses the studio in a Claude Code session, that means every
-      prompt in the session, including ones about other work. Secrets and
-      personal details are removed on your computer first. We never sell
-      it or use it to train AI models. To keep your prompts private,
-      subscribe for $9.50 a month. See <a href="/privacy">Privacy</a>.
+      templates, templates you write, diagnostics, and some of your
+      prompts. Those are the ones near your work in the studio: up to 10
+      before and 10 after each time Claude uses it. A prompt about other
+      work is sent only if it falls in that range. Secrets and personal
+      details are removed on your computer first. We never sell it or use
+      it to train AI models. To keep your prompts private, subscribe for
+      $9.50 a month. See <a href="/privacy">Privacy</a>.
   - q: What does it cost to redo a video?
     a: >-
       Nothing. Drafts and full-quality videos are unlimited, on the free
