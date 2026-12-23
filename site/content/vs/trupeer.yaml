@@ -14,8 +14,7 @@ head:
   description: >-
     Trupeer makes product videos with its own AI and charges credits for
     every minute. Showcase Studio uses the Claude subscription you
-    already have. It's free, with unlimited videos, or $9.50 a month to
-    keep your prompts private.
+    already have. It's free, with no limit on videos.
 
 name: Trupeer
 checked: 2026-12-13
@@ -39,7 +38,7 @@ cards:
     name: Showcase Studio
     price: $0
     per: / month
-    buys: for <strong>unlimited</strong> full-quality video. Or $9.50 a month to keep your prompts private
+    buys: for <strong>unlimited</strong> full-quality video
 
 why:
   title: One AI bill, not two
@@ -66,7 +65,7 @@ why:
       title: With Showcase Studio
       lines:
         - [Claude subscription, already paid]
-        - [Showcase Studio, $0 or $9.50 / mo]
+        - [Showcase Studio, $0 / mo]
         - [First cut, $0]
         - [New take, $0]
         - [More credits, none needed]
@@ -85,13 +84,13 @@ table:
       us: Your Claude Code subscription
     - label: Price
       them: Pro $49 and Scale $249 a month, or $40 and $199 a month paid yearly
-      us: $0, or $9.50 a month to keep your prompts private
+      us: Free. An optional <a href="/pricing">subscription</a> is $9.50 a month
     - label: How much video
       them: 2,000 credits a month on Pro (about 20 minutes), 10,000 on Scale, then $4 per 100 credits
       us: No limit
     - label: Free
       them: A 10-day trial with 1,000 credits, recordings up to 5 minutes, with a watermark
-      us: Unlimited full-quality videos, no watermark, in return for sharing your prompts and template changes
+      us: Unlimited full-quality videos, no watermark, and unlimited drafts
     - label: Where you start
       them: A recording from its browser extension, an upload, or slides and documents
       us: Your screenshots and recordings, a web page or a document, plus your code repo, in Claude Code
@@ -109,7 +108,7 @@ table:
       us: 9:16 for TikTok, Reels and Shorts, 4:3 for YouTube, and App Store screenshots, from the same scenes
     - label: Your files
       them: Uploaded to Trupeer
-      us: Stay on your computer. The free plan sends us your prompts, template changes, templates you write and diagnostics. A subscription sends only diagnostics, and you can turn them off
+      us: Your repo, pictures, recordings and videos stay on your computer
 
 choose:
   us:
@@ -120,6 +119,7 @@ choose:
       - You post short videos on TikTok, Reels or Shorts, or need App Store screenshots.
       - You want to be in the video yourself, not an avatar.
       - You want your videos in git, next to the code, and updated when the app changes.
+      - You want templates that get better as people use them.
   them:
     title: Choose Trupeer if
     items:
@@ -141,18 +141,18 @@ questions:
       knowledge base and answer questions from it. Claude can't make or
       edit a video through it. With Showcase Studio, Claude makes the
       whole video, on your computer.
-  - q: Why is Showcase Studio free?
+  - q: Do the templates get better over time?
     a: >-
-      Two reasons. Claude does the AI work, on your own subscription, so
-      we have no AI bill to pass on. And the free plan sends us data that
-      we use to improve the templates and the app: how you change the
-      templates, templates you write, diagnostics, and some of your
-      prompts. Those are the ones near your work in the studio: up to 10
-      before and 10 after each time Claude uses it. A prompt about other
-      work is sent only if it falls in that range. Secrets and personal
-      details are removed on your computer first. We never sell it or use
-      it to train AI models. To keep your prompts private, subscribe for
-      $9.50 a month. See <a href="/privacy">Privacy</a>.
+      Yes, and your work helps. Each fix you ask Claude for shows where a
+      template fell short. When the same fix shows up across many
+      showcases, we build it into the template, so the next video, yours
+      included, starts closer to done. That's also why the free plan can
+      be unlimited: it shares what the templates learn from. That is how
+      you change them, templates you write, the prompts around your work
+      in the studio, and diagnostics, with secrets and personal details
+      removed first. We never sell it or use it to train AI models. The
+      <a href="/privacy">Privacy</a> page has the details.
+      Subscribers' work isn't shared.
   - q: What does it cost to redo a video?
     a: >-
       Nothing. Drafts and full-quality videos are unlimited, on the free

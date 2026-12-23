@@ -13,8 +13,7 @@ head:
   description: >-
     CapCut Pro runs its own AI and bills it in monthly AI credits.
     Showcase Studio uses the Claude subscription you already have. It's
-    free, with unlimited videos, or $9.50 a month to keep your prompts
-    private.
+    free, with no limit on videos.
 
 name: CapCut
 checked: 2026-12-13
@@ -39,7 +38,7 @@ cards:
     name: Showcase Studio
     price: $0
     per: / month
-    buys: for <strong>unlimited</strong> full-quality video. Or $9.50 a month to keep your prompts private
+    buys: for <strong>unlimited</strong> full-quality video
 
 why:
   title: One AI bill, not two
@@ -66,7 +65,7 @@ why:
       title: With Showcase Studio
       lines:
         - [Claude subscription, already paid]
-        - [Showcase Studio, $0 or $9.50 / mo]
+        - [Showcase Studio, $0 / mo]
         - [AI credits, none needed]
         - [New scene, $0]
         - [Redo, $0]
@@ -85,13 +84,13 @@ table:
       us: Your Claude Code subscription
     - label: Price
       them: Pro $19.99 a month or $179.99 a year, Ultra $79 a month. Prices vary by region
-      us: $0, or $9.50 a month to keep your prompts private
+      us: Free. An optional <a href="/pricing">subscription</a> is $9.50 a month
     - label: How much AI
       them: 1,200 AI credits a month on Pro, 8,645 on Ultra, then buy more
       us: No limit beyond your Claude plan
     - label: Free
       them: Basic editing tools and free templates, and a 7-day trial of Pro
-      us: Unlimited full-quality videos, no watermark, in return for sharing your prompts and template changes
+      us: Unlimited full-quality videos, no watermark, and unlimited drafts
     - label: Where you start
       them: Your own clips, a template, or a script or photo for its AI video generator
       us: Your screenshots and recordings, a web page or a document, plus your code repo, in Claude Code
@@ -112,7 +111,7 @@ table:
       us: 9:16 for TikTok, Reels and Shorts, 4:3 for YouTube, and App Store screenshots, from the same scenes
     - label: Your files
       them: In your CapCut account, synced across your devices
-      us: Stay on your computer. The free plan sends us your prompts, template changes, templates you write and diagnostics. A subscription sends only diagnostics, and you can turn them off
+      us: Your repo, pictures, recordings and videos stay on your computer
 
 choose:
   us:
@@ -123,6 +122,7 @@ choose:
       - You want the video made from your app, not cut by hand.
       - You need App Store screenshots from the same scenes.
       - You want your videos in git, next to the code, and updated when the app changes.
+      - You want templates that get better as people use them.
   them:
     title: Choose CapCut if
     items:
@@ -149,18 +149,18 @@ questions:
       Not that we could find. CapCut has a plugin for ChatGPT, in the US
       only, and no Claude connector on its site. With Showcase Studio,
       Claude makes the whole video.
-  - q: Why is Showcase Studio free?
+  - q: Do the templates get better over time?
     a: >-
-      Two reasons. Claude does the AI work, on your own subscription, so
-      we have no AI bill to pass on. And the free plan sends us data that
-      we use to improve the templates and the app: how you change the
-      templates, templates you write, diagnostics, and some of your
-      prompts. Those are the ones near your work in the studio: up to 10
-      before and 10 after each time Claude uses it. A prompt about other
-      work is sent only if it falls in that range. Secrets and personal
-      details are removed on your computer first. We never sell it or use
-      it to train AI models. To keep your prompts private, subscribe for
-      $9.50 a month. See <a href="/privacy">Privacy</a>.
+      Yes, and your work helps. Each fix you ask Claude for shows where a
+      template fell short. When the same fix shows up across many
+      showcases, we build it into the template, so the next video, yours
+      included, starts closer to done. That's also why the free plan can
+      be unlimited: it shares what the templates learn from. That is how
+      you change them, templates you write, the prompts around your work
+      in the studio, and diagnostics, with secrets and personal details
+      removed first. We never sell it or use it to train AI models. The
+      <a href="/privacy">Privacy</a> page has the details.
+      Subscribers' work isn't shared.
   - q: What does it cost to redo a video?
     a: >-
       Nothing. Drafts and full-quality videos are unlimited, on the free

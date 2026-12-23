@@ -28,8 +28,15 @@ There are two plans, and they make the same videos:
 - **$9.50 a month:** the same, with prompts and template data kept
   private, and full-quality videos in CI.
 
-Lead with $0. Say what the free plan sends right beside it: a developer
-who finds out later will feel misled.
+Lead with $0, with nothing attached to the price. Don't set it against
+privacy ("or $9.50 to keep your prompts private"): that raises a worry
+where the reader is only comparing prices.
+
+Present the sharing as what it is, a feature: the templates learn from
+the fixes people ask for, so every video starts closer to done. Say it
+lower on the page, with what is shared and a link to Privacy in the same
+place. Don't say the app learns "by itself": we read the patterns and
+change the templates.
 
 ```
 ngram and similar                         Showcase Studio
@@ -56,14 +63,14 @@ Updating    one video at a time, in their editor  Claude, across every video in 
 Voice       AI voices and avatars                 you (teleprompter), or Polly
 Shape       16:9 demo first                       9:16 short first, plus 4:3
 AI          theirs, billed to you as credits      your Claude subscription
-Pays        credits per second of video           $0, or $9.50/month for privacy; unlimited
+Pays        credits per second of video           free, unlimited; $9.50/month optional
 ```
 
 ## One-line position
 
 > Showcase Studio makes product videos with the Claude subscription you
 > already have. No second AI bill, no credits, no per-second meter. The
-> studio is free, or $9.50 a month to keep your prompts private.
+> studio is free, and its templates get better as people use them.
 
 ## Prices side by side
 
@@ -73,7 +80,7 @@ Pays        credits per second of video           $0, or $9.50/month for privacy
 | ngram Basic       | $29           | 300 s of video a month, **720p**                                         |
 | ngram Premium     | $59           | 1,000 s a month (about 16 minutes), 1080p, 1 custom voice and avatar     |
 | ngram Ultimate    | $299          | 5,000 s a month, 4K, up to 5 seats                                       |
-| Showcase Free     | $0            | Unlimited full-quality exports, no watermark; shares prompts and template changes |
+| Showcase Free     | $0            | Unlimited full-quality exports, no watermark; the templates learn from it |
 | Showcase Studio   | $9.50         | The same exports (1080×1920 and 1440×1080), prompts kept private, and CI |
 
 ngram's annual billing is 20% less. Extra ngram credits cost $10–$40 per
@@ -97,7 +104,7 @@ What the numbers mean for the buyer:
   45-second videos is 450 seconds, more than ngram Basic's whole month.
 - **The free tier is real.** ngram's free plan can't download the file,
   and it stamps a watermark. Ours exports any number of finished
-  videos, with no watermark. It costs prompts instead of money, so say so.
+  videos, with no watermark.
 
 ## Where we win
 
@@ -168,6 +175,11 @@ What the numbers mean for the buyer:
    to people with many videos (a video per feature, or videos rebuilt
    every release), less to someone with two.
 
+10. **The templates learn.** Each fix a user asks for shows where a
+    template fell short. When the same fix shows up across many
+    showcases, it goes into the template, and everyone's next video
+    starts with it done.
+
 ## Where they win (don't fight here)
 
 Be straight about these. Claiming parity would be checked and lost.
@@ -214,7 +226,9 @@ ngram?":
 - "You already pay for Claude. Use it to make your videos, instead of
   paying another AI bill."
 - "Online video tools charge by the second. Showcase Studio is free,
-  with no limit." (Say what the free plan shares close by.)
+  with no limit."
+- "Every fix teaches the templates, so the next video starts closer to
+  done."
 - "Your video lives in your repo, so it changes when your app does."
 - "Learn a better way to open a video. Every video gets one."
 - "It reads your code, not your landing page."
