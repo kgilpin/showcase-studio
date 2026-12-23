@@ -82,6 +82,7 @@ export async function startAppStudio({
   version,
   renderer,
   log,
+  mode,
 }) {
   const appPort = await startBuiltApp();
   const created = createStudio({
@@ -92,6 +93,7 @@ export async function startAppStudio({
     renderer,
     features,
     log,
+    mode,
   });
   const front = http.createServer(
     (req, res) => void created.handle(req, res, () => proxyToBuiltApp(appPort, req, res)),

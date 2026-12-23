@@ -133,6 +133,7 @@ import {
 } from "./library-config.mjs";
 import { loadSettings, saveSettings } from "./settings.mjs";
 import { telemetryActions } from "./telemetry/page-actions.mjs";
+import { createStudioTelemetry } from "./telemetry/studio-telemetry.mjs";
 import { airDrop, canAirDrop } from "./airdrop.mjs";
 import { copyToClipboard, createShare, openInBrowser } from "./share.mjs";
 import { createLicense, LicenseRequired } from "./license.mjs";
@@ -318,8 +319,12 @@ function locateReferences(text, found) {
  *   sendToPhone   opens the AirDrop window for a file (a Mac only)
  *   settings      { load, save } — the persisted settings
  *   licensing     makes the license client (server/license.mjs) from
- *                 { settings, openUrl, onChange }; tests pass a fake, so
- *                 nothing reaches the license service
+ *                 { settings, openUrl, onChange, telemetry }; tests pass a
+ *                 fake, so nothing reaches the license service
+ *   mode          desktop, plugin, browser or linux, for telemetry's
+ *                 studio_started event
+ *   telemetry     makes the outbox's sender and the diagnostic events
+ *                 (server/telemetry/studio-telemetry.mjs)
  *   commitDelayMs how long a showcase must stay unchanged before the
  *                 studio commits its own writes (server/showcase-history.mjs)
  *   outsideCommitDelayMs
@@ -374,6 +379,10 @@ export function createStudio({
   sendToPhone = canAirDrop() ? airDrop : null,
   settings = { load: loadSettings, save: saveSettings },
   licensing = createLicense,
+  /* Telemetry (server/telemetry/studio-telemetry.mjs): how this studio
+   * runs, for studio_started (desktop, plugin, browser or linux). */
+  mode = "browser",
+  telemetry: makeTelemetry = createStudioTelemetry,
   log = (message) => console.log(message),
   commitDelayMs = 5000,
   outsideCommitDelayMs = 30_000,
@@ -685,10 +694,22 @@ add notes specific to this library below, and the studio won't touch them.
 
   /* Every change to what the page should show — a check, a checkout
    * paid, a free video used — goes to every page as the "license" event. */
-  const license = licensing({
+  /* The outbox's sender and the diagnostic events. It names this
+   * computer as the license does, and the license sends the outbox
+   * before a free full-quality export. */
+  let license;
+  const studioTelemetry = makeTelemetry({
+    settings,
+    appVersion: version,
+    mode,
+    device: () => license.device(),
+    log,
+  });
+  license = licensing({
     settings,
     openUrl,
     onChange: (status) => emit("license", status),
+    telemetry: studioTelemetry.sender,
   });
 
   /** Where a showcase's exports go: the library's own export_dir when its
@@ -697,12 +718,14 @@ add notes specific to this library below, and the studio won't touch them.
     return path.join(libraryExportDir(showcasesDir) ?? exportDir, showcaseId);
   }
 
-  async function recordedExport(kind, showcaseId, { onProgress, signal, by, jobId } = {}) {
-    /* Full-quality videos need a license or a free export; the page asks
-     * first, so this refusal is what Claude's export tool (and --export)
-     * meet. */
-    const verdict = await license.beforeExport(kind);
-    if (!verdict.allowed) throw new LicenseRequired(verdict.message);
+  async function recordedExport(kind, showcaseId, { onProgress, signal, by, jobId, report } = {}) {
+    /* Full-quality videos need a license or the free plan's sharing; the
+     * page asks first, so this refusal is what Claude's export tool (and
+     * --export) meet. A free export says whether what it shared went now
+     * or waits for the studio to be online. */
+    const verdict = await license.beforeExport(kind, showcaseId);
+    if (!verdict.allowed) throw new LicenseRequired(verdict.message, verdict.code);
+    if (verdict.sharing) report?.({ sharing: verdict.sharing });
     /* Stale clips or a stale voiceover would render into the video:
      * build first, and wait (server/auto-build.mjs). */
     await autoBuild.ensureBuilt(showcaseId, {
@@ -774,6 +797,7 @@ add notes specific to this library below, and the studio won't touch them.
   const exportJobs = createExportJobs(recordedExport, {
     onChange: (status) => {
       emit("export", status);
+      studioTelemetry.exportChanged(status);
       actions.job(status, {
         kind: "export",
         label: exportLabel(status.kind),
@@ -836,6 +860,7 @@ add notes specific to this library below, and the studio won't touch them.
     {
       onChange: (status) => {
         emit("build", status);
+        studioTelemetry.buildChanged(status);
         const again = (force) => () =>
           buildJobs.start(status.kind, status.showcaseId, {
             force,
@@ -1001,6 +1026,7 @@ add notes specific to this library below, and the studio won't touch them.
     openUrl,
     copyText,
     reveal,
+    onTool: (name) => studioTelemetry.featureUsed(`tool:${name}`),
   };
   const mcp = createMcpHandler({ version, context: mcpContext });
 
@@ -1391,6 +1417,11 @@ add notes specific to this library below, and the studio won't touch them.
     /* Data sharing in the settings, and "See what's sent"
      * (server/telemetry/page-actions.mjs, docs/telemetry.md). */
     ...telemetryActions({ settings }),
+    /* An error the page met (src/lib/page-error.mjs), as a diagnostic. */
+    "telemetry-error": ({ code, message } = {}) => {
+      studioTelemetry.error("page", { code, message });
+      return { ok: true };
+    },
     "scene-edit": (body) => {
       const result = applySceneEditToFolder(showcasesDir, body, { beforeWrite: recordSelfWrite });
       if (result.ok) {
@@ -1727,8 +1758,10 @@ add notes specific to this library below, and the studio won't touch them.
         sendJson(res, 404, { ok: false, error: `No studio action "${action}"` });
         return;
       }
+      studioTelemetry.featureUsed(`page:${action}`);
       sendJson(res, 200, await ACTIONS[action](await readJson(req)));
     } catch (error) {
+      studioTelemetry.error("studio-server", error);
       if (!res.headersSent) {
         sendJson(res, 500, { ok: false, error: String(error?.message ?? error) });
       } else {
@@ -1739,6 +1772,7 @@ add notes specific to this library below, and the studio won't touch them.
 
   scaffold();
   watchLibrary();
+  studioTelemetry.start();
 
   return {
     handle,
@@ -1766,6 +1800,7 @@ add notes specific to this library below, and the studio won't touch them.
       unregisterStudio();
       transcribeJobs.close();
       license.close();
+      await studioTelemetry.close();
       await claiming;
       release();
       if (watcher) {
