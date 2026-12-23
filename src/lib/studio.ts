@@ -733,6 +733,33 @@ function createLicensing(): StudioLicensing {
   };
 }
 
+/* ---------- data sharing (docs/telemetry.md, section 5) ---------- */
+
+/** What is shared now: the plan's policy, and a subscriber's own switch. */
+export type StudioDataSharing = {
+  policy: { templates: boolean; diagnostics: boolean };
+  subscriber: boolean;
+  diagnostics: boolean;
+};
+
+/** One event, as the "See what's sent" page lists it. */
+export type StudioTelemetryEvent = {
+  id: string;
+  at: string;
+  type: string;
+  data: Record<string, unknown>;
+} & Record<string, unknown>;
+
+export const dataSharing = {
+  settings: () => post<Done & Partial<StudioDataSharing>>("telemetry-settings"),
+  setDiagnostics: (on: boolean) =>
+    post<Done & { diagnostics?: boolean }>("telemetry-diagnostics", { on }),
+  sent: () =>
+    post<Done & { days?: number; waiting?: StudioTelemetryEvent[]; sent?: StudioTelemetryEvent[] }>(
+      "telemetry-sent",
+    ),
+};
+
 /** The license as last heard; null before the first answer and on a
  *  plain web build. */
 export function useLicense(): StudioLicense | null {

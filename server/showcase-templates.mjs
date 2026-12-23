@@ -5,6 +5,11 @@
  * A template is one YAML file holding settings and guidance together:
  *
  *   name: Feature explainer          what the user picks from
+ *   version: 3                       a whole number, raised by one on
+ *                                    every change to a shipped template,
+ *                                    so telemetry can compare versions
+ *                                    (docs/telemetry.md); a library's
+ *                                    own may leave it out
  *   description: One line.           what it is for, in the list
  *   meta:                            copied into the new showcase's meta
  *     targetMs: 45000                  (only the keys in TEMPLATE_META;
@@ -144,6 +149,12 @@ function readTemplate(file, id, source) {
   if (typeof raw.name !== "string" || !raw.name.trim()) {
     return { problem: `${where}: needs a name` };
   }
+  if (raw.version !== undefined && !(Number.isInteger(raw.version) && raw.version > 0)) {
+    return { problem: `${where}: version must be a whole number, 1 or more` };
+  }
+  if (source === "studio" && raw.version === undefined) {
+    return { problem: `${where}: a shipped template needs a version` };
+  }
   const meta = {};
   for (const [key, value] of Object.entries(raw.meta ?? {})) {
     if (!(key in TEMPLATE_META)) {
@@ -175,6 +186,7 @@ function readTemplate(file, id, source) {
       id,
       source,
       name: raw.name.trim(),
+      ...(raw.version !== undefined ? { version: raw.version } : {}),
       description: typeof raw.description === "string" ? raw.description.trim() : "",
       meta,
       guidance: typeof raw.guidance === "string" ? raw.guidance.trim() : "",

@@ -1,4 +1,5 @@
 name: Code change
+version: 1
 description: One change to the code (a pull request, branch or commit), for the people who need to understand and check its approach, whether or not they read code. The problem, the same case before and after, and how to check it. About 90 seconds.
 
 picker:

@@ -198,7 +198,8 @@ studio ────────────────┴─► append ──�
   server ignores ids it already has, so a retry never makes copies.
 - **The hooks only clean and append.** They never call the network, so
   they never slow Claude down. They read `settings.json` to learn the
-  plan. If they can't tell, they write nothing.
+  plan (`telemetryPolicy` in `server/telemetry/outbox.mjs`). A computer
+  with no settings yet counts as free.
 - **Working out which showcase a prompt was about is not done on the
   computer.** The analysis script does it from the `prompt` and
   `tool_call` events of a session (step 2).
@@ -252,7 +253,7 @@ messages before a diagnostic is written.
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | Known values     | the exact secrets the studio knows: `ELEVENLABS_API_KEY`, the license key, `AWS_*`, values in the library's `.env`                                                     | `[REDACTED:env]`                                       |
 | Known formats    | `AKIA…`, `sk-ant-…`, `sk_live_…`, `ghp_…`, private key blocks, JWTs, `user:pass@` in URLs, `KEY=value` lines                                                           | `[REDACTED:<kind>]`                                    |
-| Random strings   | tokens with no known format, by entropy (`@siteforward/secret-not-secret`, moved to dependencies)                                                                      | `[REDACTED:token]`                                     |
+| Random strings   | tokens with no known format, by entropy (Shannon entropy over 4.5, mixed case and digits)                                                                              | `[REDACTED:token]`                                     |
 | Personal details | emails, phone numbers, `/Users/<name>/` paths, URL query strings, links to the user's own accounts (a YouTube channel or video, a TikTok or Instagram profile or post) | `[REDACTED:email]`, `~/`, `[REDACTED:account-link]`, … |
 | Big pastes       | logs, code, documents                                                                                                                                                  | first ~500 characters, then `[truncated N chars]`      |
 
@@ -316,6 +317,30 @@ LicenseStack
 The telemetry code gets its own Lambda so a bug or a burst of events
 can't touch licensing, which handles money. Each function gets only the
 access it needs.
+
+**How the Lambda gets the shared code.** The license Lambda is uploaded
+as a plain folder (`Code.fromAsset("cdk/lambda-license")`), with no
+bundler. The telemetry Lambda needs the two shared files in
+`src/content/`, so its asset is the repo's top folder with everything
+left out except what it needs:
+
+```ts
+lambda.Code.fromAsset(repoRoot, {
+  exclude: [
+    "**",
+    "!cdk/lambda-telemetry/**",
+    "!src/content/telemetry-rules.mjs",
+    "!src/content/telemetry-clean.mjs",
+    "**/*.test.*",
+  ],
+});
+// handler: "cdk/lambda-telemetry/telemetry.handler"
+```
+
+The imports (`../../src/content/telemetry-rules.mjs`) are the same on a
+computer and in the Lambda, nothing is copied, and no bundler is added.
+The CDK session checks in `cdk synth` that the asset holds only those
+files.
 
 ### The events table
 
@@ -597,6 +622,22 @@ Three problems came only from rebuilding after the fact, and the real
 hooks don't have them: session summaries after a compaction look like
 user prompts, rehearsal runs in scratch libraries reuse showcase ids,
 and rebased commits lose their times.
+
+## The shared contract
+
+Every piece is built against these, which exist before any piece starts:
+
+| File                                | What it fixes                                                                                                                              |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/content/telemetry-rules.mjs`   | every event type, its kind and fields, the outbox and sent forms, `eventProblem()`, size and batch limits, how long each kind is kept      |
+| `src/content/telemetry-clean.mjs`   | `cleanPrompt`, `cleanMessage` (paths cut to file names), `cleanText`, `knownSecretValues`                                                  |
+| `server/telemetry/outbox.mjs`       | where the outbox is, `makeEvent`, `emit` (checks the policy and the event), `readEvents`, `telemetryPolicy`                                |
+| `server/telemetry/page-actions.mjs` | the page's actions: `telemetry-settings`, `telemetry-diagnostics`, `telemetry-sent`; `sent.jsonl`, the record of what the server confirmed |
+| `src/lib/studio.ts` `dataSharing`   | the page's side of those actions                                                                                                           |
+| `server/templates/*.yaml` `version` | a whole number on every shipped template, raised on every change                                                                           |
+
+A change to any of these is a change to the contract: every piece that
+uses it has to agree.
 
 ## What changes, by place
 

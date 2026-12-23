@@ -105,6 +105,30 @@ describe("the shipped templates", () => {
   });
 });
 
+describe("template versions", () => {
+  it("are set on every shipped template, for telemetry to compare", () => {
+    for (const template of listTemplates(library).templates) {
+      expect(Number.isInteger(template.version), template.id).toBe(true);
+    }
+  });
+
+  it("are optional in a library's own template", () => {
+    addLibraryTemplate("mine.yaml", "name: Mine\n");
+    const mine = listTemplates(library).templates.find((t) => t.id === "mine");
+    expect(mine).toBeDefined();
+    expect(mine.version).toBeUndefined();
+  });
+
+  it("are required of a shipped template", () => {
+    const shippedDir = path.join(library, "shipped");
+    mkdirSync(shippedDir);
+    writeFileSync(path.join(shippedDir, "plain.yaml"), "name: Plain\n");
+    expect(listTemplates(null, { shippedDir }).problems).toEqual([
+      "plain.yaml: a shipped template needs a version",
+    ]);
+  });
+});
+
 describe("the pickers", () => {
   it("are filled in on every shipped template, so Claude can tell them apart", () => {
     for (const t of listTemplates(library).templates) {
@@ -178,9 +202,11 @@ describe("a library's own templates", () => {
     addLibraryTemplate("odd-goal.yaml", "name: Odd goal\npicker:\n  goal: entertain\n");
     addLibraryTemplate("odd-picker.yaml", "name: Odd picker\npicker:\n  mood: calm\n");
     addLibraryTemplate("odd-list.yaml", "name: Odd list\npicker:\n  examples: one request\n");
+    addLibraryTemplate("odd-version.yaml", "name: Odd version\nversion: 1.5\n");
     const { templates, problems } = listTemplates(library);
     expect(templates).toHaveLength(6);
-    expect(problems).toHaveLength(10);
+    expect(problems).toHaveLength(11);
+    expect(problems.join("\n")).toContain("odd-version.yaml: version must be a whole number");
     expect(problems.join("\n")).toContain("picker.goal must be persuade, explain, teach, report");
     expect(problems.join("\n")).toContain("picker.mood is not a picker field");
     expect(problems.join("\n")).toContain("picker.examples must be a list of text");

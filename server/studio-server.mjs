@@ -42,7 +42,7 @@
  *                               scene edits, new showcases, assets, the
  *                               prompter link, the two switches, exports,
  *                               media builds, sharing, the license, the
- *                               library switch, terminals
+ *                               library switch, terminals, data sharing
  *   POST /mcp                   the MCP tools, for Claude (server/mcp.mjs)
  *
  * Everything the studio serves — library files, API, events, MCP — only
@@ -132,6 +132,7 @@ import {
   SETTINGS_FILE,
 } from "./library-config.mjs";
 import { loadSettings, saveSettings } from "./settings.mjs";
+import { telemetryActions } from "./telemetry/page-actions.mjs";
 import { airDrop, canAirDrop } from "./airdrop.mjs";
 import { copyToClipboard, createShare, openInBrowser } from "./share.mjs";
 import { createLicense, LicenseRequired } from "./license.mjs";
@@ -1387,6 +1388,9 @@ add notes specific to this library below, and the studio won't touch them.
     changeLog.append({ source: "ui", showcaseId: String(showcaseId), kind, ...details });
 
   const ACTIONS = {
+    /* Data sharing in the settings, and "See what's sent"
+     * (server/telemetry/page-actions.mjs, docs/telemetry.md). */
+    ...telemetryActions({ settings }),
     "scene-edit": (body) => {
       const result = applySceneEditToFolder(showcasesDir, body, { beforeWrite: recordSelfWrite });
       if (result.ok) {

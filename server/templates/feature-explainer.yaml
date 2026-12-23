@@ -1,4 +1,5 @@
 name: Feature explainer
+version: 1
 description: One feature, or a few, each shown working. For a feature people understand as soon as they see it used, a section of your website, or a release's highlights. Under a minute.
 
 picker:
