@@ -88,13 +88,13 @@ table:
       us: $9.50 a month
     - label: Video quality
       them: 720p free, 1080p on Hobbyist, 4K on Creator
-      us: 1080×1920 and 1440×1080, in the trial too
+      us: 1080×1920 and 1440×1080, on the free plan too
     - label: How much video
       them: 10, 30 or 40 hours of media and 400, 800 or 1,500 AI credits a month, then top ups on Creator and up
       us: No limit
     - label: Free
       them: 60 minutes of media a month and 100 AI credits, at 720p
-      us: Two full-quality videos on each computer, no watermark, and unlimited drafts
+      us: Unlimited full-quality videos, no watermark, in return for sharing your prompts and template changes
     - label: Where you start
       them: A recording in its app, a remote session with guests, or an upload, edited by its transcript
       us: Your screenshots and recordings, a web page or a document, plus your code repo, in Claude Code
@@ -153,5 +153,5 @@ questions:
       a podcast or an interview, Descript may be the better tool.
   - q: What does it cost to redo a video?
     a: >-
-      Nothing. Drafts are always free, and the subscription has no limit
-      on full-quality videos. See <a href="/pricing">Pricing</a>.
+      Nothing. Drafts and full-quality videos are unlimited, on the free
+      plan and the subscription. See <a href="/pricing">Pricing</a>.

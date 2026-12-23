@@ -90,7 +90,7 @@ table:
       us: No limit beyond your Claude plan
     - label: Free
       them: Basic editing tools and free templates, and a 7-day trial of Pro
-      us: Two full-quality videos on each computer, no watermark, and unlimited drafts
+      us: Unlimited full-quality videos, no watermark, in return for sharing your prompts and template changes
     - label: Where you start
       them: Your own clips, a template, or a script or photo for its AI video generator
       us: Your screenshots and recordings, a web page or a document, plus your code repo, in Claude Code
@@ -147,5 +147,5 @@ questions:
       Claude makes the whole video.
   - q: What does it cost to redo a video?
     a: >-
-      Nothing. Drafts are always free, and the subscription has no limit
-      on full-quality videos. See <a href="/pricing">Pricing</a>.
+      Nothing. Drafts and full-quality videos are unlimited, on the free
+      plan and the subscription. See <a href="/pricing">Pricing</a>.

@@ -15,6 +15,7 @@ import { Route as DownloadRouteImport } from './routes/download'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as VideosRouteImport } from './routes/videos'
 import { Route as VsIndexRouteImport } from './routes/vs.index'
 import { Route as VsNameRouteImport } from './routes/vs.$name'
@@ -49,6 +50,11 @@ const PricingRoute = PricingRouteImport.update({
   path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VideosRoute = VideosRouteImport.update({
   id: '/videos',
   path: '/videos',
@@ -72,6 +78,7 @@ export interface FileRoutesByFullPath {
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
   '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
   '/videos': typeof VideosRoute
   '/vs/$name': typeof VsNameRoute
   '/vs/': typeof VsIndexRoute
@@ -83,6 +90,7 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
   '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
   '/videos': typeof VideosRoute
   '/vs/$name': typeof VsNameRoute
   '/vs': typeof VsIndexRoute
@@ -95,6 +103,7 @@ export interface FileRoutesById {
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
   '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
   '/videos': typeof VideosRoute
   '/vs/$name': typeof VsNameRoute
   '/vs/': typeof VsIndexRoute
@@ -108,6 +117,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/features'
     | '/pricing'
+    | '/privacy'
     | '/videos'
     | '/vs/$name'
     | '/vs/'
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/features'
     | '/pricing'
+    | '/privacy'
     | '/videos'
     | '/vs/$name'
     | '/vs'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/features'
     | '/pricing'
+    | '/privacy'
     | '/videos'
     | '/vs/$name'
     | '/vs/'
@@ -142,6 +154,7 @@ export interface RootRouteChildren {
   FaqRoute: typeof FaqRoute
   FeaturesRoute: typeof FeaturesRoute
   PricingRoute: typeof PricingRoute
+  PrivacyRoute: typeof PrivacyRoute
   VideosRoute: typeof VideosRoute
   VsNameRoute: typeof VsNameRoute
   VsIndexRoute: typeof VsIndexRoute
@@ -191,6 +204,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/videos': {
       id: '/videos'
       path: '/videos'
@@ -222,6 +242,7 @@ const rootRouteChildren: RootRouteChildren = {
   FaqRoute: FaqRoute,
   FeaturesRoute: FeaturesRoute,
   PricingRoute: PricingRoute,
+  PrivacyRoute: PrivacyRoute,
   VideosRoute: VideosRoute,
   VsNameRoute: VsNameRoute,
   VsIndexRoute: VsIndexRoute,
