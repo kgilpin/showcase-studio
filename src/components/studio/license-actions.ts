@@ -26,7 +26,7 @@ export function settingsNotice(
   license: StudioLicense | null,
 ): { label: string; tone: "attention" | "note" } | null {
   if (!license || license.state === "subscribed") return null;
-  if (license.state === "trial" && !license.ended) return null;
+  if (license.state === "free" && !license.ended) return null;
   return { label: pillLabel(license), tone: license.state === "payment" ? "attention" : "note" };
 }
 

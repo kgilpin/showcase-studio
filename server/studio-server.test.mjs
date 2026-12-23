@@ -2447,10 +2447,10 @@ describe("licensing", () => {
   it("fails a full-quality export the license client refuses, with its message", async () => {
     const refuse = {
       ...allowAll,
-      status: () => ({ state: "trial", freeLeft: 0 }),
+      status: () => ({ state: "free" }),
       beforeExport: async (kind) =>
         kind === "video"
-          ? { allowed: false, message: "You've used your 2 free full-quality videos." }
+          ? { allowed: false, code: "sharing-required", message: "Connect and try again." }
           : { allowed: true },
     };
     const { post } = await startStudio({ licensing: () => refuse });
@@ -2462,7 +2462,7 @@ describe("licensing", () => {
     }
     expect(status).toMatchObject({
       status: "failed",
-      error: "You've used your 2 free full-quality videos.",
+      error: "Connect and try again.",
     });
     expect(await post("license-status", {})).toEqual({
       ok: true,

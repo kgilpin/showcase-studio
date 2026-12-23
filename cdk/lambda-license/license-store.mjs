@@ -14,7 +14,8 @@
  *                          and licenseKey, for the index byDevice (the
  *                          telemetry Lambda asks whether a device uses a
  *                          license)
- *   FREE#<device>          count: the device's free exports, in all
+ *   FREE#<device>          count: the old free plan's 2 free exports.
+ *                          No longer read or written; old rows stay
  *
  * And the telemetry events table (eventsTable; docs/telemetry.md,
  * section 4), which this Lambda only reads and deletes from: the newest
@@ -185,32 +186,6 @@ export function createStore(TableName, { eventsTable, client = new DynamoDBClien
         }),
       );
       return { newDevice: true, devices: counted.Attributes.machineCount };
-    },
-
-    async freeExportsUsed(deviceId) {
-      return (await get(`FREE#${deviceId}`))?.count ?? 0;
-    },
-
-    /* One atomic step: add one unless the count has reached the limit. */
-    async countFreeExport(deviceId, limit) {
-      try {
-        const { Attributes } = await db.send(
-          new UpdateCommand({
-            TableName,
-            Key: { pk: `FREE#${deviceId}` },
-            UpdateExpression: "ADD #c :one",
-            ConditionExpression: "attribute_not_exists(#c) OR #c < :limit",
-            ExpressionAttributeNames: { "#c": "count" },
-            ExpressionAttributeValues: { ":one": 1, ":limit": limit },
-            ReturnValues: "UPDATED_NEW",
-            ReturnValuesOnConditionCheckFailure: "ALL_OLD",
-          }),
-        );
-        return { allowed: true, used: Attributes.count };
-      } catch (error) {
-        if (!isConditionFailure(error)) throw error;
-        return { allowed: false, used: Number(error.Item?.count?.N ?? limit) };
-      }
     },
 
     /* ---------- the telemetry events table ---------- */

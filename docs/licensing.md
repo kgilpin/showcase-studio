@@ -12,8 +12,12 @@ is `server/license.mjs` and the components in `src/components/studio/`
   neither can be turned off. Subscribing keeps the user's work private:
   no template data, and diagnostics they can turn off. What each kind
   holds, and how it's sent, is [telemetry.md](telemetry.md).
-- This replaces the old free plan, **2 free full-quality videos per
-  computer** (`FREE_EXPORTS`).
+- There is no count of free videos. A studio that can't share (data
+  sharing turned off with `SHOWCASE_STUDIO_TELEMETRY=off`, or no address
+  to send to) gets no free full-quality videos. Neither does a studio
+  from before telemetry (version 1.3.0 and older), which sends no
+  `showcaseKey`: it shows its old "You've used your 2 free videos"
+  message, and updating fixes it.
 - Drafts, App Store screenshots and the script are always free, and
   share nothing extra.
 - The subscription is **$9.50/month** through Stripe.
@@ -63,12 +67,12 @@ Diagnostics stay until they expire after 90 days.
 
 ## The pieces
 
-| Piece           | Where                                          | Job                                                                                    |
-| --------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Stripe          | Stripe (the Showcase Studio account)           | Takes payment, renews monthly, emails receipts, hosts the Customer Portal              |
-| License service | AWS: one Lambda + one DynamoDB table (`cdk/`)  | Makes keys, tracks status, checks free videos, logs licensed exports, serves the pages |
-| Studio          | `server/license.mjs`, `src/components/studio/` | Shows the status, runs the checkout, asks before each full-quality video               |
-| Website         | `site/` (later)                                | A Buy button that posts to the service, and a "Manage subscription" link               |
+| Piece           | Where                                          | Job                                                                                                 |
+| --------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Stripe          | Stripe (the Showcase Studio account)           | Takes payment, renews monthly, emails receipts, hosts the Customer Portal                           |
+| License service | AWS: one Lambda + one DynamoDB table (`cdk/`)  | Makes keys, tracks status, checks free exports were shared, logs licensed exports, serves the pages |
+| Studio          | `server/license.mjs`, `src/components/studio/` | Shows the status, runs the checkout, asks before each full-quality video                            |
+| Website         | `site/` (later)                                | A Buy button that posts to the service, and a "Manage subscription" link                            |
 
 Everything runs on the Lambda's generated Function URL
 (`https://<id>.lambda-url.us-east-1.on.aws/`). No custom domain or
@@ -136,17 +140,17 @@ conditional write on `SUB#<subscription id>`).
 One Lambda, one Function URL, routed by path. The URL is the stack's
 `LicenseApiUrl` output.
 
-| Request                                                             | Who calls it                                                                           | Answer                                                                          |
-| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `POST /checkout` (form)                                             | a Buy button                                                                           | `303` to Stripe Checkout                                                        |
-| `POST /checkout` (JSON `{ deviceId }`)                              | the studio                                                                             | `{ checkoutUrl, licenseKey }`                                                   |
-| `POST /webhook`                                                     | Stripe                                                                                 | `200` once handled; `400` on a bad signature                                    |
-| `GET /thanks?session_id=cs_…[&from=studio]`                         | Stripe sends the buyer here                                                            | an HTML page with the key                                                       |
-| `GET /cancelled[?from=studio]`                                      | Stripe, if the buyer backs out                                                         | an HTML page: nothing was charged                                               |
-| `GET /back`                                                         | the Customer Portal's return link                                                      | "You can close this tab"                                                        |
-| `POST /check` `{ licenseKey?, deviceId? }`                          | the studio                                                                             | `valid`, `status`, `validUntil`, `renews`, `freeExports: { used, limit, left }` |
-| `POST /export` `{ deviceId, licenseKey?, kind, ci?, showcaseKey? }` | the studio, as a full-quality video starts (in CI too); `showcaseKey` on the free plan | `{ allowed, licensed, licenseProblem?, freeExports? }`                          |
-| `POST /portal` `{ licenseKey }`                                     | the studio's Manage subscription                                                       | `{ url }` of Stripe's Customer Portal                                           |
+| Request                                                             | Who calls it                                                                           | Answer                                                                           |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `POST /checkout` (form)                                             | a Buy button                                                                           | `303` to Stripe Checkout                                                         |
+| `POST /checkout` (JSON `{ deviceId }`)                              | the studio                                                                             | `{ checkoutUrl, licenseKey }`                                                    |
+| `POST /webhook`                                                     | Stripe                                                                                 | `200` once handled; `400` on a bad signature                                     |
+| `GET /thanks?session_id=cs_…[&from=studio]`                         | Stripe sends the buyer here                                                            | an HTML page with the key                                                        |
+| `GET /cancelled[?from=studio]`                                      | Stripe, if the buyer backs out                                                         | an HTML page: nothing was charged                                                |
+| `GET /back`                                                         | the Customer Portal's return link                                                      | "You can close this tab"                                                         |
+| `POST /check` `{ licenseKey?, deviceId? }`                          | the studio                                                                             | `valid`, `status`, `validUntil`, `renews`; for a device alone, only `checkedAt`  |
+| `POST /export` `{ deviceId, licenseKey?, kind, ci?, showcaseKey? }` | the studio, as a full-quality video starts (in CI too); `showcaseKey` on the free plan | `{ allowed, licensed, licenseProblem?, reason? }` (`reason: "sharing-required"`) |
+| `POST /portal` `{ licenseKey }`                                     | the studio's Manage subscription                                                       | `{ url }` of Stripe's Customer Portal                                            |
 
 ## The table
 
@@ -157,7 +161,7 @@ One DynamoDB table, key `pk`:
 | `LICENSE#SS-XXXX-XXXX-XXXX-XXXX` | `status` (`pending` until paid), `validUntil`, `cancelAtPeriodEnd`, `subscriptionId`, `stripeCustomerId`, `lastEventAt`, `machineCount` |
 | `SUB#sub_…`                      | `licenseKey` — finds the license from a Stripe event                                                                                    |
 | `USE#<key>#<device id>`          | `firstSeen`, `lastSeen`, `exports`: one row per computer a key exported from; `ci: true` when the "computer" is a repository's CI runs  |
-| `FREE#<device id>`               | `count`: the computer's free videos used, in all. From the old free plan; the new one checks the events table (telemetry.md, section 4) |
+| `FREE#<device id>`               | `count`: the old free plan's 2 free videos. No longer read or written; old rows stay                                                    |
 
 A license is good while its status is `active`, `trialing` or
 `past_due` and the paid period hasn't ended more than 3 days ago. The 3
@@ -304,18 +308,13 @@ aws dynamodb scan --profile siteforward --region us-east-1 --table-name <the Lic
 
 ## The studio
 
-Some of this table, and the `free` and `offlineUsed` fields below,
-describe the old free plan's counter (2 videos per computer). The
-telemetry work replaces them; telemetry.md, "What changes, by place",
-lists where.
-
 | Where                       | What                                                                                                                                                                                                     |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `server/license.mjs`        | the computer's ID, the key in `settings.json`, the check before a full-quality video, the offline rule, the checkout and its waiting, and the CI rules                                                   |
 | `server/studio-server.mjs`  | asks it before every export (`recordedExport`), so the Export button, the Share page, `--export` and Claude's `export` tool all meet the same rule; page actions `license-*`; a `license` event          |
-| `StudioSettings` (the gear) | a dot on the gear while there's something to do, named in its tooltip: **Trial · 2 videos left**, **Waiting for payment…**, **Payment issue** (amber). A subscription in good standing has no dot        |
+| `StudioSettings` (the gear) | a dot on the gear while there's something to do, named in its tooltip: **Subscription ended**, **Waiting for payment…**, **Payment issue** (amber). A subscription in good standing has no dot           |
 | `LicensePanel`              | the gear panel's Subscription section: **Subscribed · Active**, "Renews Nov 20", Manage subscription ↗, and the license key (Show, Copy), with **Use a different key** and **Remove from this computer** |
-| `SubscribeDialog`           | opened by Full quality… (Showcase page) and Export (Share page) when no free videos are left                                                                                                             |
+| `SubscribeDialog`           | opened by Full quality… (Showcase page) and Export (Share page) when a free export is refused (`sharing-required`)                                                                                       |
 
 Saved in `settings.json`:
 
@@ -323,9 +322,7 @@ Saved in `settings.json`:
 "license": {
   "key": "SS-XXXX-XXXX-XXXX-XXXX",
   "pendingKey": "SS-…",
-  "lastCheck": { "valid": true, "status": "active", "validUntil": "…", "renews": true, "checkedAt": "…" },
-  "free": { "used": 2, "limit": 2, "left": 0 },
-  "offlineUsed": 0
+  "lastCheck": { "valid": true, "status": "active", "validUntil": "…", "renews": true, "checkedAt": "…" }
 }
 ```
 

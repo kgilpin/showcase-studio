@@ -65,13 +65,11 @@ export type StudioExports = {
 };
 
 /** What the studio knows about the license (server/license.mjs):
- *  trial — no good license, freeLeft full-quality videos left;
+ *  free — no good license: the free plan, which shares template data;
  *  subscribed; payment — subscribed, but the last payment failed;
  *  waiting — a checkout is open in the browser. */
 export type StudioLicense = {
-  state: "trial" | "subscribed" | "payment" | "waiting";
-  freeLeft: number;
-  freeLimit: number;
+  state: "free" | "subscribed" | "payment" | "waiting";
   hasKey: boolean;
   /** A key is saved, but its subscription has ended. */
   ended: boolean;

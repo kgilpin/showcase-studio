@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   COUNTED_KINDS,
-  LIMIT_MESSAGE,
+  CANT_SHARE_MESSAGE,
   OFFLINE_DAYS,
   SHARING_MESSAGE,
   ciDeviceIdFor,
@@ -31,12 +31,13 @@ function memorySettings(initial = {}) {
 }
 
 /** The license service, faked: the routes the studio calls, with the
- *  same answers as cdk/lambda-license. `offline` makes every call fail. */
-function fakeService() {
+ *  same answers as cdk/lambda-license. `offline` makes every call fail.
+ *  Without a good license, a full-quality export is allowed once the
+ *  showcase's snapshot arrived (`snapshotArrived`). */
+function fakeService({ snapshotArrived = () => true } = {}) {
   const service = {
     offline: false,
     licenses: new Map(),
-    free: new Map(),
     calls: [],
     async fetch(url, { body }) {
       if (service.offline) throw new Error("getaddrinfo ENOTFOUND");
@@ -47,8 +48,6 @@ function fakeService() {
       service.calls.push([path, payload]);
       const reply = (status, data) => ({ status, json: async () => data });
       const license = service.licenses.get(payload.licenseKey);
-      const used = service.free.get(payload.deviceId) ?? 0;
-      const freeExports = { used, limit: 2, left: Math.max(0, 2 - used) };
       if (path === "/check") {
         if (payload.licenseKey && !/^SS-/.test(payload.licenseKey)) return reply(400, {});
         return reply(200, {
@@ -58,7 +57,6 @@ function fakeService() {
             validUntil: license?.validUntil ?? null,
             renews: Boolean(license?.valid),
           }),
-          freeExports,
           checkedAt: new Date(NOW).toISOString(),
         });
       }
@@ -68,13 +66,12 @@ function fakeService() {
           const licenseProblem = !payload.licenseKey ? "missing" : (license?.status ?? "unknown");
           return reply(200, { allowed: false, licensed: false, licenseProblem });
         }
-        if (used >= 2) return reply(200, { allowed: false, licensed: false, freeExports });
-        service.free.set(payload.deviceId, used + 1);
+        const allowed = Boolean(payload.showcaseKey) && snapshotArrived(payload);
         return reply(200, {
-          allowed: true,
+          allowed,
           licensed: false,
-          ...(payload.licenseKey && { licenseProblem: "unknown" }),
-          freeExports: { used: used + 1, limit: 2, left: 1 - used },
+          ...(payload.licenseKey && { licenseProblem: license?.status ?? "unknown" }),
+          ...(!allowed && { reason: "sharing-required" }),
         });
       }
       if (path === "/checkout") {
@@ -152,13 +149,27 @@ describe("before an export", () => {
     expect(COUNTED_KINDS).toEqual(["video", "video-43"]);
   });
 
-  it("allows two full-quality videos without a license, then refuses", async () => {
-    const { license } = setup();
-    const verdicts = [];
-    for (let i = 0; i < 3; i++) verdicts.push(await license.beforeExport("video"));
-    expect(verdicts.map((v) => v.allowed)).toEqual([true, true, false]);
-    expect(verdicts[2].message).toBe(LIMIT_MESSAGE);
-    expect(license.status()).toMatchObject({ state: "trial", freeLeft: 0 });
+  it("has no free videos to count: a studio that can't share is refused", async () => {
+    const { license } = setup(); // no sender
+    const verdict = await license.beforeExport("video", "a");
+    expect(verdict).toMatchObject({
+      allowed: false,
+      code: "sharing-required",
+      message: CANT_SHARE_MESSAGE,
+    });
+    expect(license.status()).toEqual(expect.objectContaining({ state: "free" }));
+    expect(license.status()).not.toHaveProperty("freeLeft");
+  });
+
+  it("allows any number of them on the free plan while it shares", async () => {
+    const { license } = setup({ telemetry: fakeTelemetry() });
+    for (let i = 0; i < 5; i++) {
+      expect(await license.beforeExport("video", "a")).toMatchObject({
+        allowed: true,
+        licensed: false,
+        sharing: "sent",
+      });
+    }
   });
 
   it("always allows them with a good license", async () => {
@@ -185,16 +196,16 @@ describe("offline", () => {
     expect(await license.beforeExport("video")).toMatchObject({ allowed: true, offline: true });
     clock.now = NOW + (OFFLINE_DAYS + 1) * DAY;
     const late = await license.beforeExport("video");
-    // No free videos were ever used here, so those still work.
-    expect(late).toMatchObject({ allowed: true, licensed: false, offline: true });
+    expect(late).toMatchObject({ allowed: false, offline: true });
+    expect(late.message).toMatch(/check your subscription/);
   });
 
-  it("uses the free videos left as last known, and counts them here", async () => {
-    const { license, service } = setup();
-    await license.beforeExport("video"); // online: 1 left
-    service.offline = true;
-    expect(await license.beforeExport("video")).toMatchObject({ allowed: true, offline: true });
-    expect(await license.beforeExport("video")).toMatchObject({ allowed: false, offline: true });
+  it("drops the old count of free videos from settings.json", async () => {
+    const settings = memorySettings({ license: { free: { used: 1, limit: 2 }, offlineUsed: 1 } });
+    const { license } = setup({ settings });
+    await license.refresh({ force: true });
+    expect(settings.load().license).not.toHaveProperty("free");
+    expect(settings.load().license).not.toHaveProperty("offlineUsed");
   });
 });
 
@@ -394,7 +405,8 @@ describe("in CI", () => {
       env: { CI: "false", GITHUB_REPOSITORY: "octo/app", SHOWCASE_STUDIO_LICENSE_KEY: KEY },
     });
     expect(await license.beforeExport("video-draft")).toEqual({ allowed: true, counted: false });
-    expect((await license.beforeExport("video")).licensed).toBe(false);
+    // Not a CI run: the key in the environment isn't used.
+    expect((await license.beforeExport("video")).ci).toBeUndefined();
     expect(service.calls[0][1]).toEqual({ deviceId: deviceIdFor("HW-1"), kind: "video" });
   });
 
@@ -427,7 +439,6 @@ describe("sharing settings.json with other studios", () => {
     expect(settings.load().license).toMatchObject({
       key: KEY,
       lastCheck: { valid: true },
-      offlineUsed: 0,
     });
     expect(license.status().state).toBe("subscribed");
   });
@@ -451,29 +462,7 @@ function fakeTelemetry({ stuck = false, emptiedAt = NOW, configured = true } = {
   return telemetry;
 }
 
-/** A license service that runs the free plan's sharing rule: free
- *  exports are unlimited once the showcase's snapshot arrived. */
-function sharingService({ snapshotArrived = () => true } = {}) {
-  const service = fakeService();
-  const plain = service.fetch;
-  service.fetch = async (url, init) => {
-    const payload = JSON.parse(init.body);
-    if (new URL(url).pathname === "/export" && !payload.licenseKey) {
-      if (service.offline) throw new Error("getaddrinfo ENOTFOUND");
-      service.calls.push(["/export", payload]);
-      const allowed = Boolean(payload.showcaseKey) && snapshotArrived(payload);
-      return {
-        status: 200,
-        json: async () =>
-          allowed
-            ? { allowed: true, licensed: false }
-            : { allowed: false, licensed: false, reason: "sharing-required" },
-      };
-    }
-    return plain(url, init);
-  };
-  return service;
-}
+const sharingService = fakeService;
 
 describe("the free plan's sharing", () => {
   it("sends the outbox first, then names the showcase by its key", async () => {
@@ -528,12 +517,18 @@ describe("the free plan's sharing", () => {
     });
   });
 
-  it("doesn't hold exports back while there's no telemetry service to send to", async () => {
-    const telemetry = fakeTelemetry({ stuck: true, emptiedAt: NOW - 30 * DAY, configured: false });
+  it("refuses when there's no telemetry service to send to, and sends no key", async () => {
+    const telemetry = fakeTelemetry({ configured: false });
     const service = sharingService();
-    service.offline = true;
     const { license } = setup({ service, telemetry });
-    expect(await license.beforeExport("video", "a")).toMatchObject({ allowed: true });
+    expect(await license.beforeExport("video", "a")).toMatchObject({
+      allowed: false,
+      code: "sharing-required",
+      message: CANT_SHARE_MESSAGE,
+    });
+    expect(telemetry.flushes).toBe(0);
+    const [, payload] = service.calls.find(([route]) => route === "/export");
+    expect(payload).not.toHaveProperty("showcaseKey");
   });
 
   it("leaves a subscriber as before: nothing flushed, no showcase key", async () => {

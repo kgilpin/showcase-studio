@@ -53,8 +53,8 @@ exist.
 | Subscriber | unlimited             | off, never collected          | on by default; can be turned off |
 | CI         | needs a key, as today | off                           | off                              |
 
-- This replaces today's 2 free full-quality videos per computer
-  (`FREE_EXPORTS`). Drafts, screenshots and the script stay free.
+- There is no count of free videos: the old 2 per computer is gone.
+  Drafts, screenshots and the script stay free.
 - A free user can't turn either kind off. The settings say so, and say
   that subscribing turns both off.
 - A subscriber keeps diagnostics on unless they turn it off. It helps
@@ -588,20 +588,21 @@ plan's wording (see "Who sends what").
 
 ## Turning the free plan on at release
 
-Until the studio knows where to send, it sends nothing, sends no
-`showcaseKey` to `/export`, and the service still counts the old two
-free videos. So the free plan starts with the release, in this order:
+Until the studio knows where to send, it can't share, so it refuses
+free full-quality exports. The prod service refuses studios from before
+telemetry (1.3.0 and older), which send no `showcaseKey`. So deploying
+prod and releasing the app go together, in this order:
 
-| Step | What                                                                                                                                                                                                              |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | Deploy `ShowcaseLicenseStack-Prod`. Wait until the license table's `byDevice` index is `ACTIVE`: while DynamoDB builds it (about 5 minutes on dev), every `/telemetry` request fails.                             |
-| 2    | Set `TELEMETRY_URL` in `server/telemetry/sender.mjs` to the prod stack's `TelemetryApiUrl`.                                                                                                                       |
-| 3    | Remove the two-video leftovers in the studio: `LIMIT_MESSAGE`, and `freeLeft` and `freeLimit` in `status()` (`server/license.mjs`), the `StudioLicense` type (`src/lib/studio.ts`) and `StudioSettings.test.tsx`. |
-| 4    | Release the app, then deploy the site (its Pricing and Privacy pages describe the new plan).                                                                                                                      |
+| Step | What                                                                                                                                                                                  |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Deploy `ShowcaseLicenseStack-Prod`. Wait until the license table's `byDevice` index is `ACTIVE`: while DynamoDB builds it (about 5 minutes on dev), every `/telemetry` request fails. |
+| 2    | Set `TELEMETRY_URL` in `server/telemetry/sender.mjs` to the prod stack's `TelemetryApiUrl`.                                                                                           |
+| 3    | Release the app, then deploy the site (its Pricing and Privacy pages describe the new plan).                                                                                          |
 
-The service keeps the two-video count for requests with no
-`showcaseKey`, so studios from before telemetry keep working as they
-did.
+Between step 1 and the app update, free users of 1.3.0 and older can't
+make full-quality videos. Their studio says they've used their 2 free
+videos; updating fixes it. Keep that gap short: build and notarize the
+release before deploying prod.
 
 To test against dev before then, point a computer at it with
 `telemetryUrl` in `settings.json` (or `TELEMETRY_URL` in the

@@ -84,9 +84,7 @@ describe("autoCommitExplanation", () => {
 });
 
 const trial: StudioLicense = {
-  state: "trial",
-  freeLeft: 2,
-  freeLimit: 2,
+  state: "free",
   hasKey: false,
   ended: false,
   validUntil: null,

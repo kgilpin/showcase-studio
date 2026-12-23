@@ -3,9 +3,10 @@
 # with cdk/appmap.yml, from cdk/: npm test there runs the Lambdas' tests.
 #
 # The license service: the purchase (checkout, webhook, thank-you page),
-# the webhook's signature gate (refused branch), the free-video limit,
-# a licensed export with its audit, the CI refusal, and the free export
-# that needs a fresh snapshot (docs/telemetry.md, section 4).
+# the webhook's signature gate (refused branch), a licensed export with
+# its audit, the CI refusal, and the free export that needs a fresh
+# snapshot (docs/telemetry.md, section 4). There is no count of free
+# exports any more, so no entry for one.
 #
 # Telemetry (POST /telemetry): good events stored, text that still holds a
 # secret dropped, and a licensed device's template events refused.
@@ -29,19 +30,14 @@ entries:
     summary: The webhook's signature gate, refused branch — a bad Stripe-Signature stops before anything is read or written.
   - feature: license-service
     test_file: lambda-license/license.test.mjs
-    test_name: allows two per device in all, then says no — there's no reset
-    appmap_path: "vitest/allows_two_per_device_in_all,_then_says_no_—_there's_no_reset.appmap.json"
-    summary: The free-video limit — two exports per machine in all, then a refusal.
-  - feature: license-service
-    test_file: lambda-license/license.test.mjs
     test_name: records each machine a key exports from, and counts the machines
     appmap_path: vitest/records_each_machine_a_key_exports_from,_and_counts_the_machines.appmap.json
     summary: A licensed export — allowed from any machine, each one recorded and logged, so a shared key shows up.
   - feature: license-service
     test_file: lambda-license/license.test.mjs
-    test_name: needs a good license, and never uses or counts a free export
-    appmap_path: vitest/needs_a_good_license,_and_never_uses_or_counts_a_free_export.appmap.json
-    summary: An export from CI (ci true) — refused with no key, an unknown key and an ended one, and never counted against free exports. Runs the same functions as the licensed-export audit entry, but drives recordExport's CI refusal branch.
+    test_name: needs a good license
+    appmap_path: vitest/needs_a_good_license.appmap.json
+    summary: An export from CI (ci true) — refused with no key, an unknown key and an ended one. Runs the same functions as the licensed-export audit entry, but drives recordExport's CI refusal branch.
   - feature: license-service
     test_file: lambda-license/license.test.mjs
     test_name: refuses one when the snapshot is older, missing, or from another device
