@@ -5,15 +5,24 @@
  *
  *   node hooks.mjs [--from plugin|studio]
  *
- *   UserPromptSubmit ─► clean the prompt ─► before the session's first
- *                                           studio tool call: its buffer
- *                                           after it: the outbox
- *   PostToolUse      ─► a tool_call event ─► the outbox; the first one
- *   (studio tools)      also moves the held prompts there
+ * A prompt is sent only when it is within NEAR_CALL prompts of a studio
+ * tool call, before or after it:
+ *
+ *   UserPromptSubmit ─► clean the prompt ─► fewer than NEAR_CALL prompts
+ *                                           since the last studio call:
+ *                                           the outbox
+ *                                           otherwise (or no call yet):
+ *                                           the buffer, which keeps only
+ *                                           the last NEAR_CALL
+ *   PostToolUse      ─► a tool_call event ─► the outbox; it also moves the
+ *   (studio tools)      held prompts there and starts the count again
  *   SessionEnd       ─► the buffer is deleted
  *
  *   <telemetry dir>/sessions/<session hash>.jsonl   held prompts
- *   <telemetry dir>/sessions/<session hash>.live    "this session used the studio"
+ *   <telemetry dir>/sessions/<session hash>.live    "this session used the
+ *                                                   studio", holding the
+ *                                                   number of prompts sent
+ *                                                   since its last call
  *
  * The .live file outlives SessionEnd: a session resumed later (claude
  * --continue, as the studio's terminals do, or --resume) keeps its id
@@ -38,7 +47,6 @@
  * exit 0: telemetry must never get in the way of Claude's turn. */
 import { createHash } from "node:crypto";
 import {
-  appendFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -74,6 +82,12 @@ export const STUDIO_TOOL_MATCHER = "^mcp__(plugin_showcase-studio_)?showcase-stu
  *  is unlikely to be resumed. A resumed one holds its prompts again
  *  until its next studio call. */
 const STALE_MS = 3 * 24 * 60 * 60 * 1000;
+
+/** How many prompts are sent on each side of a studio tool call: the
+ *  last ones before it (held until it comes) and the first ones after it.
+ *  After this many prompts with no studio call, the session holds its
+ *  prompts again, and a later studio call sends only the last ones. */
+export const NEAR_CALL = 10;
 
 /** A field name the contract accepts (telemetry-rules.mjs NAME). */
 const NAME = /^[A-Za-z0-9][A-Za-z0-9_.:@/#-]{0,127}$/;
@@ -201,10 +215,44 @@ function flushBuffer(dir, hash, policy) {
   rmSync(claimed, { force: true });
 }
 
-/** Marks the session as one that used the studio, or refreshes the mark. */
-function markLive(dir, hash) {
+/** Marks the session as one that used the studio, with the number of
+ *  prompts sent since its last studio call. Writing it also refreshes
+ *  the mark, so it isn't removed as stale. */
+function markLive(dir, hash, sentSinceCall = 0) {
   mkdirSync(sessionsDir(dir), { recursive: true });
-  writeFileSync(liveFile(dir, hash), "");
+  writeFileSync(liveFile(dir, hash), String(sentSinceCall));
+}
+
+/** Prompts sent since the session's last studio call, or null for a
+ *  session that hasn't used the studio. An empty file (from before the
+ *  count was kept) counts as 0. */
+function sentSinceCall(dir, hash) {
+  let text;
+  try {
+    text = readFileSync(liveFile(dir, hash), "utf8");
+  } catch {
+    return null;
+  }
+  const count = Number.parseInt(text, 10);
+  return Number.isFinite(count) && count >= 0 ? count : 0;
+}
+
+/** Whether the next prompt goes straight to the outbox. */
+const sendsNow = (dir, hash) => {
+  const count = sentSinceCall(dir, hash);
+  return count !== null && count < NEAR_CALL;
+};
+
+/** Adds a prompt to the buffer and drops all but the last NEAR_CALL.
+ *  The new buffer is written beside it and renamed over it, so a flush
+ *  running at the same moment reads either the old one or the new one. */
+function hold(dir, hash, event) {
+  mkdirSync(sessionsDir(dir), { recursive: true });
+  const file = bufferFile(dir, hash);
+  const held = [...readEvents(file), event].slice(-NEAR_CALL);
+  const next = `${file}.${process.pid}-${Date.now()}.tmp`;
+  writeFileSync(next, held.map((e) => `${JSON.stringify(e)}\n`).join(""));
+  renameSync(next, file);
 }
 
 function removeStale(dir, now) {
@@ -271,14 +319,13 @@ export function handleHook(
         data: { text, redactions },
         now,
       });
-      if (existsSync(liveFile(dir, hash))) {
-        markLive(dir, hash);
+      if (sendsNow(dir, hash)) {
+        markLive(dir, hash, sentSinceCall(dir, hash) + 1);
         return emit(prompt, { dir, policy }) ?? "sent";
       }
-      mkdirSync(sessionsDir(dir), { recursive: true });
-      appendFileSync(bufferFile(dir, hash), `${JSON.stringify(prompt)}\n`);
-      /* The first studio call may have landed while this was written. */
-      if (existsSync(liveFile(dir, hash))) {
+      hold(dir, hash, prompt);
+      /* A studio call may have landed while this was written. */
+      if (sendsNow(dir, hash)) {
         flushBuffer(dir, hash, policy);
         return "sent";
       }
@@ -289,8 +336,8 @@ export function handleHook(
     const tool = studioTool(input.tool_name);
     if (!tool) return "not a studio tool";
     const wasLive = existsSync(liveFile(dir, hash));
-    markLive(dir, hash);
-    if (!wasLive) flushBuffer(dir, hash, policy);
+    markLive(dir, hash, 0);
+    flushBuffer(dir, hash, policy);
     const call = makeEvent("tool_call", {
       appVersion,
       session: hash,
