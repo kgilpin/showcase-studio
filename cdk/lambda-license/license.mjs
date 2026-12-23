@@ -13,7 +13,7 @@ import { backPage, cancelledPage, thanksPage } from "./license-pages.mjs";
 import { createStore } from "./license-store.mjs";
 import { createStripe } from "./license-stripe.mjs";
 
-const store = createStore(process.env.TABLE);
+const store = createStore(process.env.TABLE, { eventsTable: process.env.EVENTS_TABLE });
 const prefix = process.env.CONFIG_PREFIX;
 
 let config;

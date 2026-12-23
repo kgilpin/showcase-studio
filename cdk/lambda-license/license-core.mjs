@@ -13,13 +13,16 @@
  *   POST /check      { licenseKey?, deviceId? }
  *                    → whether the key is good and until when, and the
  *                      device's free exports left
- *   POST /export     { deviceId, licenseKey?, kind?, ci? }
+ *   POST /export     { deviceId, licenseKey?, kind?, ci?, showcaseKey? }
  *                    → whether a full-quality export may run: always
  *                      with a good license (and the key and device are
- *                      logged, to spot a key shared across machines);
- *                      otherwise it uses one of the device's free exports.
+ *                      logged, to spot a key shared across machines).
  *                      With ci (a CI run; its device is the repository),
- *                      only a good license will do: no free exports
+ *                      only a good license will do. Otherwise, with a
+ *                      showcaseKey (the free plan, docs/telemetry.md
+ *                      section 4): only if that showcase's snapshot
+ *                      arrived in the last SNAPSHOT_FRESH_MS. Without one
+ *                      (an older studio): one of the device's free exports
  *   POST /portal     { licenseKey } → { url } of the Stripe Customer
  *                      Portal for that license's customer
  *
@@ -44,6 +47,12 @@ const GOOD_STATUSES = new Set(["active", "trialing", "past_due"]);
 const LICENSE_KEY = /^SS(-[0-9A-HJKMNP-TV-Z]{4}){4}$/;
 const DEVICE_ID = /^[A-Za-z0-9_-]{16,128}$/;
 const SESSION_ID = /^cs_[A-Za-z0-9_]{8,255}$/;
+/** sha256(device + showcase id), as telemetry events carry it. */
+const SHOWCASE_KEY = /^[A-Za-z0-9_-]{8,64}$/;
+
+/** How recent a showcase's snapshot must be for a free full-quality
+ *  export: the studio sends it just before it asks. */
+export const SNAPSHOT_FRESH_MS = 10 * 60 * 1000;
 
 /* ---------- license keys ---------- */
 
@@ -130,8 +139,45 @@ export function licenseStatus(license, now) {
  *   freeExportsUsed(deviceId)           → the count
  *   countFreeExport(deviceId, limit)    → { allowed, used }: adds one
  *                                         only while used < limit
+ *
+ *   and in the telemetry events table (docs/telemetry.md, section 4):
+ *   latestSnapshot(showcaseKey)         → { device, receivedAt } of the
+ *                                         newest snapshot event, or null
+ *   devicesForLicense(key)              → the devices with a USE row
+ *   deleteTemplateEvents(deviceId)      → how many it deleted; a
+ *                                         device's diagnostics stay
  * }
  */
+
+/** A subscriber's template data is deleted from the server: every device
+ *  the license has been used on, when the license turns on, and each new
+ *  device as it first exports with it. Never fails the request it rides
+ *  on: licensing matters more than the cleanup, and a failure is logged. */
+async function forgetTemplateData(devices, { store, log = console.log }) {
+  for (const deviceId of devices) {
+    try {
+      const deleted = await store.deleteTemplateEvents(deviceId);
+      if (deleted) log(JSON.stringify({ telemetry: "forgotten", deviceId, deleted }));
+    } catch (error) {
+      console.error(`couldn't delete the template events of ${deviceId}`, error);
+    }
+  }
+}
+
+/** When a license turns on (it wasn't good before this event and is
+ *  now), its devices' template data goes. */
+async function onLicenseActive(licenseKey, wasValid, { store, now }) {
+  if (wasValid) return;
+  const license = await store.getLicense(licenseKey);
+  if (!licenseStatus(license, now).valid) return;
+  let devices = [];
+  try {
+    devices = await store.devicesForLicense(licenseKey);
+  } catch (error) {
+    console.error(`couldn't list the devices of ${licenseKey}`, error);
+  }
+  await forgetTemplateData(devices, { store });
+}
 
 /** The license for a subscription. Normally /checkout made it, pending,
  *  and named it in the subscription's metadata; this attaches the two.
@@ -149,7 +195,9 @@ async function ensureLicense(subscription, { store, stripe, now, eventAt = now }
     }
   }
   if (existing) {
+    const wasValid = licenseStatus(await store.getLicense(existing), now).valid;
     await store.updateLicense(existing, fields, eventAt);
+    await onLicenseActive(existing, wasValid, { store, now });
     return existing;
   }
   const made = newLicenseKey();
@@ -334,7 +382,8 @@ export async function recordExport(payload, { store, now, log = console.log }) {
     const license = LICENSE_KEY.test(key) ? await store.getLicense(key) : null;
     const status = licenseStatus(license, now);
     if (status.valid) {
-      const { devices } = await store.recordUse(key, deviceId, now, { ci });
+      const { newDevice, devices } = await store.recordUse(key, deviceId, now, { ci });
+      if (newDevice && !ci) await forgetTemplateData([deviceId], { store });
       log(
         JSON.stringify({
           audit: "export",
@@ -351,6 +400,26 @@ export async function recordExport(payload, { store, now, log = console.log }) {
   }
   if (ci) {
     return [200, { allowed: false, licensed: false, licenseProblem: licenseProblem ?? "missing" }];
+  }
+  if (payload.showcaseKey != null) {
+    const showcaseKey = String(payload.showcaseKey);
+    if (!SHOWCASE_KEY.test(showcaseKey)) {
+      return [400, { error: "showcaseKey must be 8-64 url-safe characters" }];
+    }
+    const snapshot = await store.latestSnapshot(showcaseKey);
+    const fresh =
+      snapshot?.device === deviceId &&
+      typeof snapshot.receivedAt === "number" &&
+      now - snapshot.receivedAt <= SNAPSHOT_FRESH_MS;
+    return [
+      200,
+      {
+        allowed: fresh,
+        licensed: false,
+        ...(licenseProblem && { licenseProblem }),
+        ...(!fresh && { snapshot: "missing" }),
+      },
+    ];
   }
   const { allowed, used } = await store.countFreeExport(deviceId, FREE_EXPORTS);
   return [

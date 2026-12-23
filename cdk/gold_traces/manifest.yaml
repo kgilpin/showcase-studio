@@ -4,7 +4,11 @@
 #
 # The license service: the purchase (checkout, webhook, thank-you page),
 # the webhook's signature gate (refused branch), the free-video limit,
-# a licensed export with its audit, and the CI refusal.
+# a licensed export with its audit, the CI refusal, and the free export
+# that needs a fresh snapshot (docs/telemetry.md, section 4).
+#
+# Telemetry (POST /telemetry): good events stored, text that still holds a
+# secret dropped, and a licensed device's template events refused.
 
 schema_version: 2
 
@@ -38,3 +42,23 @@ entries:
     test_name: needs a good license, and never uses or counts a free export
     appmap_path: vitest/needs_a_good_license,_and_never_uses_or_counts_a_free_export.appmap.json
     summary: An export from CI (ci true) — refused with no key, an unknown key and an ended one, and never counted against free exports. Runs the same functions as the licensed-export audit entry, but drives recordExport's CI refusal branch.
+  - feature: license-service
+    test_file: lambda-license/license.test.mjs
+    test_name: refuses one when the snapshot is older, missing, or from another device
+    appmap_path: vitest/refuses_one_when_the_snapshot_is_older,_missing,_or_from_another_device.appmap.json
+    summary: The free plan's export gate, refused branch — a free full-quality export with a showcaseKey needs that showcase's snapshot from the same device in the last 10 minutes; stale, missing, other-device and non-snapshot events are all refused.
+  - feature: telemetry
+    test_file: lambda-telemetry/telemetry.test.mjs
+    test_name: stores good events and returns their ids
+    appmap_path: vitest/stores_good_events_and_returns_their_ids.appmap.json
+    summary: POST /telemetry, the path most batches take — each event checked against the shared rules and the cleaning checks, then stored with the table's keys and TTL.
+  - feature: telemetry
+    test_file: lambda-telemetry/telemetry.test.mjs
+    test_name: drops text that still holds a secret or a personal detail, and logs only the kind
+    appmap_path: vitest/drops_text_that_still_holds_a_secret_or_a_personal_detail,_and_logs_only_the_kind.appmap.json
+    summary: The cleaning gate, refused branch — events whose text still holds an email, a key, a home path or a phone number are dropped and logged by kind only, never stored.
+  - feature: telemetry
+    test_file: lambda-telemetry/telemetry.test.mjs
+    test_name: refuses their template events and keeps their diagnostics
+    appmap_path: vitest/refuses_their_template_events_and_keeps_their_diagnostics.appmap.json
+    summary: The subscriber gate — a device with an active license has its template events refused; its diagnostics are still stored.

@@ -10,14 +10,24 @@
  *                          event)
  *   USE#<key>#<device>     firstSeen, lastSeen, exports: one per device
  *                          that exported with a license — the audit trail
- *                          for a key shared across machines
+ *                          for a key shared across machines. Also device
+ *                          and licenseKey, for the index byDevice (the
+ *                          telemetry Lambda asks whether a device uses a
+ *                          license)
  *   FREE#<device>          count: the device's free exports, in all
+ *
+ * And the telemetry events table (eventsTable; docs/telemetry.md,
+ * section 4), which this Lambda only reads and deletes from: the newest
+ * snapshot of a showcase for /export, and a subscriber's template events.
  */
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import {
+  BatchWriteCommand,
   DynamoDBDocumentClient,
   GetCommand,
   PutCommand,
+  QueryCommand,
+  ScanCommand,
   TransactWriteCommand,
   UpdateCommand,
 } from "@aws-sdk/lib-dynamodb";
@@ -27,7 +37,7 @@ const isConditionFailure = (error) =>
   (error?.name === "TransactionCanceledException" &&
     error.CancellationReasons?.some((r) => r.Code === "ConditionalCheckFailed"));
 
-export function createStore(TableName, client = new DynamoDBClient({})) {
+export function createStore(TableName, { eventsTable, client = new DynamoDBClient({}) } = {}) {
   const db = DynamoDBDocumentClient.from(client, {
     marshallOptions: { removeUndefinedValues: true },
   });
@@ -151,9 +161,16 @@ export function createStore(TableName, client = new DynamoDBClient({})) {
           // ci marks a repository's CI runs, whose device is the repository.
           UpdateExpression:
             "SET firstSeen = if_not_exists(firstSeen, :now), lastSeen = :now" +
+            ", device = :device, licenseKey = :key" +
             (ci ? ", ci = :ci" : "") +
             " ADD exports :one",
-          ExpressionAttributeValues: { ":now": now, ":one": 1, ...(ci && { ":ci": true }) },
+          ExpressionAttributeValues: {
+            ":now": now,
+            ":one": 1,
+            ":device": deviceId,
+            ":key": key,
+            ...(ci && { ":ci": true }),
+          },
           ReturnValues: "UPDATED_OLD",
         }),
       );
@@ -194,6 +211,78 @@ export function createStore(TableName, client = new DynamoDBClient({})) {
         if (!isConditionFailure(error)) throw error;
         return { allowed: false, used: Number(error.Item?.count?.N ?? limit) };
       }
+    },
+
+    /* ---------- the telemetry events table ---------- */
+
+    async latestSnapshot(showcaseKey) {
+      const { Items = [] } = await db.send(
+        new QueryCommand({
+          TableName: eventsTable,
+          IndexName: "byShowcase",
+          KeyConditionExpression: "showcaseKey = :k AND begins_with(typeAt, :t)",
+          ExpressionAttributeValues: { ":k": showcaseKey, ":t": "snapshot#" },
+          ScanIndexForward: false,
+          Limit: 1,
+        }),
+      );
+      const item = Items[0];
+      return item ? { device: item.pk, receivedAt: item.receivedAt } : null;
+    },
+
+    /* A scan: USE rows are keyed by license and device in one string. It
+     * runs only when a license turns on, and the table is small. */
+    async devicesForLicense(key) {
+      const prefix = `USE#${key}#`;
+      const devices = [];
+      let ExclusiveStartKey;
+      do {
+        const page = await db.send(
+          new ScanCommand({
+            TableName,
+            FilterExpression: "begins_with(pk, :p)",
+            ProjectionExpression: "pk",
+            ExpressionAttributeValues: { ":p": prefix },
+            ExclusiveStartKey,
+          }),
+        );
+        for (const item of page.Items ?? []) devices.push(item.pk.slice(prefix.length));
+        ExclusiveStartKey = page.LastEvaluatedKey;
+      } while (ExclusiveStartKey);
+      return devices;
+    },
+
+    async deleteTemplateEvents(deviceId) {
+      let deleted = 0;
+      let ExclusiveStartKey;
+      do {
+        const page = await db.send(
+          new QueryCommand({
+            TableName: eventsTable,
+            KeyConditionExpression: "pk = :d",
+            FilterExpression: "#kind = :templates",
+            ProjectionExpression: "pk, sk",
+            ExpressionAttributeNames: { "#kind": "kind" },
+            ExpressionAttributeValues: { ":d": deviceId, ":templates": "templates" },
+            ExclusiveStartKey,
+          }),
+        );
+        const keys = (page.Items ?? []).map(({ pk, sk }) => ({ pk, sk }));
+        for (let i = 0; i < keys.length; i += 25) {
+          let requests = keys.slice(i, i + 25).map((Key) => ({ DeleteRequest: { Key } }));
+          for (let attempt = 0; requests.length && attempt < 5; attempt++) {
+            if (attempt) await new Promise((r) => setTimeout(r, 100 * 2 ** attempt));
+            const { UnprocessedItems } = await db.send(
+              new BatchWriteCommand({ RequestItems: { [eventsTable]: requests } }),
+            );
+            requests = UnprocessedItems?.[eventsTable] ?? [];
+          }
+          if (requests.length) throw new Error(`${requests.length} deletes left unprocessed`);
+        }
+        deleted += keys.length;
+        ExclusiveStartKey = page.LastEvaluatedKey;
+      } while (ExclusiveStartKey);
+      return deleted;
     },
   };
 }
