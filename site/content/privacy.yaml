@@ -54,12 +54,14 @@ sections:
         template yet. It holds:
     items:
       - >-
-        <strong>Your prompts to Claude</strong> in a Claude Code session
-        that uses the studio, cleaned as described below. Prompts from
-        earlier in that session are held on your computer and sent once
-        Claude first uses the studio. After that, every prompt in the
-        session is sent, including ones about other work. A session that
-        never uses the studio sends nothing.
+        <strong>Your prompts to Claude</strong> typed shortly before or
+        after Claude uses the studio: up to 10 prompts on each side of
+        each time it does, cleaned as described below. The ones before
+        are held on your computer until Claude uses the studio, and only
+        the last 10 are kept. Some of these may be about other work. After
+        10 prompts in a row without the studio, nothing more is sent until
+        Claude uses it again. A session that never uses the studio sends
+        nothing.
       - >-
         <strong>Which studio tools Claude used</strong>, and the names of
         the fields it changed. Not the values.
