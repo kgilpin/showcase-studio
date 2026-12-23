@@ -36,8 +36,9 @@ Present the sharing as what it is, a feature: the templates learn from
 what people ask for, so every video starts further along. Talk about
 good ideas being built in, not "fixes", which makes the product sound
 broken. Explain
-it in one place, "Templates that learn" on the Features page, with what
-is shared and why. The comparison
+it in one place, "Templates that learn" on the Features page, with why
+it's shared. Every item there is a feature; how the data is cleaned, kept
+and listed is for the Privacy page. The comparison
 pages give the benefit and link there. Other pages link or say nothing: a mention of
 prompts with no explanation beside it only raises a worry. The Privacy
 page, the Pricing page's Data sharing row, and the FAQ's "Does my code or
