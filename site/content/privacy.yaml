@@ -188,6 +188,11 @@ sections:
   - title: How we use it
     items:
       - >-
+        The <a href="/features#templates">templates learn</a> from it. When
+        the same idea shows up across many showcases, we build it into the
+        template, or the guidance Claude follows, so the next video starts
+        with it.
+      - >-
         We read it, with Claude's help, to find what to change in the
         templates, in the guidance Claude follows, in the studio's tools,
         and in the app.

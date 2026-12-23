@@ -69,7 +69,7 @@ Starts from a URL, recording or doc               the code repo
 Made in     their web app (cloud)                 Claude Code, on your computer
 Lives in    their account                         showcases/ in your git repo
 Updating    one video at a time, in their editor  Claude, across every video in showcases/
-Voice       AI voices and avatars                 you (teleprompter), or Polly
+Voice       AI voices and avatars                 you (teleprompter), Polly or ElevenLabs
 Shape       16:9 demo first                       9:16 short first, plus 4:3
 AI          theirs, billed to you as credits      your Claude subscription
 Pays        credits per second of video           free, unlimited; $9.50/month optional

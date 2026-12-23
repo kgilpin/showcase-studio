@@ -8,14 +8,13 @@
 head:
   title: Pricing
   description: >-
-    Free, with unlimited full-quality videos, in return for sharing your
-    prompts and how you change the templates. Or $9.50/month to keep your
-    work private.
+    Free, with unlimited full-quality videos. Or subscribe for
+    $9.50/month, with full-quality videos in CI too.
 
 title: Pricing
 lede: >-
-  Free, with unlimited videos, in return for helping us improve the
-  templates. Subscribe to keep your work private.
+  Free, with unlimited full-quality videos and templates that keep
+  learning.
 
 # The two cards. Each lists its first line, then everything in included,
 # then what it shares (the Data sharing row).
@@ -25,9 +24,9 @@ plans:
     price: $0
     first: <strong>Unlimited video exports</strong> on your own computers (not in CI)
     sharing: >-
-      Your prompts while you work on a showcase, how you changed its
-      template, templates you write, and diagnostics.
-      <a href="/privacy">What's sent</a>
+      Your prompts around your work in the studio, how you changed a
+      template, templates you write, and diagnostics. This is how the
+      templates learn. <a href="/privacy">What's sent</a>
     button: Download
   subscription:
     name: Subscription
@@ -53,15 +52,18 @@ included:
 
 questions_title: Questions
 questions:
-  - q: What does the free plan share?
+  - q: What does the free plan share, and why?
     a: >-
-      While you work on a showcase with Claude, your prompts to Claude, how
-      you changed the showcase from its template, and any templates you
-      write. Secrets and personal details are removed first. Also
-      diagnostics: errors, failed exports and which features you use. We
-      use it to make the templates and the app better. We never sell it or
-      use it to train AI models. The <a href="/privacy">Privacy</a> page
-      has the details.
+      The free plan shares what the
+      <a href="/features#templates">templates learn from</a>: your prompts
+      to Claude around your work in the studio, how you changed the
+      showcase from its template, and any templates you write.
+      An edit shows what you changed; the prompt shows why. When the same
+      idea keeps coming up, we build it into the templates, and your next
+      video starts with it. It also shares diagnostics: errors, failed
+      exports and which features you use. Secrets and personal details are
+      removed first. We never sell it or use it to train AI models. The
+      <a href="/privacy">Privacy</a> page has the details.
 
   - q: Why subscribe, if the free plan has unlimited videos?
     a: >-

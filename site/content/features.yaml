@@ -129,7 +129,7 @@ stages:
           The teleprompter films you with your camera while you read. The
           finished take saves to your phone or computer.
       - feature: No recording? Use an AI voice.
-        text: A natural-sounding voice reads your script, through your own AWS account.
+        text: A natural-sounding voice from Amazon Polly or ElevenLabs reads your script, through your own account.
     art:
       type: voice
       label: >-
