@@ -13,8 +13,9 @@ head:
   title: Showcase Studio vs. Trupeer
   description: >-
     Trupeer makes product videos with its own AI and charges credits for
-    every minute. Showcase Studio uses the Claude subscription you already
-    have, for a flat $9.50 a month with no limit on videos.
+    every minute. Showcase Studio uses the Claude subscription you
+    already have. It's free, with unlimited videos, or $9.50 a month to
+    keep your prompts private.
 
 name: Trupeer
 checked: 2026-12-13
@@ -36,9 +37,9 @@ cards:
     buys: for about <strong>20 minutes</strong> of AI video a month
   us:
     name: Showcase Studio
-    price: $9.50
+    price: $0
     per: / month
-    buys: for <strong>unlimited</strong> full-quality video
+    buys: for <strong>unlimited</strong> full-quality video. Or $9.50 a month to keep your prompts private
 
 why:
   title: One AI bill, not two
@@ -49,8 +50,8 @@ why:
       new take. When they run out, you wait for next month or buy more.
     - >-
       Showcase Studio doesn't sell AI. Your Claude Code does that work, on
-      the subscription you already have. So the price is flat, and a redo
-      costs nothing.
+      the subscription you already have. So there are no credits to buy,
+      and a redo costs nothing.
   receipts:
     them:
       title: With Trupeer
@@ -65,7 +66,7 @@ why:
       title: With Showcase Studio
       lines:
         - [Claude subscription, already paid]
-        - [Showcase Studio, $9.50 / mo]
+        - [Showcase Studio, $0 or $9.50 / mo]
         - [First cut, $0]
         - [New take, $0]
         - [More credits, none needed]
@@ -84,7 +85,7 @@ table:
       us: Your Claude Code subscription
     - label: Price
       them: Pro $49 and Scale $249 a month, or $40 and $199 a month paid yearly
-      us: $9.50 a month
+      us: $0, or $9.50 a month to keep your prompts private
     - label: How much video
       them: 2,000 credits a month on Pro (about 20 minutes), 10,000 on Scale, then $4 per 100 credits
       us: No limit
@@ -108,7 +109,7 @@ table:
       us: 9:16 for TikTok, Reels and Shorts, 4:3 for YouTube, and App Store screenshots, from the same scenes
     - label: Your files
       them: Uploaded to Trupeer
-      us: Stay on your computer
+      us: Stay on your computer. The free plan sends us your prompts, template changes, templates you write and diagnostics. A subscription sends only diagnostics, and you can turn them off
 
 choose:
   us:
@@ -140,6 +141,17 @@ questions:
       knowledge base and answer questions from it. Claude can't make or
       edit a video through it. With Showcase Studio, Claude makes the
       whole video, on your computer.
+  - q: Why is Showcase Studio free?
+    a: >-
+      Two reasons. Claude does the AI work, on your own subscription, so
+      we have no AI bill to pass on. And the free plan sends us data that
+      we use to improve the templates and the app: how you change the
+      templates, templates you write, diagnostics, and your prompts. Once
+      Claude uses the studio in a Claude Code session, that means every
+      prompt in the session, including ones about other work. Secrets and
+      personal details are removed on your computer first. We never sell
+      it or use it to train AI models. To keep your prompts private,
+      subscribe for $9.50 a month. See <a href="/privacy">Privacy</a>.
   - q: What does it cost to redo a video?
     a: >-
       Nothing. Drafts and full-quality videos are unlimited, on the free

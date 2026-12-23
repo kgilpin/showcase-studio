@@ -12,9 +12,10 @@
 head:
   title: Showcase Studio vs. ngram
   description: >-
-    ngram makes product videos with its own AI and charges by the second.
-    Showcase Studio uses the Claude subscription you already have, for a
-    flat $9.50 a month with no limit on videos.
+    ngram makes product videos with its own AI and charges by the
+    second. Showcase Studio uses the Claude subscription you already
+    have. It's free, with unlimited videos, or $9.50 a month to keep
+    your prompts private.
 
 # Their name, as they write it, for the list at /vs.
 name: ngram
@@ -40,9 +41,9 @@ cards:
     buys: for <strong>1,000 seconds</strong> of 1080p video
   us:
     name: Showcase Studio
-    price: $9.50
+    price: $0
     per: / month
-    buys: for <strong>unlimited</strong> full-quality video
+    buys: for <strong>unlimited</strong> full-quality video. Or $9.50 a month to keep your prompts private
 
 # Why the prices differ: a short text beside two receipts, theirs then
 # ours. Each receipt is a list of lines (what, then how much) and a last
@@ -55,8 +56,8 @@ why:
       video uses them up, and so does every redo.
     - >-
       Showcase Studio doesn't sell AI. Your Claude Code does that work, on
-      the subscription you already have. So the price is flat, and a redo
-      costs nothing.
+      the subscription you already have. So there are no credits to buy,
+      and a redo costs nothing.
   receipts:
     them:
       title: With ngram
@@ -71,7 +72,7 @@ why:
       title: With Showcase Studio
       lines:
         - [Claude subscription, already paid]
-        - [Showcase Studio, $9.50 / mo]
+        - [Showcase Studio, $0 or $9.50 / mo]
         - [First cut (30 s), $0]
         - [Redo, $0]
         - [Redo, $0]
@@ -91,7 +92,7 @@ table:
       us: Your Claude Code subscription
     - label: Price
       them: $29, $59 or $299 a month, 20% less a year at a time
-      us: $9.50 a month
+      us: $0, or $9.50 a month to keep your prompts private
     - label: Video quality
       them: 720p at $29, 1080p at $59, 4K at $299
       us: 1080×1920 and 1440×1080, on the free plan too
@@ -118,7 +119,7 @@ table:
       us: 9:16 for TikTok, Reels and Shorts, 4:3 for YouTube, and App Store screenshots
     - label: Your files
       them: Uploaded to ngram
-      us: Stay on your computer
+      us: Stay on your computer. The free plan sends us your prompts, template changes, templates you write and diagnostics. A subscription sends only diagnostics, and you can turn them off
 
 # When each one is the better choice. Be fair here: a reader who knows
 # ngram should agree with its column.
@@ -158,6 +159,17 @@ questions:
       is done and who pays for the AI. With ngram, the video is made on
       ngram's servers and uses ngram credits. With Showcase Studio, it's
       made on your computer, by your own Claude Code.
+  - q: Why is Showcase Studio free?
+    a: >-
+      Two reasons. Claude does the AI work, on your own subscription, so
+      we have no AI bill to pass on. And the free plan sends us data that
+      we use to improve the templates and the app: how you change the
+      templates, templates you write, diagnostics, and your prompts. Once
+      Claude uses the studio in a Claude Code session, that means every
+      prompt in the session, including ones about other work. Secrets and
+      personal details are removed on your computer first. We never sell
+      it or use it to train AI models. To keep your prompts private,
+      subscribe for $9.50 a month. See <a href="/privacy">Privacy</a>.
   - q: What does it cost to redo a video?
     a: >-
       Nothing. Drafts and full-quality videos are unlimited, on the free

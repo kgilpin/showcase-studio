@@ -10,9 +10,10 @@
 head:
   title: Showcase Studio vs. Clueso
   description: >-
-    Clueso makes product videos with its own AI and meters both AI credits
-    and export minutes. Showcase Studio uses the Claude subscription you
-    already have, for a flat $9.50 a month with no limit on videos.
+    Clueso makes product videos with its own AI and meters both AI
+    credits and export minutes. Showcase Studio uses the Claude
+    subscription you already have. It's free, with unlimited videos, or
+    $9.50 a month to keep your prompts private.
 
 name: Clueso
 checked: 2026-12-13
@@ -34,9 +35,9 @@ cards:
     buys: paid yearly, for <strong>15 minutes</strong> of video a month
   us:
     name: Showcase Studio
-    price: $9.50
+    price: $0
     per: / month
-    buys: for <strong>unlimited</strong> full-quality video
+    buys: for <strong>unlimited</strong> full-quality video. Or $9.50 a month to keep your prompts private
 
 why:
   title: One AI bill, not two
@@ -48,8 +49,8 @@ why:
       next month.
     - >-
       Showcase Studio doesn't sell AI. Your Claude Code does that work, on
-      the subscription you already have. So the price is flat, and a redo
-      costs nothing.
+      the subscription you already have. So there are no credits to buy,
+      and a redo costs nothing.
   receipts:
     them:
       title: With Clueso
@@ -64,7 +65,7 @@ why:
       title: With Showcase Studio
       lines:
         - [Claude subscription, already paid]
-        - [Showcase Studio, $9.50 / mo]
+        - [Showcase Studio, $0 or $9.50 / mo]
         - [AI credits, none needed]
         - [Video exports, no limit]
         - [Redo, $0]
@@ -83,7 +84,7 @@ table:
       us: Your Claude Code subscription
     - label: Price
       them: Solo $30 and Business $75 a month, paid yearly, on sale (normally $50 and $150)
-      us: $9.50 a month
+      us: $0, or $9.50 a month to keep your prompts private
     - label: Video quality
       them: 1080p free, 2K on Solo, 4K on Business
       us: 1080×1920 and 1440×1080, on the free plan too
@@ -110,7 +111,7 @@ table:
       us: 9:16 for TikTok, Reels and Shorts, 4:3 for YouTube, and App Store screenshots, from the same scenes
     - label: Your files
       them: Uploaded to Clueso
-      us: Stay on your computer
+      us: Stay on your computer. The free plan sends us your prompts, template changes, templates you write and diagnostics. A subscription sends only diagnostics, and you can turn them off
 
 choose:
   us:
@@ -149,6 +150,17 @@ questions:
       and you can add your own recordings. Showcase Studio turns them into
       scenes. Claude can also read your code, so it knows how each feature
       works, not just what the screen shows.
+  - q: Why is Showcase Studio free?
+    a: >-
+      Two reasons. Claude does the AI work, on your own subscription, so
+      we have no AI bill to pass on. And the free plan sends us data that
+      we use to improve the templates and the app: how you change the
+      templates, templates you write, diagnostics, and your prompts. Once
+      Claude uses the studio in a Claude Code session, that means every
+      prompt in the session, including ones about other work. Secrets and
+      personal details are removed on your computer first. We never sell
+      it or use it to train AI models. To keep your prompts private,
+      subscribe for $9.50 a month. See <a href="/privacy">Privacy</a>.
   - q: What does it cost to redo a video?
     a: >-
       Nothing. Drafts and full-quality videos are unlimited, on the free

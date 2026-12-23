@@ -12,8 +12,9 @@ head:
   title: Showcase Studio vs. CapCut
   description: >-
     CapCut Pro runs its own AI and bills it in monthly AI credits.
-    Showcase Studio uses the Claude subscription you already have, for a
-    flat $9.50 a month with no limit on videos.
+    Showcase Studio uses the Claude subscription you already have. It's
+    free, with unlimited videos, or $9.50 a month to keep your prompts
+    private.
 
 name: CapCut
 checked: 2026-12-13
@@ -36,9 +37,9 @@ cards:
     buys: for <strong>1,200 AI credits</strong> a month
   us:
     name: Showcase Studio
-    price: $9.50
+    price: $0
     per: / month
-    buys: for <strong>unlimited</strong> full-quality video
+    buys: for <strong>unlimited</strong> full-quality video. Or $9.50 a month to keep your prompts private
 
 why:
   title: One AI bill, not two
@@ -49,8 +50,8 @@ why:
       credits run out, you buy more.
     - >-
       Showcase Studio doesn't sell AI. Your Claude Code does that work, on
-      the subscription you already have. So the price is flat, and a redo
-      costs nothing.
+      the subscription you already have. So there are no credits to buy,
+      and a redo costs nothing.
   receipts:
     them:
       title: With CapCut
@@ -65,7 +66,7 @@ why:
       title: With Showcase Studio
       lines:
         - [Claude subscription, already paid]
-        - [Showcase Studio, $9.50 / mo]
+        - [Showcase Studio, $0 or $9.50 / mo]
         - [AI credits, none needed]
         - [New scene, $0]
         - [Redo, $0]
@@ -84,7 +85,7 @@ table:
       us: Your Claude Code subscription
     - label: Price
       them: Pro $19.99 a month or $179.99 a year, Ultra $79 a month. Prices vary by region
-      us: $9.50 a month
+      us: $0, or $9.50 a month to keep your prompts private
     - label: How much AI
       them: 1,200 AI credits a month on Pro, 8,645 on Ultra, then buy more
       us: No limit beyond your Claude plan
@@ -109,6 +110,9 @@ table:
     - label: Shapes
       them: The shape you pick for each project
       us: 9:16 for TikTok, Reels and Shorts, 4:3 for YouTube, and App Store screenshots, from the same scenes
+    - label: Your files
+      them: In your CapCut account, synced across your devices
+      us: Stay on your computer. The free plan sends us your prompts, template changes, templates you write and diagnostics. A subscription sends only diagnostics, and you can turn them off
 
 choose:
   us:
@@ -145,6 +149,17 @@ questions:
       Not that we could find. CapCut has a plugin for ChatGPT, in the US
       only, and no Claude connector on its site. With Showcase Studio,
       Claude makes the whole video.
+  - q: Why is Showcase Studio free?
+    a: >-
+      Two reasons. Claude does the AI work, on your own subscription, so
+      we have no AI bill to pass on. And the free plan sends us data that
+      we use to improve the templates and the app: how you change the
+      templates, templates you write, diagnostics, and your prompts. Once
+      Claude uses the studio in a Claude Code session, that means every
+      prompt in the session, including ones about other work. Secrets and
+      personal details are removed on your computer first. We never sell
+      it or use it to train AI models. To keep your prompts private,
+      subscribe for $9.50 a month. See <a href="/privacy">Privacy</a>.
   - q: What does it cost to redo a video?
     a: >-
       Nothing. Drafts and full-quality videos are unlimited, on the free
