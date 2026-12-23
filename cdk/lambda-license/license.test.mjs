@@ -733,7 +733,11 @@ describe("free exports with a showcaseKey", () => {
   it("refuses one when the snapshot is older, missing, or from another device", async () => {
     const stale = memoryStore();
     stale.events.push(storedEvent({ ago: SNAPSHOT_FRESH_MS + 1 }));
-    expect((await ask(stale))[1]).toEqual({ allowed: false, licensed: false, snapshot: "missing" });
+    expect((await ask(stale))[1]).toEqual({
+      allowed: false,
+      licensed: false,
+      reason: "sharing-required",
+    });
 
     expect((await ask(memoryStore()))[1].allowed).toBe(false);
 

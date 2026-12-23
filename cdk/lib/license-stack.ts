@@ -172,9 +172,9 @@ export class LicenseStack extends cdk.Stack {
       }),
     );
 
-    new cdk.CfnOutput(this, "TelemetryUrl", {
-      value: cdk.Fn.join("", [telemetryUrl.url, "telemetry"]),
-      description: "The studio posts events here",
+    new cdk.CfnOutput(this, "TelemetryApiUrl", {
+      value: telemetryUrl.url,
+      description: "The studio's telemetryUrl setting; it posts events to <this>telemetry",
     });
     new cdk.CfnOutput(this, "EventsTableName", { value: events.tableName });
     new cdk.CfnOutput(this, "TelemetryReaderRoleArn", { value: reader.roleArn });

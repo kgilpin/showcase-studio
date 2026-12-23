@@ -417,7 +417,7 @@ export async function recordExport(payload, { store, now, log = console.log }) {
         allowed: fresh,
         licensed: false,
         ...(licenseProblem && { licenseProblem }),
-        ...(!fresh && { snapshot: "missing" }),
+        ...(!fresh && { reason: "sharing-required" }),
       },
     ];
   }

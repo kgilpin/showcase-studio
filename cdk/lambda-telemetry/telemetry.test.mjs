@@ -63,7 +63,7 @@ describe("POST /telemetry", () => {
     const events = [prompt("make the hook shorter"), snapshot(), started()];
     const [status, body] = await run({ events }, store);
     expect(status).toBe(200);
-    expect(body).toEqual({ stored: events.map((e) => e.id), rejected: [] });
+    expect(body).toEqual({ ok: true, ids: events.map((e) => e.id), rejected: [] });
     expect(store.items.size).toBe(3);
   });
 
@@ -74,7 +74,7 @@ describe("POST /telemetry", () => {
     const store = memoryStore();
     expect((await run({ events }, store))[0]).toBe(400);
     expect(store.items.size).toBe(0);
-    expect((await run({ events: events.slice(1) }))[1].stored).toHaveLength(MAX_BATCH);
+    expect((await run({ events: events.slice(1) }))[1].ids).toHaveLength(MAX_BATCH);
   });
 
   it("rejects each bad event and keeps the rest", async () => {
@@ -85,7 +85,7 @@ describe("POST /telemetry", () => {
     const extra = { ...started(), email: "x" };
     const big = prompt("x".repeat(2000));
     const [, body] = await run({ events: [unknown, wrongKind, good, noDevice, extra, big, null] });
-    expect(body.stored).toEqual([good.id]);
+    expect(body.ids).toEqual([good.id]);
     expect(body.rejected.map((r) => r.id)).toEqual([
       unknown.id,
       wrongKind.id,
@@ -102,7 +102,7 @@ describe("POST /telemetry", () => {
     const event = started();
     await run({ events: [event] }, store);
     const [, body] = await run({ events: [event] }, store);
-    expect(body.stored).toEqual([event.id]);
+    expect(body.ids).toEqual([event.id]);
     expect(store.items.size).toBe(1);
   });
 });
@@ -120,7 +120,7 @@ describe("the cleaning checks", () => {
     });
     const store = memoryStore();
     const [, body] = await run({ events: [email, key, home, error, errorEvent] }, store, log);
-    expect(body.stored).toEqual([error.id]);
+    expect(body.ids).toEqual([error.id]);
     expect(body.rejected.map((r) => r.reason)).toEqual([
       "still holds email after cleaning",
       "still holds aws-key after cleaning",
@@ -166,7 +166,7 @@ describe("devices with a license", () => {
     const p = prompt("hello");
     const d = started();
     const [, body] = await run({ events: [p, d] }, store);
-    expect(body.stored).toEqual([d.id]);
+    expect(body.ids).toEqual([d.id]);
     expect(body.rejected).toEqual([
       { id: p.id, reason: "template data isn't taken from a device with a license" },
     ]);

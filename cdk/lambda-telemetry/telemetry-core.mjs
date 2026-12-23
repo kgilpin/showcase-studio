@@ -4,11 +4,12 @@
  *   POST /telemetry  { events: [ … up to MAX_BATCH ] }
  *     400 { error }                  the whole batch: not JSON, no events
  *                                    list, or more than MAX_BATCH events
- *     200 { stored, rejected }       stored: ids the server now holds,
+ *     200 { ok, ids, rejected }      ids: the ids the server now holds,
  *                                    new or already there (a retry);
  *                                    rejected: [{ id, reason }] for events
- *                                    it will never take, so the sender
- *                                    drops them rather than retry
+ *                                    it will never take. The sender
+ *                                    (server/telemetry) drops every event
+ *                                    not in ids and never retries it
  *
  * Each event, in order:
  *
@@ -165,5 +166,5 @@ export async function receive(payload, { store, now, log = console.log }) {
     await store.putEvent(eventItem(event, now));
     stored.push(id);
   }
-  return [200, { stored, rejected }];
+  return [200, { ok: true, ids: stored, rejected }];
 }
