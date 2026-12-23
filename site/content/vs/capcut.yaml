@@ -122,7 +122,6 @@ choose:
       - You want the video made from your app, not cut by hand.
       - You need App Store screenshots from the same scenes.
       - You want your videos in git, next to the code, and updated when the app changes.
-      - You want templates that get better as people use them.
   them:
     title: Choose CapCut if
     items:
@@ -149,18 +148,6 @@ questions:
       Not that we could find. CapCut has a plugin for ChatGPT, in the US
       only, and no Claude connector on its site. With Showcase Studio,
       Claude makes the whole video.
-  - q: Do the templates get better over time?
-    a: >-
-      Yes, and your work helps. Each fix you ask Claude for shows where a
-      template fell short. When the same fix shows up across many
-      showcases, we build it into the template, so the next video, yours
-      included, starts closer to done. That's also why the free plan can
-      be unlimited: it shares what the templates learn from. That is how
-      you change them, templates you write, the prompts around your work
-      in the studio, and diagnostics, with secrets and personal details
-      removed first. We never sell it or use it to train AI models. The
-      <a href="/privacy">Privacy</a> page has the details.
-      Subscribers' work isn't shared.
   - q: What does it cost to redo a video?
     a: >-
       Nothing. Drafts and full-quality videos are unlimited, on the free

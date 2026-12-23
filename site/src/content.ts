@@ -201,7 +201,14 @@ export type PrivacyContent = {
   sections: PrivacySection[];
 };
 
-export type CompareContent = { head: Head; title: string; lede: string; link: string };
+export type CompareContent = {
+  head: Head;
+  title: string;
+  lede: string;
+  link: string;
+  /* On every comparison page: the templates, and that they learn. */
+  learns: { title: string; text: string[]; kinds: { name: string; text: string }[] };
+};
 
 /* Every comparison page, by its file name, which is also its path:
  * content/vs/ngram.yaml is /vs/ngram. */

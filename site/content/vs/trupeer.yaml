@@ -119,7 +119,6 @@ choose:
       - You post short videos on TikTok, Reels or Shorts, or need App Store screenshots.
       - You want to be in the video yourself, not an avatar.
       - You want your videos in git, next to the code, and updated when the app changes.
-      - You want templates that get better as people use them.
   them:
     title: Choose Trupeer if
     items:
@@ -141,18 +140,6 @@ questions:
       knowledge base and answer questions from it. Claude can't make or
       edit a video through it. With Showcase Studio, Claude makes the
       whole video, on your computer.
-  - q: Do the templates get better over time?
-    a: >-
-      Yes, and your work helps. Each fix you ask Claude for shows where a
-      template fell short. When the same fix shows up across many
-      showcases, we build it into the template, so the next video, yours
-      included, starts closer to done. That's also why the free plan can
-      be unlimited: it shares what the templates learn from. That is how
-      you change them, templates you write, the prompts around your work
-      in the studio, and diagnostics, with secrets and personal details
-      removed first. We never sell it or use it to train AI models. The
-      <a href="/privacy">Privacy</a> page has the details.
-      Subscribers' work isn't shared.
   - q: What does it cost to redo a video?
     a: >-
       Nothing. Drafts and full-quality videos are unlimited, on the free

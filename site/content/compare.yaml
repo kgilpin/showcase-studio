@@ -17,3 +17,33 @@ lede: >-
 
 # The link under each entry; the service's name goes after it.
 link: Showcase Studio vs.
+
+# On every comparison page, after the receipts: what Showcase Studio has
+# that a general video tool doesn't. It's here once because it's about us,
+# not them. The kinds are the studio's templates (server/templates/). What
+# the templates learn from is explained on the Features page (#templates),
+# not here.
+learns:
+  title: Made for your kind of video, and always learning
+  text:
+    - >-
+      A general video tool has to suit every kind of video. Showcase Studio
+      is made for a few, and each has its own template, with the scenes,
+      the order and the length that suit it.
+    - >-
+      And the templates learn. When people keep asking for the same fix, we
+      build it into the template, so your next video starts closer to done.
+      <a href="/features#templates">How it works</a>
+  kinds:
+    - name: Product launch
+      text: A new product, for people who haven't heard of it.
+    - name: Feature explainer
+      text: One feature, or a few, each shown working.
+    - name: How-to
+      text: One task, step by step.
+    - name: Worked example
+      text: One real case, from the problem to the proof.
+    - name: Code change
+      text: What a pull request does, and how to check it.
+    - name: Code issue
+      text: What goes wrong, and what a fix needs.

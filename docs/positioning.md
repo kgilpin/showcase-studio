@@ -33,10 +33,16 @@ privacy ("or $9.50 to keep your prompts private"): that raises a worry
 where the reader is only comparing prices.
 
 Present the sharing as what it is, a feature: the templates learn from
-the fixes people ask for, so every video starts closer to done. Say it
-lower on the page, with what is shared and a link to Privacy in the same
-place. Don't say the app learns "by itself": we read the patterns and
-change the templates.
+the fixes people ask for, so every video starts closer to done. Explain
+it in one place, "Templates that learn" on the Features page, with what
+is shared and why. The comparison
+pages give the benefit and link there. Other pages link or say nothing: a mention of
+prompts with no explanation beside it only raises a worry. The Privacy
+page, the Pricing page's Data sharing row, and the FAQ's "Does my code or
+video leave my computer?" still have to say what is sent.
+
+Don't say the app learns "by itself": we read the patterns and change
+the templates.
 
 ```
 ngram and similar                         Showcase Studio
@@ -175,10 +181,14 @@ What the numbers mean for the buyer:
    to people with many videos (a video per feature, or videos rebuilt
    every release), less to someone with two.
 
-10. **The templates learn.** Each fix a user asks for shows where a
-    template fell short. When the same fix shows up across many
-    showcases, it goes into the template, and everyone's next video
-    starts with it done.
+10. **It's made for specific kinds of video, and it learns.** A general
+    video tool has to suit every video. Ours has a template for each job:
+    a launch, a feature explainer, a how-to, a worked example, a code
+    change, a code issue. Each fix a user asks for shows where one fell
+    short. When the same fix shows up across many showcases, it goes into
+    the template, and everyone's next video starts with it done. Every
+    comparison page says this (`learns` in `site/content/compare.yaml`).
+    Say it about us. Don't say another tool can't: we haven't checked.
 
 ## Where they win (don't fight here)
 

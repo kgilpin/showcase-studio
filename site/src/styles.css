@@ -1697,6 +1697,28 @@ main {
   color: var(--soft);
 }
 
+/* The kinds of video there are templates for, two to a row. */
+.vs-kinds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vs-kinds li {
+  padding: 18px 20px;
+  border-left: 4px solid var(--mark);
+  background: #fff;
+  color: var(--soft);
+}
+
+.vs-kinds strong {
+  display: block;
+  color: var(--ink);
+}
+
 /* Two till receipts, side by side and tilted a little apart: white paper,
    a typewriter face, dots between each thing and its price, and a torn
    bottom edge. */
@@ -2175,7 +2197,8 @@ footer .brand {
     gap: 40px;
   }
 
-  .vs-choose {
+  .vs-choose,
+  .vs-kinds {
     grid-template-columns: 1fr;
   }
 

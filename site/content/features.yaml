@@ -240,3 +240,51 @@ stages:
         Three exports of one video: a tall TikTok video, a 4:3 video and a
         set of App Store screenshots
       exports: [TikTok, "4:3", App Store]
+
+  # The one place that explains what the free plan shares and why; other
+  # pages link here (#templates) or to the Privacy page. What is shared is
+  # docs/telemetry.md. The requests in the picture are an illustration.
+  - id: templates
+    title: Templates that learn
+    items:
+      - feature: Common fixes get built in.
+        text: >-
+          Your video starts from a template, such as a product launch or a
+          how-to. When people keep asking for the same fix, we build it into
+          the template, so your next video starts closer to done.
+      - feature: They learn why, not just what.
+        text: >-
+          An edit shows that a caption got shorter. Your request to Claude
+          shows that it was too long to read. So the free plan shares both
+          with us: how you change a template, and your prompts around your
+          work in the studio. It also shares templates you write, and
+          diagnostics such as errors.
+      - feature: You can see what's shared.
+        text: >-
+          The studio lists what it sends. Secrets and personal details are
+          removed on your computer first. We never sell any of it or use it to
+          train AI models, and subscribers' prompts and templates aren't
+          shared. See <a href="/privacy">Privacy</a>.
+    art:
+      type: window
+      title: Template · Product launch
+      label: >-
+        Three people ask Claude to add their logo to the last slide, in
+        different words. The product launch template gets a logo on its end
+        slide, and the next video starts with it there. Under them, the
+        settings link that lists what's sent
+      text: |-
+        <note>what people ask Claude</note>
+        "Put our logo on the end slide"  <pin>2</pin>
+        "Add the logo at the end"
+        "Finish on our logo"
+
+        <note>the template</note>
+        └── <dir>end</dir>
+            <note>+ your logo</note>          <pin>1</pin>
+
+        <note>your next video</note>
+        └── <dir>end</dir>  logo already there
+
+        <note>Settings, Data sharing</note>
+        See what's sent  <pin>3</pin>
