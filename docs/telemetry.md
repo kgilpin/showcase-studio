@@ -586,6 +586,28 @@ Action in this repo: its logs are public.
 None left in the design. Before launch, the GDPR review of the free
 plan's wording (see "Who sends what").
 
+## Turning the free plan on at release
+
+Until the studio knows where to send, it sends nothing, sends no
+`showcaseKey` to `/export`, and the service still counts the old two
+free videos. So the free plan starts with the release, in this order:
+
+| Step | What                                                                                                                                                                                                              |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Deploy `ShowcaseLicenseStack-Prod`. Wait until the license table's `byDevice` index is `ACTIVE`: while DynamoDB builds it (about 5 minutes on dev), every `/telemetry` request fails.                             |
+| 2    | Set `TELEMETRY_URL` in `server/telemetry/sender.mjs` to the prod stack's `TelemetryApiUrl`.                                                                                                                       |
+| 3    | Remove the two-video leftovers in the studio: `LIMIT_MESSAGE`, and `freeLeft` and `freeLimit` in `status()` (`server/license.mjs`), the `StudioLicense` type (`src/lib/studio.ts`) and `StudioSettings.test.tsx`. |
+| 4    | Release the app, then deploy the site (its Pricing and Privacy pages describe the new plan).                                                                                                                      |
+
+The service keeps the two-video count for requests with no
+`showcaseKey`, so studios from before telemetry keep working as they
+did.
+
+To test against dev before then, point a computer at it with
+`telemetryUrl` in `settings.json` (or `TELEMETRY_URL` in the
+environment) and `licenseUrl` (or `LICENSE_URL`) at the dev license
+service.
+
 ## What the prototype showed
 
 `scripts/telemetry/` (branch `feature/telemetry-prototype`) rebuilt one
