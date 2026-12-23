@@ -179,6 +179,14 @@ export function createSender({
     if (response.status >= 400) return { result: "refused", why: `status ${response.status}` };
     const body = await response.json().catch(() => ({}));
     const ids = Array.isArray(body.ids) ? body.ids : [];
+    /* Events the service will never take (a bad shape, text that still
+     * looks secret): dropped, and logged with the service's reason. */
+    if (Array.isArray(body.rejected) && body.rejected.length > 0) {
+      const reasons = [...new Set(body.rejected.map((r) => String(r?.reason ?? "?")))];
+      log(
+        `studio: the telemetry service refused ${body.rejected.length} events (${reasons.join("; ")})`,
+      );
+    }
     return { result: "sent", ids: new Set(ids) };
   }
 
