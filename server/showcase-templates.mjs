@@ -246,6 +246,36 @@ export function findTemplate(libraryDir, id, options) {
   return listTemplates(libraryDir, options).templates.find((t) => t.id === id);
 }
 
+/** Where the template with this id comes from, and its file's text:
+ *  `{source: "library" | "studio", text}`, or undefined. The library's
+ *  own wins, as in listTemplates. Telemetry sends a library's own
+ *  template whole (docs/telemetry.md, custom_template). */
+export function templateSource(libraryDir, id, { shippedDir = SHIPPED_TEMPLATES_DIR } = {}) {
+  if (!ID.test(String(id))) return undefined;
+  const places = [
+    ...(libraryDir ? [[path.join(libraryDir, LIBRARY_TEMPLATES_DIR), "library"]] : []),
+    [shippedDir, "studio"],
+  ];
+  for (const [dir, source] of places) {
+    const file = path.join(dir, `${id}.yaml`);
+    if (!existsSync(file)) continue;
+    try {
+      return { source, text: readFileSync(file, "utf8") };
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
+}
+
+/** Where each scene of a new showcase came from, in the order
+ *  starterShowcaseYaml writes them: the template scene's id, or "added"
+ *  for the starter scene a showcase with no template gets. */
+export function starterOrigins(template) {
+  if (template?.scenes?.length > 0) return template.scenes.map((scene) => scene.id);
+  return ["added"];
+}
+
 /** A template as the list shows it: enough to choose from. */
 export function templateSummary(template) {
   return {

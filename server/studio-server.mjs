@@ -133,6 +133,9 @@ import {
 } from "./library-config.mjs";
 import { loadSettings, saveSettings } from "./settings.mjs";
 import { telemetryActions } from "./telemetry/page-actions.mjs";
+import { createTemplateEvents } from "./telemetry/scenes.mjs";
+import { snapshotReason } from "./telemetry/snapshot.mjs";
+import { emit as emitTelemetryEvent } from "./telemetry/outbox.mjs";
 import { airDrop, canAirDrop } from "./airdrop.mjs";
 import { copyToClipboard, createShare, openInBrowser } from "./share.mjs";
 import { createLicense, LicenseRequired } from "./license.mjs";
@@ -385,6 +388,9 @@ export function createStudio({
    * the build calls Polly or ElevenLabs. Tests pass a stand-in, so they
    * never call a paid service. */
   synthesize,
+  /* Writes one telemetry event (server/telemetry/outbox.mjs emit); tests
+   * pass a stand-in. */
+  emitTelemetry = emitTelemetryEvent,
 }) {
   let showcasesDir = path.resolve(initialDir);
   /* Never make a library inside another one: scaffold() would write
@@ -659,6 +665,7 @@ add notes specific to this library below, and the studio won't touch them.
             return;
           }
           for (const [showcaseId, files] of byShowcase) {
+            templateEvents.noteOutside(showcaseId);
             emit("showcase-changed", { showcaseId, files });
           }
         }, 250);
@@ -681,6 +688,26 @@ add notes specific to this library below, and the studio won't touch them.
   });
   const share = createShare({ getLibrary: () => showcasesDir, exportRecords });
 
+  /* Template events (server/telemetry/scenes.mjs, docs/telemetry.md):
+   * where each scene came from, edits, snapshots. A post link recorded,
+   * by the page or by Claude's share_record, is one. */
+  const templateEvents = createTemplateEvents({
+    getLibrary: () => showcasesDir,
+    appVersion: version,
+    emit: emitTelemetry,
+    log,
+  });
+  {
+    const recordPostUrl = share.recordPostUrl;
+    share.recordPostUrl = (request) => {
+      const record = recordPostUrl(request);
+      templateEvents.shareRecorded(record.showcaseId, record.destination, {
+        serverFacts: statusFacts(record.showcaseId),
+      });
+      return record;
+    };
+  }
+
   /* ---------- licensing (server/license.mjs) ---------- */
 
   /* Every change to what the page should show — a check, a checkout
@@ -701,6 +728,11 @@ add notes specific to this library below, and the studio won't touch them.
     /* Full-quality videos need a license or a free export; the page asks
      * first, so this refusal is what Claude's export tool (and --export)
      * meet. */
+    /* The snapshot goes first: a free full-quality export sends it with
+     * the rest of the outbox before /export (docs/telemetry.md). */
+    const reason = snapshotReason(kind);
+    if (reason)
+      templateEvents.snapshot(showcaseId, reason, { serverFacts: statusFacts(showcaseId) });
     const verdict = await license.beforeExport(kind);
     if (!verdict.allowed) throw new LicenseRequired(verdict.message);
     /* Stale clips or a stale voiceover would render into the video:
@@ -961,6 +993,7 @@ add notes specific to this library below, and the studio won't touch them.
   });
   const changeLog = createChangeLog(() => showcasesDir, {
     log,
+    telemetry: templateEvents,
     onAppend: (entry) => {
       history.noteShowcase(entry.showcaseId, entry.kind);
       autoBuild.noteShowcase(entry.showcaseId, entry.kind, entry.file);
@@ -1042,6 +1075,7 @@ add notes specific to this library below, and the studio won't touch them.
       path.join(showcasesDir, id, "showcase.yaml"),
       starterShowcaseYaml(title, { template, purpose, view, audience, goal }),
     );
+    templateEvents.created(id, template);
     /* A --new studio is now locked to the showcase it created. */
     if (lock?.kind === "new") {
       lock = { kind: "showcase", showcaseId: id };
