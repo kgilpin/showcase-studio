@@ -41,10 +41,10 @@ describe("diagnostic events", () => {
     const { telemetry, posted } = telemetryWith();
     telemetry.start();
     await telemetry.close();
-    const [event] = outbox();
+    // close() sends what's waiting, here to the fake service.
+    const [event] = posted.flatMap((batch) => batch.events);
     expect(event.type).toBe("studio_started");
     expect(event.data).toMatchObject({ mode: "desktop", os: os.platform(), arch: os.arch() });
-    expect(posted).toEqual([]); // no service URL yet: nothing sent
   });
 
   it("writes export_finished with how long the export took", () => {
