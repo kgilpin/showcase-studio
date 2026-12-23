@@ -106,7 +106,7 @@ import {
 import { COVER_SCHEMA } from "../src/content/cover-rules.mjs";
 import { clearSnapshots, snapshotDir, snapshotId, takeSnapshot } from "./export-snapshot.mjs";
 import { exportLabel } from "../src/lib/export-kinds.mjs";
-import { registerStudio } from "../src/lib/page-error.mjs";
+import { onPageError, registerStudio } from "../src/lib/page-error.mjs";
 import { SHOWCASE_SCHEMA } from "../src/content/showcase-schema.mjs";
 import { THEME_SCHEMA } from "../src/content/theme-rules.mjs";
 import { EXPORT_KINDS } from "./launch-options.mjs";
@@ -728,6 +728,10 @@ add notes specific to this library below, and the studio won't touch them.
     device: () => license.device(),
     log,
   });
+  /* A page that failed to render on the server, as a diagnostic. */
+  const stopPageErrors = onPageError((pageError) =>
+    studioTelemetry.error("page", { code: "render", message: pageError.message }),
+  );
   license = licensing({
     settings,
     openUrl,
@@ -1829,6 +1833,7 @@ add notes specific to this library below, and the studio won't touch them.
 
     async close() {
       unregisterStudio();
+      stopPageErrors();
       transcribeJobs.close();
       license.close();
       await studioTelemetry.close();

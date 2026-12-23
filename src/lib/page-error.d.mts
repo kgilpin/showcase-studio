@@ -9,6 +9,8 @@ export function recordPageError(
 
 export function clearPageError(): void;
 
+export function onPageError(listener: (pageError: PageError) => void): () => void;
+
 export function currentPageError(): PageError | null;
 
 export function pageErrorField(): { pageError?: PageError };
