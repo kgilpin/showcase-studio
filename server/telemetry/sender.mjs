@@ -51,10 +51,15 @@ import { SENT_LOG } from "./page-actions.mjs";
 import { showcaseKeyFor } from "../license.mjs";
 
 /* The telemetry service's Function URL (cdk/, the Telemetry Lambda).
- * null until the service is deployed: with no URL nothing is sent and
- * events wait in the outbox. telemetryUrl in settings.json or
- * TELEMETRY_URL in the environment points a machine at one. */
-export const TELEMETRY_URL = null;
+ * For now this is the DEV service (ShowcaseLicenseStack-Dev's
+ * TelemetryApiUrl). Before a release it becomes the prod one
+ * (docs/telemetry.md, "Turning the free plan on at release"). The license
+ * service is still prod (LICENSE_URL), and /export looks for the snapshot
+ * in its own stack's events, so a free full-quality export needs
+ * licenseUrl pointed at dev as well. telemetryUrl in settings.json or
+ * TELEMETRY_URL in the environment points a machine elsewhere. */
+export const TELEMETRY_URL =
+  "https://lxgwynnmnpxq2q6wrc5c5gutuq0scgxi.lambda-url.us-east-1.on.aws/";
 
 /** How often a running studio sends. */
 export const SEND_EVERY_MS = 30_000;

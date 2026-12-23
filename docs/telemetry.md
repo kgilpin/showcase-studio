@@ -209,17 +209,30 @@ studio ────────────────┴─► append ──�
 ### Which prompts are sent
 
 The plugin runs in every Claude Code session, including ones about
-other work. So:
+other work. A session's working folder can't tell the two apart: with
+the plugin, Claude runs in the user's app repository, and a showcase
+often needs work in the app's code too. So the rule is about distance
+from the studio instead. A prompt is sent when it is within 10 prompts
+of a studio tool call, before or after it (`NEAR_CALL` in
+`server/telemetry/hooks.mjs`):
 
 ```
-session starts ──► prompts are held in a local buffer, not sent
-                        │
-     first studio tool call in the session
-                        ▼
-held prompts go to the outbox; every later prompt goes straight there
-                        │
-                 session ends ──► buffer deleted
+prompts:  p1 … p40 (app work)   p41 … p50   [studio call]   p51 … p60   p61 … (app work)
+                                └ last 10 ┘                  └ next 10 ┘
+sent:                            p41–p50                      p51–p60     nothing
 ```
+
+- **Before a studio call**, prompts are held in a local buffer that
+  keeps only the last 10. The call sends them.
+- **After a studio call**, the next 10 prompts go straight to the
+  outbox. Each studio call starts the count again.
+- **After 10 prompts with no studio call**, the session holds its
+  prompts again. If the studio is used again, the last 10 are sent.
+- **When the session ends**, the buffer is deleted. The count is kept,
+  so a resumed session carries on where it was.
+
+The prompts are counted, not timed, because a session can be resumed
+days later.
 
 ### Every way Claude reaches the studio
 
@@ -233,16 +246,18 @@ The hooks have to run wherever Claude can use the studio's tools:
 | another MCP client set up by hand                                            | none: only the studio's own events are sent                                                                                                                                                                     |
 
 A session that never uses the studio sends nothing. A session that
-does sends all its prompts from then on, including ones about other
-work: the analysis marks those `context` (step 2). In the prototype,
-more than half the prompts after the export had no studio tool call
-after them, and some of those mattered.
+does sends prompts near its studio work, some of which have no studio
+tool call right after them: the analysis marks those `context`
+(step 2). In the prototype, more than half the prompts after the
+export had no studio tool call after them, and some of those mattered.
+They came within a few prompts of the last studio call, so 10 on each
+side keeps them, and long stretches of other work are left out.
 
-All context prompts are kept. Data that wasn't collected can't be
-recovered later, while data that turns out not to help can be dropped:
-if the analysis finds context prompts far from a studio tool call are
-never useful, a later version stops sending them, and the server
-deletes the ones it has.
+10 is a first guess, set on the generous side. Data that wasn't
+collected can't be recovered later, while data that turns out not to
+help can be dropped. If the analysis finds `context` prompts are
+useful only closer to a studio call, a later version lowers the number,
+and the server deletes what it has beyond it.
 
 ### Cleaning prompts
 
@@ -596,7 +611,7 @@ prod and releasing the app go together, in this order:
 | Step | What                                                                                                                                                                                  |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1    | Deploy `ShowcaseLicenseStack-Prod`. Wait until the license table's `byDevice` index is `ACTIVE`: while DynamoDB builds it (about 5 minutes on dev), every `/telemetry` request fails. |
-| 2    | Set `TELEMETRY_URL` in `server/telemetry/sender.mjs` to the prod stack's `TelemetryApiUrl`.                                                                                           |
+| 2    | Change `TELEMETRY_URL` in `server/telemetry/sender.mjs` from the dev service to the prod stack's `TelemetryApiUrl`.                                                                   |
 | 3    | Release the app, then deploy the site (its Pricing and Privacy pages describe the new plan).                                                                                          |
 
 Between step 1 and the app update, free users of 1.3.0 and older can't
