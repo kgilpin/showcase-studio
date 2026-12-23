@@ -617,7 +617,7 @@ deployed ahead of the release. In this order:
 | Step | What                                                                                                                                                                                  |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1    | Deploy `ShowcaseLicenseStack-Prod`. Wait until the license table's `byDevice` index is `ACTIVE`: while DynamoDB builds it (about 5 minutes on dev), every `/telemetry` request fails. |
-| 2    | Change `TELEMETRY_URL` in `server/telemetry/sender.mjs` from the dev service to the prod stack's `TelemetryApiUrl`.                                                                   |
+| 2    | Change `TELEMETRY_URL` in `server/telemetry/sender.mjs` from the dev service to prod's, `PROD_TELEMETRY_URL` in the same file.                                                        |
 | 3    | Release the app, then deploy the site (its Pricing and Privacy pages describe the new plan).                                                                                          |
 
 Once nobody uses 1.3.0, a later release can drop the 2 free videos from

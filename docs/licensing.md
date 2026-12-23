@@ -373,21 +373,30 @@ Buyers see Showcase Studio's own name, branding, receipts and portal,
 and its Stripe settings (Managed Payments, refunds) don't touch the
 hosting business.
 
-Prod is set up too:
+Prod is set up too (the license and telemetry stack deployed 2026-12-23):
 
-|         | Prod                                                                                                                                  |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| AWS     | `ShowcaseLicenseStack-Prod`, the same account; its service is `https://7kyveiwx2fkktga22hqmmzqu4m0xocfb.lambda-url.us-east-1.on.aws/` |
-| Stripe  | Showcase Studio, live (`acct_1UUUKaFWhuwOMY0S`), with Managed Payments                                                                |
-| Key     | a restricted live key: Customers, Checkout Sessions and Customer portal (write); Subscriptions, Prices and Products (read)            |
-| Price   | `price_1UVE7FFWhuwOMY0SiDXFgkfP` ($9.50/month, lookup key `showcase_studio_monthly`)                                                  |
-| Webhook | `we_1UVEApFWhuwOMY0SHef2qNMf`                                                                                                         |
-| Portal  | configuration `bpc_1UVEBXFWhuwOMY0SWwNQV7Fr`; sign-in `https://billing.stripe.com/p/login/cNi00j1CR3tv0lqaZfdby00`                    |
+|           | Prod                                                                                                                                                                                                  |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AWS       | `ShowcaseLicenseStack-Prod`, the same account; its service is `https://7kyveiwx2fkktga22hqmmzqu4m0xocfb.lambda-url.us-east-1.on.aws/`                                                                 |
+| Stripe    | Showcase Studio, live (`acct_1UUUKaFWhuwOMY0S`), with Managed Payments                                                                                                                                |
+| Key       | a restricted live key: Customers, Checkout Sessions and Customer portal (write); Subscriptions, Prices and Products (read)                                                                            |
+| Price     | `price_1UVE7FFWhuwOMY0SiDXFgkfP` ($9.50/month, lookup key `showcase_studio_monthly`)                                                                                                                  |
+| Webhook   | `we_1UVEApFWhuwOMY0SHef2qNMf`                                                                                                                                                                         |
+| Portal    | configuration `bpc_1UVEBXFWhuwOMY0SWwNQV7Fr`; sign-in `https://billing.stripe.com/p/login/cNi00j1CR3tv0lqaZfdby00`                                                                                    |
+| Telemetry | the same stack's `/telemetry` service, `https://k6iuduh7maql4hwk2ipqbngneu0erdap.lambda-url.us-east-1.on.aws/` (`TelemetryApiUrl`)                                                                    |
+| Events    | table `ShowcaseLicenseStack-Prod-EventsD32975C2-5D6Q5IYE31WM`; the analysis reads it through the role `arn:aws:iam::765035994448:role/ShowcaseLicenseStack-Prod-TelemetryReaderF753201A-wEfrzEDcSM6I` |
 
 The app (`LICENSE_URL` in `server/license.mjs`) and the site
 (`site/src/license-service.ts`) point at prod. To test against dev, set
 `licenseUrl` in the studio's settings.json to dev's service,
 `https://v3vlbq2dgu6wjqv6aiqediguie0ertrl.lambda-url.us-east-1.on.aws/`.
+
+Dev's telemetry service is
+`https://lxgwynnmnpxq2q6wrc5c5gutuq0scgxi.lambda-url.us-east-1.on.aws/`
+(`telemetryUrl` in settings.json), its events table
+`ShowcaseLicenseStack-Dev-EventsD32975C2-R7K5L3PDI71J`, and its reader
+role
+`arn:aws:iam::765035994448:role/ShowcaseLicenseStack-Dev-TelemetryReaderF753201A-dpWNIs778l9z`.
 
 Stripe, in test mode first:
 
