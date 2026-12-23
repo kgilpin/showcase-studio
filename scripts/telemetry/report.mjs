@@ -1,208 +1,149 @@
 #!/usr/bin/env node
-/* Template telemetry, analysis step 2 (docs/telemetry.md, "The
- * analysis"): from the records, one history per showcase and the
- * numbers per template version, written as Markdown for step 3 (Claude
- * reading them against the template as it was).
+/* npm run telemetry:report — step 2 of the analysis (docs/telemetry.md,
+ * section 6). Reads events (sent form, each checked with eventProblem),
+ * and writes, in the private folder:
  *
- *   node scripts/telemetry/report.mjs --db <file> --out <folder> [--repo <dir>]
+ *   <out>/numbers.md          the numbers per template and starting version,
+ *                             with each template's scenes as they were
+ *   <out>/numbers.json        the same numbers, for comparing runs
+ *   <out>/diagnostics.md      errors, failed exports and features (Q6)
+ *   <out>/histories/<template>@<version>/<showcaseKey>.md
+ *                             one per showcase: prompts (direct or context),
+ *                             tool calls, edits and snapshots in time order
+ *   <out>/custom-templates/<hash>.txt   a library's own templates
  *
- * Writes <out>/report.md: the numbers, each template version's scenes
- * and guidance as they were (from git, by the version's commit), and
- * each showcase's history: prompts, edits and snapshots in time order.
- * A hypothetical snapshot ("if exported now") is marked as such. */
+ * Usage:
+ *   npm run telemetry:report [-- --root <folder>] [--events <file> …]
+ *                            [--out <folder>] [--repo <checkout>]
+ *                            [--known-features <file>]
+ *
+ *   --root     the private folder (default ~/showcase-telemetry). Without
+ *              --events, every <root>/<date>/events.jsonl is read, so a
+ *              showcase's whole history is there.
+ *   --events   read only these files
+ *   --out      default <root>/<today>/report
+ *   --repo     the checkout whose git history has the templates (default:
+ *              this folder)
+ *   --known-features  a file of feature names, one a line; those no
+ *              feature_used event names are listed as unused
+ *
+ * The devices in <root>/team-devices.txt are left out of everything.
+ * The output holds raw prompts: it never goes in the repo. */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { parse } from "yaml";
-import { openDb } from "./db.mjs";
+import { analyze } from "./analyze.mjs";
+import { renderDiagnostics, renderHistory, renderNumbers } from "./report-markdown.mjs";
+import {
+  allEventFiles,
+  DEFAULT_ROOT,
+  readEventFiles,
+  teamDevices,
+  today,
+} from "./private-folder.mjs";
 
 const { values: args } = parseArgs({
   options: {
-    db: { type: "string" },
+    root: { type: "string", default: DEFAULT_ROOT },
+    events: { type: "string", multiple: true },
     out: { type: "string" },
     repo: { type: "string", default: process.cwd() },
+    "known-features": { type: "string" },
   },
 });
-if (!args.db || !args.out) {
-  console.error("usage: report.mjs --db <file> --out <folder> [--repo <dir>]");
+const root = path.resolve(args.root);
+const out = path.resolve(args.out ?? path.join(root, today(), "report"));
+const repo = path.resolve(args.repo);
+if (out === repo || out.startsWith(`${repo}${path.sep}`)) {
+  console.error("--out is inside the repo. The report holds raw prompts: write it outside.");
   process.exit(2);
 }
-const db = openDb(args.db);
-const git = (...a) => execFileSync("git", ["-C", args.repo, ...a], { encoding: "utf8" });
 
-const snapshots = db
-  .prepare("SELECT * FROM snapshots ORDER BY template, showcase_key, at")
-  .all()
-  .map((r) => ({ ...r, data: JSON.parse(r.data) }));
-const prompts = db
-  .prepare("SELECT * FROM prompts ORDER BY at")
-  .all()
-  .map((r) => ({ ...r, tools: JSON.parse(r.tools) }));
+const files = args.events?.map((f) => path.resolve(f)) ?? allEventFiles(root);
+const { events, problems } = readEventFiles(files);
+const team = teamDevices(root);
+const knownFeatures = args["known-features"]
+  ? readFileSync(args["known-features"], "utf8")
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean)
+  : [];
+const result = analyze(events, { teamDevices: team, knownFeatures });
 
-const pct = (n, d) => (d ? `${Math.round((100 * n) / d)}%` : "–");
-const secs = (ms) => (ms == null ? "–" : `${(ms / 1000).toFixed(1)} s`);
-const lines = [];
-const say = (...l) => lines.push(...l);
-
-say(
-  "# Template telemetry report",
-  "",
-  `From \`${args.db}\`, ${new Date().toISOString().slice(0, 10)}.`,
-  "",
-);
-
-/* ---- numbers per template version ---- */
-const versions = new Map();
-for (const s of snapshots) {
-  const key = `${s.template}@${s.template_version}`;
-  if (!versions.has(key)) versions.set(key, []);
-  versions.get(key).push(s);
-}
-
-say("## Numbers per template version", "");
-say(
-  "Counted from each showcase's last snapshot at that version. *Hypothetical* snapshots (if exported now) are counted separately.",
-  "",
-);
-say(
-  "| Template version | Showcases | Devices | Hypothetical | Scenes dropped | Scenes added | Likely renamed | Over target length | Prompts | Edits by Claude / by the user |",
-);
-say("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
-for (const [key, snaps] of versions) {
-  const last = new Map();
-  for (const s of snaps) last.set(s.showcase_key, s);
-  const lasts = [...last.values()];
-  const devices = new Set(lasts.map((s) => s.device)).size;
-  const hypo = lasts.filter((s) => s.hypothetical).length;
-  const dropped = {};
-  let added = 0;
-  let renamed = 0;
-  let over = 0;
-  for (const s of lasts) {
-    for (const id of s.data.dropped) dropped[id] = (dropped[id] || 0) + 1;
-    added += s.data.scenes.filter((x) => x.added).length;
-    renamed += s.data.scenes.filter((x) => x.likelyFrom).length;
-    const t = s.data.length.targetMs ?? s.data.length.templateTargetMs;
-    if (t && (s.data.length.exportedMs ?? s.data.length.ms) > t) over++;
-  }
-  const keys = new Set(snaps.map((s) => s.showcase_key));
-  const ats = snaps.map((s) => s.at);
-  const nPrompts = prompts.filter(
-    (p) => keys.has(p.showcase_key) && ats.includes(p.sent_with),
-  ).length;
-  let byClaude = 0;
-  let byUser = 0;
-  for (const s of snaps)
-    for (const fields of Object.values(s.data.edits))
-      for (const c of Object.values(fields)) {
-        byClaude += c.claude;
-        byUser += c.user;
-      }
-  say(
-    `| \`${key}\` | ${lasts.length} | ${devices} | ${hypo} | ${
-      Object.entries(dropped)
-        .map(([k, v]) => `${k} (${pct(v, lasts.length)})`)
-        .join(", ") || "none"
-    } | ${added} | ${renamed} | ${pct(over, lasts.length)} | ${nPrompts} | ${byClaude} / ${byUser} |`,
-  );
-}
-say("");
-say(
-  "A finding needs at least 5 showcases from at least 3 devices. Fewer than that, the numbers are a description of one author's work, not a pattern.",
-  "",
-);
-
-/* ---- each template version as it was ---- */
-say("## The templates as they were", "");
-for (const key of versions.keys()) {
-  const [id, rev] = key.split("@");
-  let tpl;
+/* A template as it was at one version. A version is the template file's
+ * `version` field; the commit that set it is the newest one whose file
+ * has it. A version that looks like a commit (the retro tool's) is used
+ * as one. */
+const git = (...a) => {
   try {
-    tpl = parse(git("show", `${rev}:server/templates/${id}.yaml`));
+    return execFileSync("git", ["-C", repo, ...a], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
   } catch {
-    say(`### \`${key}\``, "", "(not found in git)", "");
-    continue;
+    return "";
   }
-  const when = git("log", "-1", "--format=%cs %s", rev).trim();
-  say(`### \`${key}\``, "", `Commit ${rev}: ${when}`, "");
-  say(`targetMs ${tpl.meta?.targetMs ?? "–"}, sceneMaxMs ${tpl.meta?.sceneMaxMs ?? "–"}`, "");
-  say("| Scene | Theme | Note |", "| --- | --- | --- |");
-  for (const s of tpl.scenes || [])
-    say(`| \`${s.id}\` | ${s.theme ?? ""} | ${String(s.note ?? "").replace(/\n/g, " ")} |`);
-  say(
-    "",
-    "<details><summary>Guidance</summary>",
-    "",
-    "```",
-    String(tpl.guidance ?? "").trim(),
-    "```",
-    "",
-    "</details>",
-    "",
-  );
+};
+function templateAt(id, version) {
+  const file = `server/templates/${id}.yaml`;
+  const read = (rev) => {
+    const text = git("show", `${rev}:${file}`);
+    try {
+      return text ? parse(text) : null;
+    } catch {
+      return null;
+    }
+  };
+  if (/^[0-9a-f]{7,40}$/.test(String(version))) {
+    const t = read(version);
+    if (t) return { rev: version, template: t };
+  }
+  for (const rev of git("log", "--format=%h", "--", file).split("\n").filter(Boolean)) {
+    const t = read(rev);
+    if (t && String(t.version) === String(version)) return { rev, template: t };
+  }
+  return null;
 }
 
-/* ---- each showcase's history ---- */
-say("## Histories", "");
-const byShowcase = new Map();
-for (const s of snapshots) {
-  if (!byShowcase.has(s.showcase_key)) byShowcase.set(s.showcase_key, []);
-  byShowcase.get(s.showcase_key).push(s);
+mkdirSync(out, { recursive: true, mode: 0o700 });
+// A rerun replaces what this script wrote before, and nothing else.
+for (const sub of ["histories", "custom-templates"]) {
+  rmSync(path.join(out, sub), { recursive: true, force: true });
 }
-for (const [key, snaps] of byShowcase) {
-  say(`### Showcase \`${key}\` (device \`${snaps[0].device}\`)`, "");
-  let previous = null;
-  for (const s of snaps) {
-    const mine = prompts.filter((p) => p.showcase_key === key && p.sent_with === s.at);
-    const direct = mine.filter((p) => p.tools.length);
-    say(
-      `#### ${previous ? "Then" : "From creation"} to ${s.hypothetical ? "a hypothetical export now" : "the export"} on ${s.at.slice(0, 16).replace("T", " ")}`,
-      "",
-      `${mine.length} prompts (${direct.length} followed by studio tool calls, ${mine.length - direct.length} with none after them before the next one).`,
-      "",
-    );
-    for (const p of mine) {
-      const tools = p.tools.length
-        ? ` → ${[...new Set(p.tools.map((t) => (t.tool === "edit_showcase" ? `edit_showcase(${t.fields.join(", ")})` : t.tool)))].join("; ")}`
-        : "";
-      say(
-        `- \`${p.at.slice(5, 16).replace("T", " ")}\` ${p.text.replace(/\s+/g, " ").slice(0, 400)}${tools ? `  \n  *${tools.slice(0, 300)}*` : ""}`,
-      );
-    }
-    say("", "Edits in this stretch, by field (Claude / user):", "");
-    say("| Where | Fields |", "| --- | --- |");
-    for (const [where, fields] of Object.entries(s.data.edits)) {
-      say(
-        `| \`${where}\` | ${Object.entries(fields)
-          .map(([f, c]) => `${f} ${c.claude}/${c.user}`)
-          .join(", ")} |`,
-      );
-    }
-    const d = s.data;
-    say(
-      "",
-      `Snapshot (${s.kind}${s.hypothetical ? ", hypothetical" : ""}): template \`${d.template}@${s.template_version}\`, app ${s.app_version}, plugin ${s.plugin_version}, goal ${d.goal}, view ${d.view}. ` +
-        `Length ${secs(d.length.exportedMs ?? d.length.ms)} against a target of ${secs(d.length.targetMs)} (template's ${secs(d.length.templateTargetMs)}). ` +
-        `sceneMaxMs ${d.sceneMaxMs.showcase} (template's ${d.sceneMaxMs.template}). Dropped: ${d.dropped.join(", ") || "none"}. Reordered: ${d.reordered ? "yes" : "no"}. ` +
-        `Theme overrides: ${d.themeOverrides.join(", ") || "none"}. Cover: ${d.cover ? JSON.stringify(d.cover) : "none"}. Voice: ${d.voiceover.join(", ") || "none"}.`,
-      "",
-    );
-    say(
-      "| # | Scene | Theme | Media | Captions (words) | Title words | Length |",
-      "| --- | --- | --- | --- | --- | --- | --- |",
-    );
-    d.scenes.forEach((x, i) =>
-      say(
-        `| ${i + 1} | \`${x.id}\`${x.likelyFrom ? ` (likely \`${x.likelyFrom}\` renamed)` : x.added ? " (added)" : ""}${x.themeChanged ? " theme changed" : ""} | ${x.theme} | ${x.media} | ${x.captionWords.join(" + ")} | ${x.titleWords} | ${secs(x.ms)} |`,
-      ),
-    );
-    say("");
-    previous = s;
+
+const templates = {};
+for (const key of Object.keys(result.numbers)) {
+  const at = key.lastIndexOf("@");
+  templates[key] = templateAt(key.slice(0, at), key.slice(at + 1));
+}
+
+writeFileSync(
+  path.join(out, "numbers.md"),
+  renderNumbers({ result, templates, files, problems, teamCount: team.size }),
+);
+writeFileSync(path.join(out, "numbers.json"), `${JSON.stringify(result.numbers, null, 2)}\n`);
+writeFileSync(path.join(out, "diagnostics.md"), renderDiagnostics(result.diagnostics));
+
+for (const h of result.histories.values()) {
+  const dir = path.join(out, "histories", h.group.replace(/[/\\]/g, "_"));
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(path.join(dir, `${h.key}.md`), renderHistory(h));
+}
+if (result.customTemplates.size) {
+  const dir = path.join(out, "custom-templates");
+  mkdirSync(dir, { recursive: true });
+  for (const [hash, e] of result.customTemplates) {
+    writeFileSync(path.join(dir, `${hash.replace(/[^A-Za-z0-9_-]/g, "_")}.txt`), e.data.text);
   }
 }
 
-mkdirSync(args.out, { recursive: true });
-const file = path.join(args.out, "report.md");
-writeFileSync(file, `${lines.join("\n")}\n`);
-console.log(`wrote ${file}`);
+const bad = Object.values(problems).reduce((a, b) => a + b, 0);
+console.log(
+  `${result.events.length} events (${result.left.teamEvents} from team devices left out${bad ? `, ${bad} that don't fit the contract skipped` : ""}), ` +
+    `${result.histories.size} showcases in ${Object.keys(result.numbers).length} template versions → ${out}`,
+);
+if (!existsSync(path.join(root, "team-devices.txt"))) {
+  console.log(`No ${path.join(root, "team-devices.txt")}: no device is left out.`);
+}

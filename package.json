@@ -29,6 +29,8 @@
     "package:linux": "npm run vendor:whisper && npm run build:desktop && node scripts/package-linux.mjs",
     "vendor:whisper": "node scripts/vendor-whisper.mjs",
     "test": "vitest run",
+    "telemetry:pull": "node scripts/telemetry/pull.mjs",
+    "telemetry:report": "node scripts/telemetry/report.mjs",
     "postinstall": "node scripts/postinstall.mjs",
     "build:prompter": "vite build --config web/prompter/vite.config.ts",
     "dev:prompter": "vite dev --config web/prompter/vite.config.ts"
