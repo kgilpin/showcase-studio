@@ -63,6 +63,35 @@ features:
                 ├── showcase.yaml   <note>the script</note>
                 └── <dir>assets/</dir>         <note>real screens</note>
 
+  # How the templates learn is on the Features page (#templates). Here, just
+  # the benefit. The template names are the studio's (server/templates/).
+  - title: Choose from built-in templates
+    text:
+      - >-
+        Say what you're making, and Claude suggests a template that fits.
+        Each kind of video has its own scenes, order and length, so you
+        never start from a blank page.
+      - >-
+        The templates keep learning. Good ideas from the videos people make
+        get built in, so your next one starts further ahead.
+        <a href="/features#templates">How it works</a>
+    art:
+      type: window
+      title: Pick a template
+      label: >-
+        A request for a video of the new search. Claude suggests the feature
+        explainer template, from a list that also has product launch, how-to,
+        worked example, code change and code issue
+      text: |-
+        "Make a video of the new search"
+
+        <dir>Feature explainer</dir>  <note>← Claude suggests</note>
+        Product launch
+        How-to
+        Worked example
+        Code change
+        Code issue
+
   - title: Be the director
     text:
       - Describe what you want to make.
