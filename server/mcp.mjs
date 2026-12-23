@@ -1289,6 +1289,7 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  *  { info(), getUrl(), getShowcasesDir(), renderer, exportJobs, buildJobs,
  *  transcribeJobs, changeLog, history, share, openUrl, copyText, reveal }. */
 export async function callTool(context, { name, arguments: args = {} } = {}) {
+  context.onTool?.(name); // feature_used (server/telemetry/studio-telemetry.mjs)
   const showcasesDir = context.getShowcasesDir();
   const sharePage = (showcaseId) =>
     context.getUrl()

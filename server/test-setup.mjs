@@ -29,3 +29,7 @@ process.env.AWS_CONFIG_FILE = nowhere;
 process.env.AWS_SHARED_CREDENTIALS_FILE = nowhere;
 /* No instance metadata either (an EC2 machine's own role). */
 process.env.AWS_EC2_METADATA_DISABLED = "true";
+/* No test writes to this computer's telemetry outbox or sends it
+ * (server/telemetry/studio-telemetry.mjs). Tests of telemetry itself pass
+ * their own folder and a fake service. */
+process.env.SHOWCASE_STUDIO_TELEMETRY = "off";

@@ -3,6 +3,7 @@ import {
   COUNTED_KINDS,
   LIMIT_MESSAGE,
   OFFLINE_DAYS,
+  SHARING_MESSAGE,
   ciDeviceIdFor,
   ciRefusal,
   ciRepository,
@@ -10,6 +11,7 @@ import {
   deviceIdFor,
   isCi,
   readHardwareId,
+  showcaseKeyFor,
 } from "./license.mjs";
 
 const NOW = Date.parse("2026-10-20T12:00:00Z");
@@ -100,7 +102,13 @@ function fakeService() {
 
 /* env is {} unless a test says otherwise: the tests themselves run in CI,
  * where CI=true would otherwise turn on the CI rules. */
-function setup({ settings = memorySettings(), service = fakeService(), at = NOW, env = {} } = {}) {
+function setup({
+  settings = memorySettings(),
+  service = fakeService(),
+  at = NOW,
+  env = {},
+  telemetry = null,
+} = {}) {
   const clock = { now: at };
   const opened = [];
   const changes = [];
@@ -114,6 +122,7 @@ function setup({ settings = memorySettings(), service = fakeService(), at = NOW,
     now: () => clock.now,
     pollMs: 10,
     env,
+    telemetry,
   });
   return { license, settings, service, clock, opened, changes };
 }
@@ -421,5 +430,132 @@ describe("sharing settings.json with other studios", () => {
       offlineUsed: 0,
     });
     expect(license.status().state).toBe("subscribed");
+  });
+});
+
+/** The telemetry sender, faked: flush() empties the outbox unless
+ *  `stuck`; lastEmptied is when it last did. */
+function fakeTelemetry({ stuck = false, emptiedAt = NOW, configured = true } = {}) {
+  const telemetry = {
+    stuck,
+    emptiedAt,
+    flushes: 0,
+    async flush() {
+      telemetry.flushes++;
+      if (!telemetry.stuck) telemetry.emptiedAt = NOW;
+      return { sent: true, empty: !telemetry.stuck };
+    },
+    lastEmptied: () => telemetry.emptiedAt,
+    configured: () => configured,
+  };
+  return telemetry;
+}
+
+/** A license service that runs the free plan's sharing rule: free
+ *  exports are unlimited once the showcase's snapshot arrived. */
+function sharingService({ snapshotArrived = () => true } = {}) {
+  const service = fakeService();
+  const plain = service.fetch;
+  service.fetch = async (url, init) => {
+    const payload = JSON.parse(init.body);
+    if (new URL(url).pathname === "/export" && !payload.licenseKey) {
+      if (service.offline) throw new Error("getaddrinfo ENOTFOUND");
+      service.calls.push(["/export", payload]);
+      const allowed = Boolean(payload.showcaseKey) && snapshotArrived(payload);
+      return {
+        status: 200,
+        json: async () =>
+          allowed
+            ? { allowed: true, licensed: false }
+            : { allowed: false, licensed: false, reason: "sharing-required" },
+      };
+    }
+    return plain(url, init);
+  };
+  return service;
+}
+
+describe("the free plan's sharing", () => {
+  it("sends the outbox first, then names the showcase by its key", async () => {
+    const telemetry = fakeTelemetry();
+    const { license, service } = setup({ service: sharingService(), telemetry });
+    const verdict = await license.beforeExport("video", "my-launch");
+    expect(verdict).toMatchObject({ allowed: true, licensed: false, sharing: "sent" });
+    expect(telemetry.flushes).toBe(1);
+    const [, payload] = service.calls.find(([route]) => route === "/export");
+    expect(payload.showcaseKey).toBe(showcaseKeyFor(license.device(), "my-launch"));
+    expect(JSON.stringify(payload)).not.toContain("my-launch");
+  });
+
+  it("allows an export offline while the outbox was emptied under OFFLINE_DAYS ago", async () => {
+    const telemetry = fakeTelemetry({ stuck: true, emptiedAt: NOW - (OFFLINE_DAYS - 1) * DAY });
+    const service = sharingService();
+    service.offline = true;
+    const { license } = setup({ service, telemetry });
+    expect(await license.beforeExport("video", "my-launch")).toMatchObject({
+      allowed: true,
+      offline: true,
+      sharing: "queued",
+    });
+  });
+
+  it("refuses offline once the outbox hasn't been emptied for OFFLINE_DAYS", async () => {
+    const telemetry = fakeTelemetry({ stuck: true, emptiedAt: NOW - (OFFLINE_DAYS + 1) * DAY });
+    const service = sharingService();
+    service.offline = true;
+    const { license } = setup({ service, telemetry });
+    expect(await license.beforeExport("video", "my-launch")).toMatchObject({
+      allowed: false,
+      code: "sharing-required",
+      message: SHARING_MESSAGE,
+    });
+  });
+
+  it("treats a snapshot that didn't arrive like offline", async () => {
+    const service = sharingService({ snapshotArrived: () => false });
+    const fresh = setup({ service, telemetry: fakeTelemetry({ stuck: true }) });
+    expect(await fresh.license.beforeExport("video", "a")).toMatchObject({
+      allowed: true,
+      sharing: "queued",
+    });
+    const stale = setup({
+      service,
+      telemetry: fakeTelemetry({ stuck: true, emptiedAt: NOW - 30 * DAY }),
+    });
+    expect(await stale.license.beforeExport("video", "a")).toMatchObject({
+      allowed: false,
+      code: "sharing-required",
+    });
+  });
+
+  it("doesn't hold exports back while there's no telemetry service to send to", async () => {
+    const telemetry = fakeTelemetry({ stuck: true, emptiedAt: NOW - 30 * DAY, configured: false });
+    const service = sharingService();
+    service.offline = true;
+    const { license } = setup({ service, telemetry });
+    expect(await license.beforeExport("video", "a")).toMatchObject({ allowed: true });
+  });
+
+  it("leaves a subscriber as before: nothing flushed, no showcase key", async () => {
+    const telemetry = fakeTelemetry();
+    const service = sharingService();
+    service.pay();
+    const settings = memorySettings({
+      license: { key: KEY, lastCheck: { valid: true, checkedAt: new Date(NOW).toISOString() } },
+    });
+    const { license } = setup({ service, settings, telemetry });
+    const verdict = await license.beforeExport("video", "a");
+    expect(verdict).toMatchObject({ allowed: true, licensed: true });
+    expect(verdict).not.toHaveProperty("sharing");
+    expect(telemetry.flushes).toBe(0);
+    const [, payload] = service.calls.find(([route]) => route === "/export");
+    expect(payload).not.toHaveProperty("showcaseKey");
+  });
+
+  it("doesn't flush for drafts", async () => {
+    const telemetry = fakeTelemetry();
+    const { license } = setup({ service: sharingService(), telemetry });
+    await license.beforeExport("video-draft", "a");
+    expect(telemetry.flushes).toBe(0);
   });
 });
