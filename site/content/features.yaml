@@ -247,15 +247,17 @@ stages:
   - id: templates
     title: Templates that learn
     items:
-      - feature: Common fixes get built in.
+      - feature: Good ideas get built in.
         text: >-
           Your video starts from a template, such as a product launch or a
-          how-to. When people keep asking for the same fix, we build it into
-          the template, so your next video starts closer to done.
+          how-to. When many people ask for the same touch, such as a logo on
+          the last slide, we build it into the template. Your next video
+          starts with it.
       - feature: They learn why, not just what.
         text: >-
           An edit shows that a caption got shorter. Your request to Claude
-          shows that it was too long to read. So the free plan shares both
+          shows the idea behind it, such as making it easy to read on a
+          phone. So the free plan shares both
           with us: how you change a template, and your prompts around your
           work in the studio. It also shares templates you write, and
           diagnostics such as errors.

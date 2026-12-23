@@ -33,7 +33,9 @@ privacy ("or $9.50 to keep your prompts private"): that raises a worry
 where the reader is only comparing prices.
 
 Present the sharing as what it is, a feature: the templates learn from
-the fixes people ask for, so every video starts closer to done. Explain
+what people ask for, so every video starts further along. Talk about
+good ideas being built in, not "fixes", which makes the product sound
+broken. Explain
 it in one place, "Templates that learn" on the Features page, with what
 is shared and why. The comparison
 pages give the benefit and link there. Other pages link or say nothing: a mention of
@@ -184,9 +186,9 @@ What the numbers mean for the buyer:
 10. **It's made for specific kinds of video, and it learns.** A general
     video tool has to suit every video. Ours has a template for each job:
     a launch, a feature explainer, a how-to, a worked example, a code
-    change, a code issue. Each fix a user asks for shows where one fell
-    short. When the same fix shows up across many showcases, it goes into
-    the template, and everyone's next video starts with it done. Every
+    change, a code issue. When the same request shows up across many
+    showcases, it goes into the template, and everyone's next video starts
+    with it. Every
     comparison page says this (`learns` in `site/content/compare.yaml`).
     Say it about us. Don't say another tool can't: we haven't checked.
 
@@ -237,8 +239,7 @@ ngram?":
   paying another AI bill."
 - "Online video tools charge by the second. Showcase Studio is free,
   with no limit."
-- "Every fix teaches the templates, so the next video starts closer to
-  done."
+- "Good ideas get built in, so your next video starts with them."
 - "Your video lives in your repo, so it changes when your app does."
 - "Learn a better way to open a video. Every video gets one."
 - "It reads your code, not your landing page."
