@@ -134,6 +134,8 @@ import {
 import { loadSettings, saveSettings } from "./settings.mjs";
 import { telemetryActions } from "./telemetry/page-actions.mjs";
 import { createStudioTelemetry } from "./telemetry/studio-telemetry.mjs";
+import { createTemplateEvents } from "./telemetry/scenes.mjs";
+import { snapshotReason } from "./telemetry/snapshot.mjs";
 import { airDrop, canAirDrop } from "./airdrop.mjs";
 import { copyToClipboard, createShare, openInBrowser } from "./share.mjs";
 import { createLicense, LicenseRequired } from "./license.mjs";
@@ -668,6 +670,7 @@ add notes specific to this library below, and the studio won't touch them.
             return;
           }
           for (const [showcaseId, files] of byShowcase) {
+            templateEvents.noteOutside(showcaseId);
             emit("showcase-changed", { showcaseId, files });
           }
         }, 250);
@@ -689,6 +692,26 @@ add notes specific to this library below, and the studio won't touch them.
     appVersion: version,
   });
   const share = createShare({ getLibrary: () => showcasesDir, exportRecords });
+
+  /* Template events (server/telemetry/scenes.mjs, docs/telemetry.md):
+   * where each scene came from, edits, snapshots. A post link recorded,
+   * by the page or by Claude's share_record, is one. */
+  const templateEvents = createTemplateEvents({
+    getLibrary: () => showcasesDir,
+    /* studioTelemetry, below: it checks the policy and the off switch. */
+    emit: (type, event) => studioTelemetry.emit(type, event),
+    log,
+  });
+  {
+    const recordPostUrl = share.recordPostUrl;
+    share.recordPostUrl = (request) => {
+      const record = recordPostUrl(request);
+      templateEvents.shareRecorded(record.showcaseId, record.destination, {
+        serverFacts: statusFacts(record.showcaseId),
+      });
+      return record;
+    };
+  }
 
   /* ---------- licensing (server/license.mjs) ---------- */
 
@@ -723,6 +746,12 @@ add notes specific to this library below, and the studio won't touch them.
      * page asks first, so this refusal is what Claude's export tool (and
      * --export) meet. A free export says whether what it shared went now
      * or waits for the studio to be online. */
+    /* The snapshot goes first: a free full-quality export sends it with
+     * the rest of the outbox before /export (docs/telemetry.md). */
+    const reason = snapshotReason(kind);
+    if (reason) {
+      templateEvents.snapshot(showcaseId, reason, { serverFacts: statusFacts(showcaseId) });
+    }
     const verdict = await license.beforeExport(kind, showcaseId);
     if (!verdict.allowed) throw new LicenseRequired(verdict.message, verdict.code);
     if (verdict.sharing) report?.({ sharing: verdict.sharing });
@@ -986,6 +1015,7 @@ add notes specific to this library below, and the studio won't touch them.
   });
   const changeLog = createChangeLog(() => showcasesDir, {
     log,
+    telemetry: templateEvents,
     onAppend: (entry) => {
       history.noteShowcase(entry.showcaseId, entry.kind);
       autoBuild.noteShowcase(entry.showcaseId, entry.kind, entry.file);
@@ -1068,6 +1098,7 @@ add notes specific to this library below, and the studio won't touch them.
       path.join(showcasesDir, id, "showcase.yaml"),
       starterShowcaseYaml(title, { template, purpose, view, audience, goal }),
     );
+    templateEvents.created(id, template);
     /* A --new studio is now locked to the showcase it created. */
     if (lock?.kind === "new") {
       lock = { kind: "showcase", showcaseId: id };

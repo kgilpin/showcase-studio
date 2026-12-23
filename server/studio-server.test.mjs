@@ -18,6 +18,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { publish } from "../cdk/lambda/publish-core.mjs";
 import { VIDEO_FORMATS } from "../src/lib/export-kinds.mjs";
 import { clearPageError, recordPageError } from "../src/lib/page-error.mjs";
+import { eventProblem, kindOf } from "../src/content/telemetry-rules.mjs";
+import { OUTBOX_FILE, readEvents } from "./telemetry/outbox.mjs";
+import { createStudioTelemetry } from "./telemetry/studio-telemetry.mjs";
 import { createExportRecords } from "./export-records.mjs";
 import { contentHash } from "./scene-edit.mjs";
 import { changesByShowcase, createStudio, isLocalRequest } from "./studio-server.mjs";
@@ -98,6 +101,9 @@ async function startStudio({
   synthesize = async () => {
     throw new Error("Polly isn't called in tests");
   },
+  /* The studio's telemetry (createStudio's telemetry option), when a
+   * test wants to see its events. */
+  telemetry,
 } = {}) {
   const library = libraryWith(...ids);
   const exportDir = tempDir("studio-exports-");
@@ -118,6 +124,7 @@ async function startStudio({
     aws,
     synthesize,
     ...(buildDelayMs != null ? { buildDelayMs } : {}),
+    ...(telemetry ? { telemetry } : {}),
     /* No file watcher unless a test asks for one: its 250 ms reload timer
      * would race each test's end, and the gold traces would record it only
      * sometimes (issue #12). */
@@ -298,6 +305,48 @@ describe("createStudio", () => {
     expect(readFileSync(path.join(library, "nova", "showcase.yaml"), "utf8")).toContain(
       "title: Edited",
     );
+  });
+
+  it("writes template events for a new showcase, its edits and its post link", async () => {
+    /* The studio's own telemetry, on a folder of the test's, with telemetry
+     * on (the test setup turns it off) and no service to send to. */
+    const dir = tempDir("studio-telemetry-");
+    const telemetry = (options) => createStudioTelemetry({ ...options, dir, env: {} });
+    const { post } = await startStudio({ telemetry });
+    expect(await post("showcase-create", { name: "Comet" })).toMatchObject({ ok: true });
+    expect(
+      await post("scene-edit", {
+        showcaseId: "comet",
+        sceneId: "intro",
+        field: "title",
+        value: "Edited",
+      }),
+    ).toMatchObject({ ok: true });
+    expect(
+      await post("share-post-link", {
+        showcaseId: "comet",
+        destination: "tiktok",
+        url: "https://www.tiktok.com/@comet/video/1",
+      }),
+    ).toMatchObject({ ok: true });
+    const all = readEvents(path.join(dir, OUTBOX_FILE));
+    expect(all.map((event) => eventProblem(event, { form: "outbox" }))).toEqual(
+      all.map(() => null),
+    );
+    /* The diagnostics (studio_started, feature_used) are session B's. */
+    const events = all.filter((event) => kindOf(event.type) === "templates");
+    expect(events.map((event) => event.type)).toEqual([
+      "showcase_created",
+      "edit",
+      "share_recorded",
+      "snapshot",
+    ]);
+    expect(events[1].data).toEqual({
+      scene: events[3].data.snapshot.scenes[0].from,
+      field: "title",
+      source: "ui",
+    });
+    expect(events.every((event) => event.showcase === "comet")).toBe(true);
   });
 
   it("creates a showcase, and a --new studio locks to the one it creates", async () => {

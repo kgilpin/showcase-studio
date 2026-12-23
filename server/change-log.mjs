@@ -29,7 +29,13 @@
  * The log stays bounded by rotating: when changes.jsonl would pass
  * maxBytes it is renamed to changes.1.jsonl (replacing the older copy)
  * and a fresh file starts. `tail -F` follows the new file from its first
- * line, so a rotation never replays old entries. */
+ * line, so a rotation never replays old entries.
+ *
+ * Telemetry (docs/telemetry.md, "Template data"): each line that wrote a
+ * showcase's YAML file also becomes `edit` events, through the
+ * `telemetry` option (server/telemetry/scenes.mjs noteChange), after the
+ * line is written. Each edit is its own event, so the rotation here
+ * loses nothing. */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync } from "node:fs";
 import path from "node:path";
 
@@ -41,7 +47,8 @@ export function createChangeLog(
   getDir,
   /* onAppend(entry) runs after each append — the studio uses it to start
    * that showcase's wait before a git commit. */
-  { maxBytes = 256 * 1024, log = console.warn, onAppend = () => {} } = {},
+  /* telemetry.noteChange(entry) turns a line into template events. */
+  { maxBytes = 256 * 1024, log = console.warn, onAppend = () => {}, telemetry } = {},
 ) {
   const readLines = (file) => {
     if (!existsSync(file)) return [];
@@ -76,6 +83,11 @@ export function createChangeLog(
         log(`studio: couldn't write the change log (${error.message})`);
       }
       onAppend(entry);
+      try {
+        telemetry?.noteChange(entry);
+      } catch (error) {
+        log(`studio: couldn't note the change for telemetry (${error.message})`);
+      }
       return entry;
     },
 
