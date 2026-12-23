@@ -16,19 +16,17 @@
  * format menu's choice, not meta.view, which only picks the format a
  * showcase opens in.
  *
- * A full-quality video needs a subscription once the computer's free ones
- * are used: then Full quality… opens SubscribeDialog instead of the
- * confirm, and the export starts once the payment lands. While free ones
- * are left, the confirm says it uses one.
+ * Full-quality videos are unlimited on both plans. On the free plan one
+ * shares the showcase's changes and prompts (docs/telemetry.md, section
+ * 5), so Full quality… says so under its own line, and so does the
+ * confirm. How the sharing went comes back on the finished job:
  *
- * On the free plan a full-quality video shares the showcase's changes
- * and prompts (docs/telemetry.md, section 5), so Full quality… says so
- * under its own line, and so does the confirm. How the sharing went
- * comes back on the finished job: a notice when it waits for the
- * computer to be back online (sharing: "queued"), and when the export
- * was refused after 7 days offline (code: "sharing-required"), with
- * Subscribe. Each notice is shown once per job, and only for a job this
- * page saw running, so a reload doesn't repeat it.
+ *   sharing: "queued"          a notice: shared when you're back online
+ *   code: "sharing-required"   SubscribeDialog: connect and try again, or
+ *                              subscribe; once paid, the export runs again
+ *
+ * Each is shown once per job, and only for a job this page saw running,
+ * so a reload doesn't repeat it.
  *
  * One export runs at a time, whoever started it (Claude too), so the
  * export items are disabled while one runs and say which. The frame
@@ -74,13 +72,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { barButtonClass } from "@/components/showcase/bar-button";
 import { exportKindFor, exportLabel, stillsKindFor, type PlayerView } from "@/lib/export-kinds.mjs";
-import { studio, useExportJob, useLicense, type LatestExport } from "@/lib/studio";
+import { studio, useExportJob, type LatestExport } from "@/lib/studio";
 import { FULL_QUALITY_NOTE } from "./data-sharing-text";
 import { sharingNotice, type SharingJob } from "./sharing-notice";
 import { isFreePlan, useDataSharing } from "./use-data-sharing";
-import { subscribe } from "./license-actions";
 import { lastExportRows, showLabel, type LastExportRow } from "./last-exports";
 import { SubscribeDialog } from "./SubscribeDialog";
+
+/* The menu is drawn twice in the frame (top bar, narrow bar), and both
+ * hear every job: the first to take a finished job shows its notice. */
+const handledJobs = new Set<string>();
 
 const SIZES: Record<Exclude<PlayerView, "screens">, string> = {
   tiktok: "1080×1920",
@@ -140,18 +141,15 @@ export function ExportButton({
   useEffect(() => setInStudio(Boolean(studio()?.exports)), []);
   const job = useExportJob();
   const [confirming, setConfirming] = useState(false);
-  const [subscribing, setSubscribing] = useState(false);
-  const license = useLicense();
-  const onTrial = license?.state === "trial" || license?.state === "waiting";
+  /* The export kind a refused job asked for, while its dialog is open. */
+  const [subscribingFor, setSubscribingFor] = useState<string | null>(null);
   const [latest, setLatest] = useState<LatestExport[]>([]);
   const [playing, setPlaying] = useState<LastExportRow | null>(null);
   const finished = job?.status === "done" && job.showcaseId === showcaseId ? job.jobId : null;
   const { sharing } = useDataSharing();
   const free = isFreePlan(sharing);
 
-  /* The sharing notices, for jobs this page saw running. The menu is
-   * drawn twice in the frame (top bar, narrow bar); the toast's id keeps
-   * one notice per job. */
+  /* The sharing notices, for jobs this page saw running. */
   const seenRunning = useRef(new Set<string>());
   useEffect(() => {
     if (!job || job.showcaseId !== showcaseId) return;
@@ -159,18 +157,11 @@ export function ExportButton({
       seenRunning.current.add(job.jobId);
       return;
     }
-    if (!seenRunning.current.delete(job.jobId)) return;
+    if (!seenRunning.current.delete(job.jobId) || handledJobs.has(job.jobId)) return;
+    handledJobs.add(job.jobId);
     const notice = sharingNotice(job as SharingJob);
-    if (!notice) return;
-    const id = `sharing-${job.jobId}`;
-    if (notice.tone === "info") toast.info(notice.text, { id, duration: 10_000 });
-    else
-      toast.error("The full-quality export didn't run", {
-        id,
-        description: notice.text,
-        duration: Infinity,
-        action: { label: "Subscribe", onClick: () => void subscribe() },
-      });
+    if (notice?.tone === "info") toast.info(notice.text, { duration: 10_000 });
+    if (notice?.subscribe) setSubscribingFor(job.kind);
   }, [job, showcaseId]);
 
   const readLatest = () =>
@@ -245,9 +236,7 @@ export function ExportButton({
               <DropdownMenuItem
                 disabled={running}
                 className="flex-col items-start gap-0.5"
-                onSelect={() =>
-                  onTrial && license.freeLeft === 0 ? setSubscribing(true) : setConfirming(true)
-                }
+                onSelect={() => setConfirming(true)}
               >
                 <span>Full quality…</span>
                 <span className="text-xs text-muted-foreground">
@@ -338,8 +327,6 @@ export function ExportButton({
               It renders every frame at {view === "screens" ? "" : SIZES[view]}, 30 fps, and takes
               several minutes. You can keep working while it runs, and you&apos;ll get a notice when
               it&apos;s ready.
-              {onTrial &&
-                ` This uses 1 of your ${license.freeLeft} free full-quality video${license.freeLeft === 1 ? "" : "s"}.`}
               {free && ` ${FULL_QUALITY_NOTE}`}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -377,9 +364,9 @@ export function ExportButton({
         </DialogContent>
       </Dialog>
       <SubscribeDialog
-        open={subscribing}
-        onOpenChange={setSubscribing}
-        onUnlocked={() => void start(exportKindFor(view, "full"))}
+        open={subscribingFor != null}
+        onOpenChange={(open) => !open && setSubscribingFor(null)}
+        onUnlocked={() => subscribingFor && void start(subscribingFor)}
       />
     </>
   );

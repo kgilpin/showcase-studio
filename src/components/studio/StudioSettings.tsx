@@ -8,9 +8,10 @@
  *                             [Build media when it changes  (switch)]
  *                             Data sharing   (DataSharingSection)
  *
- * While the subscription needs the user — the trial, a checkout, a
- * payment issue — the gear carries a dot (amber for a payment issue)
- * and its tooltip says so: "Studio settings · Trial · 2 videos left".
+ * While the subscription needs the user — a checkout, a payment issue,
+ * a subscription that ended — the gear carries a dot (amber for a
+ * payment issue) and its tooltip says so: "Studio settings · Payment
+ * issue". The free plan is an ordinary state and gets no dot.
  * That is the top bar's only sign of it; the Subscription section here
  * has what to do.
  *
