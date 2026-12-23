@@ -11,18 +11,19 @@
  *   GET  /thanks?session_id=…[&from=studio]
  *                    → the page Stripe returns a buyer to
  *   POST /check      { licenseKey?, deviceId? }
- *                    → whether the key is good and until when
- *   POST /export     { deviceId, licenseKey?, kind?, ci?, showcaseKey? }
+ *                    → whether the key is good and until when, and the
+ *                      device's free exports left (for older studios)
+ *   POST /export     { deviceId, licenseKey?, kind?, ci?, sharing? }
  *                    → whether a full-quality export may run: always
  *                      with a good license (and the key and device are
  *                      logged, to spot a key shared across machines).
  *                      With ci (a CI run; its device is the repository),
- *                      only a good license will do. Otherwise, the free
- *                      plan (docs/telemetry.md, section 4): only with a
- *                      showcaseKey whose snapshot arrived in the last
- *                      SNAPSHOT_FRESH_MS. There is no count of free
- *                      exports; a studio from before telemetry, which
- *                      sends no showcaseKey, is refused
+ *                      only a good license will do. Otherwise, by
+ *                      sharing: true (a studio on the free plan, which
+ *                      shares its data: docs/telemetry.md), any number;
+ *                      false (a studio that isn't sharing), none; left
+ *                      out (a studio from before telemetry, 1.3.0 and
+ *                      older), one of the device's FREE_EXPORTS
  *   POST /portal     { licenseKey } → { url } of the Stripe Customer
  *                      Portal for that license's customer
  *
@@ -44,12 +45,17 @@ const GOOD_STATUSES = new Set(["active", "trialing", "past_due"]);
 const LICENSE_KEY = /^SS(-[0-9A-HJKMNP-TV-Z]{4}){4}$/;
 const DEVICE_ID = /^[A-Za-z0-9_-]{16,128}$/;
 const SESSION_ID = /^cs_[A-Za-z0-9_]{8,255}$/;
-/** sha256(device + showcase id), as telemetry events carry it. */
-const SHOWCASE_KEY = /^[A-Za-z0-9_-]{8,64}$/;
 
-/** How recent a showcase's snapshot must be for a free full-quality
- *  export: the studio sends it just before it asks. */
-export const SNAPSHOT_FRESH_MS = 10 * 60 * 1000;
+/** Free full-quality exports per device, in all, for a studio from
+ *  before telemetry (no `sharing` flag). A studio on the free plan that
+ *  shares its data has no limit. */
+export const FREE_EXPORTS = 2;
+
+const freeExports = (used) => ({
+  used,
+  limit: FREE_EXPORTS,
+  left: Math.max(0, FREE_EXPORTS - used),
+});
 
 /* ---------- license keys ---------- */
 
@@ -134,9 +140,12 @@ export function licenseStatus(license, now) {
  *                                         CI runs); counts the distinct
  *                                         devices on the license
  *
+ *   freeExportsUsed(deviceId)           → free exports used, for a studio
+ *                                         from before telemetry
+ *   countFreeExport(deviceId, limit)    → { allowed, used }: uses one if
+ *                                         fewer than limit are used
+ *
  *   and in the telemetry events table (docs/telemetry.md, section 4):
- *   latestSnapshot(showcaseKey)         → { device, receivedAt } of the
- *                                         newest snapshot event, or null
  *   devicesForLicense(key)              → the devices with a USE row
  *   deleteTemplateEvents(deviceId)      → how many it deleted; a
  *                                         device's diagnostics stay
@@ -338,6 +347,7 @@ export async function check(payload, { store, now }) {
     if (!LICENSE_KEY.test(key)) return BAD_KEY;
     Object.assign(result, licenseStatus(await store.getLicense(key), now));
   }
+  if (deviceId != null) result.freeExports = freeExports(await store.freeExportsUsed(deviceId));
   if (payload?.licenseKey == null && deviceId == null) {
     return [400, { error: "send a licenseKey, a deviceId, or both" }];
   }
@@ -349,9 +359,17 @@ export async function check(payload, { store, now }) {
 /** Called as a full-quality export starts (the studio decides which
  *  kinds count). A good license always may, from any machine: the key
  *  and the device are recorded (store.recordUse, plus one log line), so
- *  a key used on many machines shows up. Without one, the free plan: the
- *  showcase's snapshot must have arrived from this device in the last
- *  SNAPSHOT_FRESH_MS; otherwise `reason: "sharing-required"`.
+ *  a key used on many machines shows up. Without one:
+ *
+ *    sharing: true   the free plan, which shares its data: allowed, any
+ *                    number. The studio itself refuses when it can't
+ *                    share (server/license.mjs), so the service doesn't
+ *                    check what arrived.
+ *    sharing: false  a studio that isn't sharing (a subscriber whose
+ *                    key didn't count): `reason: "sharing-required"`.
+ *    left out        a studio from before telemetry: one of the
+ *                    device's FREE_EXPORTS, unless they're gone.
+ *
  *  `licenseProblem` says why a key that was sent didn't count.
  *
  *  `ci: true` is a CI run, whose device is a hash of the repository:
@@ -387,25 +405,26 @@ export async function recordExport(payload, { store, now, log = console.log }) {
   if (ci) {
     return [200, { allowed: false, licensed: false, licenseProblem: licenseProblem ?? "missing" }];
   }
-  let fresh = false;
-  if (payload.showcaseKey != null) {
-    const showcaseKey = String(payload.showcaseKey);
-    if (!SHOWCASE_KEY.test(showcaseKey)) {
-      return [400, { error: "showcaseKey must be 8-64 url-safe characters" }];
-    }
-    const snapshot = await store.latestSnapshot(showcaseKey);
-    fresh =
-      snapshot?.device === deviceId &&
-      typeof snapshot.receivedAt === "number" &&
-      now - snapshot.receivedAt <= SNAPSHOT_FRESH_MS;
+  if (payload.sharing != null) {
+    const sharing = payload.sharing === true;
+    return [
+      200,
+      {
+        allowed: sharing,
+        licensed: false,
+        ...(licenseProblem && { licenseProblem }),
+        ...(!sharing && { reason: "sharing-required" }),
+      },
+    ];
   }
+  const { allowed, used } = await store.countFreeExport(deviceId, FREE_EXPORTS);
   return [
     200,
     {
-      allowed: fresh,
+      allowed,
       licensed: false,
       ...(licenseProblem && { licenseProblem }),
-      ...(!fresh && { reason: "sharing-required" }),
+      freeExports: freeExports(used),
     },
   ];
 }

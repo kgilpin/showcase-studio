@@ -756,7 +756,7 @@ add notes specific to this library below, and the studio won't touch them.
     if (reason) {
       templateEvents.snapshot(showcaseId, reason, { serverFacts: statusFacts(showcaseId) });
     }
-    const verdict = await license.beforeExport(kind, showcaseId);
+    const verdict = await license.beforeExport(kind);
     if (!verdict.allowed) throw new LicenseRequired(verdict.message, verdict.code);
     if (verdict.sharing) report?.({ sharing: verdict.sharing });
     /* Stale clips or a stale voiceover would render into the video:

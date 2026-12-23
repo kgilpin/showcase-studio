@@ -14,12 +14,12 @@
  *                          and licenseKey, for the index byDevice (the
  *                          telemetry Lambda asks whether a device uses a
  *                          license)
- *   FREE#<device>          count: the old free plan's 2 free exports.
- *                          No longer read or written; old rows stay
+ *   FREE#<device>          count: the device's free exports, in all —
+ *                          only for studios from before telemetry
  *
  * And the telemetry events table (eventsTable; docs/telemetry.md,
- * section 4), which this Lambda only reads and deletes from: the newest
- * snapshot of a showcase for /export, and a subscriber's template events.
+ * section 4), which this Lambda only deletes from: a subscriber's
+ * template events.
  */
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import {
@@ -188,22 +188,33 @@ export function createStore(TableName, { eventsTable, client = new DynamoDBClien
       return { newDevice: true, devices: counted.Attributes.machineCount };
     },
 
-    /* ---------- the telemetry events table ---------- */
-
-    async latestSnapshot(showcaseKey) {
-      const { Items = [] } = await db.send(
-        new QueryCommand({
-          TableName: eventsTable,
-          IndexName: "byShowcase",
-          KeyConditionExpression: "showcaseKey = :k AND begins_with(typeAt, :t)",
-          ExpressionAttributeValues: { ":k": showcaseKey, ":t": "snapshot#" },
-          ScanIndexForward: false,
-          Limit: 1,
-        }),
-      );
-      const item = Items[0];
-      return item ? { device: item.pk, receivedAt: item.receivedAt } : null;
+    async freeExportsUsed(deviceId) {
+      return (await get(`FREE#${deviceId}`))?.count ?? 0;
     },
+
+    /* One atomic step: add one unless the count has reached the limit. */
+    async countFreeExport(deviceId, limit) {
+      try {
+        const { Attributes } = await db.send(
+          new UpdateCommand({
+            TableName,
+            Key: { pk: `FREE#${deviceId}` },
+            UpdateExpression: "ADD #c :one",
+            ConditionExpression: "attribute_not_exists(#c) OR #c < :limit",
+            ExpressionAttributeNames: { "#c": "count" },
+            ExpressionAttributeValues: { ":one": 1, ":limit": limit },
+            ReturnValues: "UPDATED_NEW",
+            ReturnValuesOnConditionCheckFailure: "ALL_OLD",
+          }),
+        );
+        return { allowed: true, used: Attributes.count };
+      } catch (error) {
+        if (!isConditionFailure(error)) throw error;
+        return { allowed: false, used: Number(error.Item?.count?.N ?? limit) };
+      }
+    },
+
+    /* ---------- the telemetry events table ---------- */
 
     /* A scan: USE rows are keyed by license and device in one string. It
      * runs only when a license turns on, and the table is small. */

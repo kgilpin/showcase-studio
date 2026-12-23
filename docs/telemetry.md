@@ -53,7 +53,9 @@ exist.
 | Subscriber | unlimited             | off, never collected          | on by default; can be turned off |
 | CI         | needs a key, as today | off                           | off                              |
 
-- There is no count of free videos: the old 2 per computer is gone.
+- There is no count of free videos for a studio that shares. The
+  service keeps the old 2 per computer only for studios from before
+  telemetry (1.3.0 and older), so they keep working until they update.
   Drafts, screenshots and the script stay free.
 - A free user can't turn either kind off. The settings say so, and say
   that subscribing turns both off.
@@ -288,20 +290,24 @@ subscribing turns it off.
 One route takes events; `/export` keeps its one job.
 
 ```
-POST /telemetry   { events: [ … up to 100 ] }      ──► stored; returns the ids it took
-POST /export      { deviceId, kind, showcaseKey }  ──► license check, as today, plus:
-                                                       free device: allowed only if a
-                                                       `snapshot` for (device, showcaseKey)
-                                                       arrived in the last 10 minutes
+POST /telemetry   { events: [ … up to 100 ] }    ──► stored; returns the ids it took
+POST /export      { deviceId, kind, sharing }    ──► license check, as today, plus:
+                                                     sharing: true   allowed
+                                                     sharing: false  refused
+                                                     left out        2 free per computer
+                                                                     (1.3.0 and older)
 ```
 
 Before a free full-quality export, the studio sends that showcase's
 `snapshot` and anything else waiting in the outbox, then calls
-`/export`. A subscriber's `/export` doesn't look.
+`/export` with `sharing: true`. A subscriber sends `sharing: false`, so
+a key that turns out not to count never uses the old free videos.
 
-What `/export` can and can't check: it can check the snapshot arrived.
-It can't check every prompt did. That is accepted: a user who never
-used Claude has no prompts to send.
+The studio enforces the sharing; `/export` doesn't check what arrived.
+A check there would add nothing: a studio that can't share already
+refuses on its own, and a changed studio could send an empty snapshot
+first. Keeping the two routes apart also means `/export` never waits on
+the telemetry table.
 
 **Offline, a free full-quality export is allowed.** Its snapshot waits
 in the outbox with everything else. The limit matches the license's
@@ -365,7 +371,7 @@ files.
 | `sk`                           | `<at>#<id>`                    | a device's events in time order                   |
 | index `byDay`: `pk`            | `<kind>#<yyyy-mm-dd>`          | the analysis pull: "every template event since D" |
 | index `byDay`: `sk`            | `<at>#<id>`                    |                                                   |
-| index `byShowcase`: `pk`, `sk` | `<showcaseKey>`, `<type>#<at>` | `/export`'s check: the newest `snapshot#` item    |
+| index `byShowcase`: `pk`, `sk` | `<showcaseKey>`, `<type>#<at>` | one showcase's events, for the analysis           |
 
 - `expiresAt` (TTL): template events after about 13 months, diagnostics
   after 90 days.
@@ -604,9 +610,9 @@ plan's wording (see "Who sends what").
 ## Turning the free plan on at release
 
 Until the studio knows where to send, it can't share, so it refuses
-free full-quality exports. The prod service refuses studios from before
-telemetry (1.3.0 and older), which send no `showcaseKey`. So deploying
-prod and releasing the app go together, in this order:
+free full-quality exports. The prod service still gives studios from
+before telemetry (1.3.0 and older) their 2 free videos, so prod can be
+deployed ahead of the release. In this order:
 
 | Step | What                                                                                                                                                                                  |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -614,10 +620,8 @@ prod and releasing the app go together, in this order:
 | 2    | Change `TELEMETRY_URL` in `server/telemetry/sender.mjs` from the dev service to the prod stack's `TelemetryApiUrl`.                                                                   |
 | 3    | Release the app, then deploy the site (its Pricing and Privacy pages describe the new plan).                                                                                          |
 
-Between step 1 and the app update, free users of 1.3.0 and older can't
-make full-quality videos. Their studio says they've used their 2 free
-videos; updating fixes it. Keep that gap short: build and notarize the
-release before deploying prod.
+Once nobody uses 1.3.0, a later release can drop the 2 free videos from
+the service (`FREE_EXPORTS` and the `FREE#` rows).
 
 To test against dev before then, point a computer at it with
 `telemetryUrl` in `settings.json` (or `TELEMETRY_URL` in the
@@ -687,7 +691,7 @@ uses it has to agree.
 | `server/change-log.mjs`                            | an `edit` event for each line                                         |
 | `server/telemetry/` (new)                          | the outbox, the sender, snapshots, cleaning, diagnostic events        |
 | `server/settings.mjs`                              | `telemetry.diagnostics`                                               |
-| `server/license.mjs`                               | free plan: send the snapshot first, pass `showcaseKey` to `/export`   |
+| `server/license.mjs`                               | free plan: send the snapshot first, then `/export` with `sharing`     |
 | the page: settings, first run, Export menu         | the words in section 5; "See what's sent"                             |
 | `plugins/showcase-studio/`                         | the two hooks, which clean and append; bump `plugin.json`             |
 | `cdk/lib/license-stack.ts`                         | the events table, its Lambda, the read-only role                      |

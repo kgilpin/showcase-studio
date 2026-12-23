@@ -4,9 +4,9 @@
 #
 # The license service: the purchase (checkout, webhook, thank-you page),
 # the webhook's signature gate (refused branch), a licensed export with
-# its audit, the CI refusal, and the free export that needs a fresh
-# snapshot (docs/telemetry.md, section 4). There is no count of free
-# exports any more, so no entry for one.
+# its audit, the CI refusal, and the 2 free exports kept for studios from
+# before telemetry (refused branch). A studio that shares is allowed
+# without a check, so it has no entry of its own.
 #
 # Telemetry (POST /telemetry): good events stored, text that still holds a
 # secret dropped, and a licensed device's template events refused.
@@ -35,14 +35,14 @@ entries:
     summary: A licensed export — allowed from any machine, each one recorded and logged, so a shared key shows up.
   - feature: license-service
     test_file: lambda-license/license.test.mjs
-    test_name: needs a good license
-    appmap_path: vitest/needs_a_good_license.appmap.json
+    test_name: needs a good license, and never uses or counts a free export
+    appmap_path: vitest/needs_a_good_license,_and_never_uses_or_counts_a_free_export.appmap.json
     summary: An export from CI (ci true) — refused with no key, an unknown key and an ended one. Runs the same functions as the licensed-export audit entry, but drives recordExport's CI refusal branch.
   - feature: license-service
     test_file: lambda-license/license.test.mjs
-    test_name: refuses one when the snapshot is older, missing, or from another device
-    appmap_path: vitest/refuses_one_when_the_snapshot_is_older,_missing,_or_from_another_device.appmap.json
-    summary: The free plan's export gate, refused branch — a free full-quality export with a showcaseKey needs that showcase's snapshot from the same device in the last 10 minutes; stale, missing, other-device and non-snapshot events are all refused.
+    test_name: allows an older studio two per device in all, then says no — there's no reset
+    appmap_path: "vitest/allows_an_older_studio_two_per_device_in_all,_then_says_no_—_there's_no_reset.appmap.json"
+    summary: A studio from before telemetry (no sharing flag) — two free full-quality exports per device, then refused, with no reset; another device has its own two.
   - feature: telemetry
     test_file: lambda-telemetry/telemetry.test.mjs
     test_name: stores good events and returns their ids

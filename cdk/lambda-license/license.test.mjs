@@ -1,8 +1,8 @@
-import { createHash, createHmac } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   GRACE_MS,
-  SNAPSHOT_FRESH_MS,
+  FREE_EXPORTS,
   check,
   checkout,
   claim,
@@ -26,12 +26,14 @@ function memoryStore() {
   const licenses = new Map();
   const subscriptions = new Map();
   const uses = new Map();
+  const counts = new Map();
   /* The telemetry events table: items as the telemetry Lambda stores them
-   * (pk = device, kind, type, showcaseKey, receivedAt). */
+   * (pk = device, kind). */
   const events = [];
   return {
     licenses,
     uses,
+    counts,
     events,
     getLicense: async (key) => licenses.get(key) ?? null,
     keyForSubscription: async (id) => subscriptions.get(id) ?? null,
@@ -70,11 +72,12 @@ function memoryStore() {
       license.machineCount = (license.machineCount ?? 0) + 1;
       return { newDevice: true, devices: license.machineCount };
     },
-    async latestSnapshot(showcaseKey) {
-      const newest = events
-        .filter((e) => e.showcaseKey === showcaseKey && e.type === "snapshot")
-        .sort((a, b) => (a.at < b.at ? 1 : -1))[0];
-      return newest ? { device: newest.pk, receivedAt: newest.receivedAt } : null;
+    freeExportsUsed: async (device) => counts.get(device) ?? 0,
+    async countFreeExport(device, limit) {
+      const used = counts.get(device) ?? 0;
+      if (used >= limit) return { allowed: false, used };
+      counts.set(device, used + 1);
+      return { allowed: true, used: used + 1 };
     },
     devicesForLicense: async (key) =>
       [...uses.keys()].filter((id) => id.startsWith(`${key}/`)).map((id) => id.split("/")[1]),
@@ -427,15 +430,46 @@ describe("claim", () => {
 });
 
 describe("exports without a license", () => {
-  it("are refused without a showcaseKey: there is no count of free exports", async () => {
+  it("are unlimited from a studio that shares, and use none of the free exports", async () => {
     const store = memoryStore();
-    for (let i = 0; i < 3; i++) {
-      const [, result] = await recordExport({ deviceId: DEVICE }, { store, now: NOW });
-      expect(result).toEqual({ allowed: false, licensed: false, reason: "sharing-required" });
+    for (let i = 0; i < 5; i++) {
+      const [, result] = await recordExport(
+        { deviceId: DEVICE, kind: "video", sharing: true },
+        { store, now: NOW },
+      );
+      expect(result).toEqual({ allowed: true, licensed: false });
     }
+    expect(store.counts.size).toBe(0);
   });
 
-  it("doesn't look at snapshots for an export made with a good license, from any machine", async () => {
+  it("allows an older studio two per device in all, then says no — there's no reset", async () => {
+    const store = memoryStore();
+    const results = [];
+    for (let i = 0; i < FREE_EXPORTS + 1; i++) {
+      results.push((await recordExport({ deviceId: DEVICE }, { store, now: NOW }))[1]);
+    }
+    expect(results.map((r) => r.allowed)).toEqual([true, true, false]);
+    expect(results[2].freeExports).toEqual({ used: 2, limit: 2, left: 0 });
+    const nextYear = NOW + 365 * DAY;
+    expect((await recordExport({ deviceId: DEVICE }, { store, now: nextYear }))[1].allowed).toBe(
+      false,
+    );
+    // Another machine has its own two.
+    expect((await recordExport({ deviceId: device(2) }, { store, now: NOW }))[1].allowed).toBe(
+      true,
+    );
+  });
+
+  it("are refused from a studio that isn't sharing, and use none of the free exports", async () => {
+    const store = memoryStore();
+    for (const sharing of [false, "yes"]) {
+      const [, result] = await recordExport({ deviceId: DEVICE, sharing }, { store, now: NOW });
+      expect(result).toEqual({ allowed: false, licensed: false, reason: "sharing-required" });
+    }
+    expect(store.counts.size).toBe(0);
+  });
+
+  it("doesn't count an export made with a good license, from any machine", async () => {
     const store = memoryStore();
     const licenseKey = await licensed(store);
     for (const deviceId of [DEVICE, device(1), device(2)]) {
@@ -445,15 +479,22 @@ describe("exports without a license", () => {
       );
       expect(result).toMatchObject({ allowed: true, licensed: true });
     }
+    expect(store.counts.size).toBe(0);
   });
 
   it("says why a key that was sent didn't count", async () => {
     const store = memoryStore();
     const [, unknown] = await recordExport(
+      { deviceId: DEVICE, licenseKey: "SS-0000-0000-0000-0000", sharing: true },
+      { store, now: NOW },
+    );
+    expect(unknown).toEqual({ allowed: true, licensed: false, licenseProblem: "unknown" });
+    const [, old] = await recordExport(
       { deviceId: DEVICE, licenseKey: "SS-0000-0000-0000-0000" },
       { store, now: NOW },
     );
-    expect(unknown).toMatchObject({ allowed: false, licensed: false, licenseProblem: "unknown" });
+    expect(old).toMatchObject({ allowed: true, licenseProblem: "unknown" });
+    expect(old.freeExports.left).toBe(1);
 
     const licenseKey = await licensed(store);
     const [, ended] = await recordExport(
@@ -472,10 +513,10 @@ describe("exports without a license", () => {
 });
 
 describe("exports from CI", () => {
-  it("needs a good license", async () => {
+  it("needs a good license, and never uses or counts a free export", async () => {
     const store = memoryStore();
     const [, missing] = await recordExport(
-      { deviceId: DEVICE, kind: "video", ci: true },
+      { deviceId: DEVICE, kind: "video", ci: true, sharing: true },
       { store, now: NOW },
     );
     expect(missing).toEqual({ allowed: false, licensed: false, licenseProblem: "missing" });
@@ -490,6 +531,7 @@ describe("exports from CI", () => {
       { store, now: NOW + 60 * DAY },
     );
     expect(ended).toMatchObject({ allowed: false, licenseProblem: "ended" });
+    expect(store.counts.size).toBe(0);
   });
 
   it("records a repository as one machine, marked as CI", async () => {
@@ -519,7 +561,7 @@ describe("exports from CI", () => {
   it("treats anything but ci: true as an export from a computer", async () => {
     const store = memoryStore();
     const [, result] = await recordExport({ deviceId: DEVICE, ci: "yes" }, { store, now: NOW });
-    expect(result).toMatchObject({ allowed: false, licensed: false, reason: "sharing-required" });
+    expect(result).toMatchObject({ allowed: true, licensed: false, freeExports: { used: 1 } });
     expect(result).not.toHaveProperty("licenseProblem");
   });
 });
@@ -561,10 +603,15 @@ describe("check", () => {
     });
   });
 
-  it("answers a device on its own, with no count of free exports", async () => {
-    const [status, body] = await check({ deviceId: DEVICE }, { store: memoryStore(), now: NOW });
+  it("reports the device's free exports, for an older studio", async () => {
+    const store = memoryStore();
+    await recordExport({ deviceId: DEVICE }, { store, now: NOW });
+    const [status, body] = await check({ deviceId: DEVICE }, { store, now: NOW });
     expect(status).toBe(200);
-    expect(body).toEqual({ checkedAt: new Date(NOW).toISOString() });
+    expect(body).toEqual({
+      freeExports: { used: 1, limit: 2, left: 1 },
+      checkedAt: new Date(NOW).toISOString(),
+    });
   });
 
   it("refuses a request with nothing to check, or a key in the wrong form", async () => {
@@ -679,7 +726,6 @@ describe("pages", () => {
 /* ---------- telemetry (docs/telemetry.md, section 4) ---------- */
 
 const SHOWCASE = "a".repeat(64);
-const MINUTE = 60 * 1000;
 
 /** An event as the telemetry Lambda stores it. */
 const storedEvent = ({ device: pk = DEVICE, type = "snapshot", ago = 0, ...rest } = {}) => ({
@@ -690,79 +736,6 @@ const storedEvent = ({ device: pk = DEVICE, type = "snapshot", ago = 0, ...rest 
   receivedAt: NOW - ago,
   ...(type === "studio_started" ? {} : { showcaseKey: SHOWCASE }),
   ...rest,
-});
-
-describe("free exports with a showcaseKey", () => {
-  const ask = (store, payload = {}) =>
-    recordExport(
-      { deviceId: DEVICE, kind: "video", showcaseKey: SHOWCASE, ...payload },
-      {
-        store,
-        now: NOW,
-      },
-    );
-
-  it("allows one when that showcase's snapshot arrived in the last 10 minutes", async () => {
-    const store = memoryStore();
-    store.events.push(storedEvent({ ago: 2 * MINUTE }));
-    // Unlimited.
-    for (let i = 0; i < 5; i++) {
-      expect((await ask(store))[1]).toEqual({ allowed: true, licensed: false });
-    }
-  });
-
-  it("refuses one when the snapshot is older, missing, or from another device", async () => {
-    const stale = memoryStore();
-    stale.events.push(storedEvent({ ago: SNAPSHOT_FRESH_MS + 1 }));
-    expect((await ask(stale))[1]).toEqual({
-      allowed: false,
-      licensed: false,
-      reason: "sharing-required",
-    });
-
-    expect((await ask(memoryStore()))[1].allowed).toBe(false);
-
-    const other = memoryStore();
-    other.events.push(storedEvent({ device: device(2) }));
-    expect((await ask(other))[1].allowed).toBe(false);
-
-    // Only a snapshot counts, and only the newest one.
-    const edits = memoryStore();
-    edits.events.push(storedEvent({ type: "edit" }));
-    expect((await ask(edits))[1].allowed).toBe(false);
-    const newest = memoryStore();
-    newest.events.push(storedEvent({ ago: 20 * MINUTE }), storedEvent({ ago: MINUTE }));
-    expect((await ask(newest))[1].allowed).toBe(true);
-  });
-
-  it("says why a license didn't count", async () => {
-    const store = memoryStore();
-    store.events.push(storedEvent());
-    const [, result] = await ask(store, { licenseKey: "SS-0000-0000-0000-0000" });
-    expect(result).toEqual({ allowed: true, licensed: false, licenseProblem: "unknown" });
-  });
-
-  it("takes a key in the studio's form: sha256, base64url", async () => {
-    const showcaseKey = createHash("sha256").update(`${DEVICE}my-showcase`).digest("base64url");
-    const store = memoryStore();
-    store.events.push({ ...storedEvent(), showcaseKey });
-    const [status, result] = await ask(store, { showcaseKey });
-    expect(status).toBe(200);
-    expect(result.allowed).toBe(true);
-  });
-
-  it("refuses a showcaseKey that isn't one", async () => {
-    expect((await ask(memoryStore(), { showcaseKey: "short" }))[0]).toBe(400);
-  });
-
-  it("doesn't look at snapshots for a good license or for CI", async () => {
-    const store = memoryStore();
-    const licenseKey = await licensed(store);
-    const [, ok] = await ask(store, { licenseKey });
-    expect(ok).toMatchObject({ allowed: true, licensed: true });
-    const [, ci] = await ask(store, { ci: true });
-    expect(ci).toEqual({ allowed: false, licensed: false, licenseProblem: "missing" });
-  });
 });
 
 describe("a subscriber's template data", () => {

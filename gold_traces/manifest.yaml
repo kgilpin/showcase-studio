@@ -246,7 +246,7 @@ entries:
     test_file: server/license.test.mjs
     test_name: allows any number of them on the free plan while it shares
     appmap_path: vitest/allows_any_number_of_them_on_the_free_plan_while_it_shares.appmap.json
-    summary: The studio's check before a free full-quality export — the outbox is sent first, then /export names the showcase by its hashed key; allowed every time, with no count.
+    summary: The studio's check before a free full-quality export — the outbox is sent first, then /export says the studio shares (sharing true); allowed every time, with no count.
   - feature: license-studio
     test_file: server/license.test.mjs
     test_name: "has no free videos: an unknown or ended key is refused, and says which"

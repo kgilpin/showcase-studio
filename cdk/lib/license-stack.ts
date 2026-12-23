@@ -81,7 +81,7 @@ export class LicenseStack extends cdk.Stack {
      *   pk          <device>               delete everything from a device
      *   sk          <at>#<id>              a device's events in time order
      *   dayKey      <kind>#<yyyy-mm-dd>    byDay: the analysis pull
-     *   showcaseKey, typeAt <type>#<at>    byShowcase: /export's snapshot check
+     *   showcaseKey, typeAt <type>#<at>    byShowcase: one showcase's events, for the analysis
      *   expiresAt   TTL, from KEEP_DAYS */
     const events = new dynamodb.Table(this, "Events", {
       partitionKey: { name: "pk", type: dynamodb.AttributeType.STRING },

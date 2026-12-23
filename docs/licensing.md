@@ -14,10 +14,9 @@ is `server/license.mjs` and the components in `src/components/studio/`
   holds, and how it's sent, is [telemetry.md](telemetry.md).
 - There is no count of free videos. A studio that can't share (data
   sharing turned off with `SHOWCASE_STUDIO_TELEMETRY=off`, or no address
-  to send to) gets no free full-quality videos. Neither does a studio
-  from before telemetry (version 1.3.0 and older), which sends no
-  `showcaseKey`: it shows its old "You've used your 2 free videos"
-  message, and updating fixes it.
+  to send to) gets no free full-quality videos. A studio from before
+  telemetry (version 1.3.0 and older) still gets its old 2 free videos
+  per computer from the service, and updating gives it unlimited ones.
 - Drafts, App Store screenshots and the script are always free, and
   share nothing extra.
 - The subscription is **$9.50/month** through Stripe.
@@ -40,17 +39,24 @@ is `server/license.mjs` and the components in `src/components/studio/`
  studio sends this showcase's snapshot, and anything else waiting in
  the outbox, to POST /telemetry
       │
-      ▼
- POST /export { deviceId, kind, showcaseKey }
-      │
-      ├─ a snapshot for (device, showcaseKey) arrived in the last
-      │  10 minutes ──► allowed
-      └─ none ──► refused
+      ├─ sent ──────────────────────────────────────┐
+      ├─ not sent, outbox emptied < 7 days ago ─────┤
+      └─ not sent, longer ago ──► refused            │
+                                                     ▼
+                         POST /export { deviceId, kind, sharing: true } ──► allowed
 ```
 
-A subscriber's `/export` doesn't look for a snapshot. The words the
-user sees (settings, first run, the Export menu) are in telemetry.md,
-section 5.
+The studio enforces the sharing; the service takes its word. `sharing`
+tells the service which studio is asking:
+
+| `sharing` | Sent by                        | `/export` without a good license  |
+| --------- | ------------------------------ | --------------------------------- |
+| `true`    | a studio on the free plan      | allowed, any number               |
+| `false`   | a studio that isn't sharing    | refused, `sharing-required`       |
+| left out  | a studio from before telemetry | 2 free per computer, then refused |
+
+The words the user sees (settings, first run, the Export menu) are in
+telemetry.md, section 5.
 
 **Offline, a free full-quality video is allowed**, the same way a
 license works offline for `OFFLINE_DAYS` (7 days, `server/license.mjs`).
@@ -140,17 +146,17 @@ conditional write on `SUB#<subscription id>`).
 One Lambda, one Function URL, routed by path. The URL is the stack's
 `LicenseApiUrl` output.
 
-| Request                                                             | Who calls it                                                                           | Answer                                                                           |
-| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `POST /checkout` (form)                                             | a Buy button                                                                           | `303` to Stripe Checkout                                                         |
-| `POST /checkout` (JSON `{ deviceId }`)                              | the studio                                                                             | `{ checkoutUrl, licenseKey }`                                                    |
-| `POST /webhook`                                                     | Stripe                                                                                 | `200` once handled; `400` on a bad signature                                     |
-| `GET /thanks?session_id=cs_…[&from=studio]`                         | Stripe sends the buyer here                                                            | an HTML page with the key                                                        |
-| `GET /cancelled[?from=studio]`                                      | Stripe, if the buyer backs out                                                         | an HTML page: nothing was charged                                                |
-| `GET /back`                                                         | the Customer Portal's return link                                                      | "You can close this tab"                                                         |
-| `POST /check` `{ licenseKey?, deviceId? }`                          | the studio                                                                             | `valid`, `status`, `validUntil`, `renews`; for a device alone, only `checkedAt`  |
-| `POST /export` `{ deviceId, licenseKey?, kind, ci?, showcaseKey? }` | the studio, as a full-quality video starts (in CI too); `showcaseKey` on the free plan | `{ allowed, licensed, licenseProblem?, reason? }` (`reason: "sharing-required"`) |
-| `POST /portal` `{ licenseKey }`                                     | the studio's Manage subscription                                                       | `{ url }` of Stripe's Customer Portal                                            |
+| Request                                                         | Who calls it                                                                               | Answer                                                                                       |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `POST /checkout` (form)                                         | a Buy button                                                                               | `303` to Stripe Checkout                                                                     |
+| `POST /checkout` (JSON `{ deviceId }`)                          | the studio                                                                                 | `{ checkoutUrl, licenseKey }`                                                                |
+| `POST /webhook`                                                 | Stripe                                                                                     | `200` once handled; `400` on a bad signature                                                 |
+| `GET /thanks?session_id=cs_…[&from=studio]`                     | Stripe sends the buyer here                                                                | an HTML page with the key                                                                    |
+| `GET /cancelled[?from=studio]`                                  | Stripe, if the buyer backs out                                                             | an HTML page: nothing was charged                                                            |
+| `GET /back`                                                     | the Customer Portal's return link                                                          | "You can close this tab"                                                                     |
+| `POST /check` `{ licenseKey?, deviceId? }`                      | the studio                                                                                 | `valid`, `status`, `validUntil`, `renews`; for a device, `freeExports` (for 1.3.0 and older) |
+| `POST /export` `{ deviceId, licenseKey?, kind, ci?, sharing? }` | the studio, as a full-quality video starts (in CI too); `sharing` from studios after 1.3.0 | `{ allowed, licensed, licenseProblem?, reason?, freeExports? }`                              |
+| `POST /portal` `{ licenseKey }`                                 | the studio's Manage subscription                                                           | `{ url }` of Stripe's Customer Portal                                                        |
 
 ## The table
 
@@ -161,7 +167,7 @@ One DynamoDB table, key `pk`:
 | `LICENSE#SS-XXXX-XXXX-XXXX-XXXX` | `status` (`pending` until paid), `validUntil`, `cancelAtPeriodEnd`, `subscriptionId`, `stripeCustomerId`, `lastEventAt`, `machineCount` |
 | `SUB#sub_…`                      | `licenseKey` — finds the license from a Stripe event                                                                                    |
 | `USE#<key>#<device id>`          | `firstSeen`, `lastSeen`, `exports`: one row per computer a key exported from; `ci: true` when the "computer" is a repository's CI runs  |
-| `FREE#<device id>`               | `count`: the old free plan's 2 free videos. No longer read or written; old rows stay                                                    |
+| `FREE#<device id>`               | `count`: the 2 free videos of a studio from before telemetry (1.3.0 and older)                                                          |
 
 A license is good while its status is `active`, `trialing` or
 `past_due` and the paid period hasn't ended more than 3 days ago. The 3

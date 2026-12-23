@@ -6,24 +6,25 @@
  *                                │  OFFLINE_DAYS; else the free plan's
  *                                │  sharing, below)
  *
- * The free plan shares template data (docs/telemetry.md). Before a free
+ * The free plan shares template data (docs/telemetry.md), and in return
+ * has unlimited full-quality videos. The studio enforces the sharing
+ * itself; the service only hears that it does. Before a free
  * full-quality export, the studio has already written that showcase's
  * snapshot to the outbox; then:
  *
- *   beforeExport(kind, showcaseId)
+ *   beforeExport(kind)
  *     1. telemetry.flush()          send the outbox now (sender.mjs)
- *     2. POST /export { deviceId, kind, showcaseKey }
- *                                   the service allows it once the
- *                                   snapshot has arrived
- *     3. sharing: "sent" when the outbox was emptied, else "queued"
- *
- *   offline, or the snapshot didn't get there:
- *     outbox emptied under OFFLINE_DAYS ago ──► allowed, sharing "queued"
- *     longer ago ──► refused, code "sharing-required"
+ *     2. "sent" when the outbox was emptied; "queued" when it wasn't,
+ *        and then only while it was last emptied under OFFLINE_DAYS ago
+ *        (else refused, code "sharing-required")
+ *     3. POST /export { deviceId, kind, sharing: true }
  *
  *   A studio that can't share (no telemetry address, or telemetry turned
- *   off) has no free full-quality videos: refused, "sharing-required".
- *   There is no count of free videos.
+ *   off) has no free full-quality videos: refused, "sharing-required",
+ *   without asking the service. A subscriber sends sharing: false, so a
+ *   key that turns out not to count never uses the 2 free videos the
+ *   service still keeps for studios from before telemetry (which send no
+ *   sharing at all).
  *   Subscribe ──► startCheckout ── POST /checkout ──► { checkoutUrl, key }
  *                    opens the browser, keeps the key as pending, and
  *                    asks /check every few seconds until it's paid
@@ -353,18 +354,20 @@ export function createLicense({
   /** { allowed, licensed?, offline?, sharing? } — and when not
    *  allowed, the message to show (and code "sharing-required" when it
    *  was the free plan's sharing). Kinds outside COUNTED_KINDS are always
-   *  allowed and nothing is sent. showcaseId names the showcase being
-   *  exported, whose snapshot is in the outbox. */
-  async function beforeExport(kind, showcaseId) {
+   *  allowed and nothing is sent. */
+  async function beforeExport(kind) {
     if (!COUNTED_KINDS.includes(kind)) return { allowed: true, counted: false };
     if (ci) return ciVerdict(kind);
     const { key } = saved();
-    const sharing = canShare() && onFreePlan() ? await shareFirst() : null;
+    const free = onFreePlan();
+    if (free && !canShare()) return sharingWhileAway();
+    const sharing = free ? await shareFirst() : null;
+    if (sharing === "queued" && !sharingWhileAway().allowed) return sharingWhileAway();
     try {
       const [code, result] = await call("/export", {
         deviceId: device(),
         kind,
-        ...(sharing && showcaseId != null && { showcaseKey: showcaseKeyFor(device(), showcaseId) }),
+        sharing: Boolean(sharing),
         ...(key && { licenseKey: key }),
       });
       if (code !== 200) throw new Error(result.error ?? `license service: ${code}`);
@@ -386,9 +389,8 @@ export function createLicense({
           ...(sharing && !result.licensed && { sharing }),
         };
       }
-      /* Not licensed, and the snapshot didn't reach the service (the
-       * telemetry service is away while licensing isn't, or this studio
-       * can't share): the same rule as offline. */
+      /* A subscriber's key that didn't count: the free plan's rule,
+       * as offline. */
       return sharingWhileAway();
     } catch {
       return offlineVerdict();

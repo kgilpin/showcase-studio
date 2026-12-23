@@ -2470,12 +2470,12 @@ describe("licensing", () => {
     });
   });
 
-  it("names the showcase to the license, and fails a sharing refusal with its code", async () => {
+  it("asks the license before a full-quality export, and fails a sharing refusal with its code", async () => {
     const asked = [];
     const refuse = {
       ...allowAll,
-      beforeExport: async (kind, showcaseId) => {
-        asked.push([kind, showcaseId]);
+      beforeExport: async (kind) => {
+        asked.push(kind);
         return { allowed: false, code: "sharing-required", message: "Connect and try again." };
       },
     };
@@ -2486,7 +2486,7 @@ describe("licensing", () => {
       await new Promise((resolve) => setTimeout(resolve, 20));
       status = (await post("export-status", { jobId: job.jobId })).job;
     }
-    expect(asked).toEqual([["video", "nova"]]);
+    expect(asked).toEqual(["video"]);
     expect(status).toMatchObject({ status: "failed", code: "sharing-required" });
   });
 
