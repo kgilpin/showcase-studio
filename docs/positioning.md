@@ -192,6 +192,17 @@ What the numbers mean for the buyer:
     comparison page says this (`learns` in `site/content/compare.yaml`).
     Say it about us. Don't say another tool can't: we haven't checked.
 
+    It has already happened, from our own videos (all in 1.3.0):
+
+    | What we noticed or asked | What the templates do now | Issue |
+    | --- | --- | --- |
+    | "Why does it sit on the first two slides for so long?" | open on a picture, not a title card | #131 |
+    | Titles were long sentences | titles are a few words | #127 |
+    | Drawings were boxes and arrows | draw the screens the user saw | #128 |
+    | A video of a change showed raw code | draw the approach; code only when asked | #126 |
+
+    Say these came from us, not from users' data, until some do.
+
 ## Where they win (don't fight here)
 
 Be straight about these. Claiming parity would be checked and lost.

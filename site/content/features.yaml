@@ -243,16 +243,19 @@ stages:
 
   # The one place that explains what the free plan shares and why; other
   # pages link here (#templates) or to the Privacy page. What is shared is
-  # docs/telemetry.md. The requests in the picture are an illustration.
+  # docs/telemetry.md. The example is real: issue #131, shipped
+  # in version 1.3.0 (commit a2f3f1a). It came from our own videos, so
+  # don't credit it to users.
   - id: templates
     title: Templates that learn
     items:
       - feature: Good ideas get built in.
         text: >-
           Your video starts from a template, such as a product launch or a
-          how-to. When many people ask for the same touch, such as a logo on
-          the last slide, we build it into the template. Your next video
-          starts with it.
+          how-to. When the same request keeps coming up, we build it into the
+          template, and your next video starts with it. That's why every
+          template now opens on a picture instead of a title card: we asked
+          for it in our own videos first.
       - feature: They learn why, not just what.
         text: >-
           An edit shows that a caption got shorter. Your request to Claude
@@ -269,24 +272,24 @@ stages:
           shared. See <a href="/privacy">Privacy</a>.
     art:
       type: window
-      title: Template · Product launch
+      title: Templates · version 1.3.0
       label: >-
-        Three people ask Claude to add their logo to the last slide, in
-        different words. The product launch template gets a logo on its end
-        slide, and the next video starts with it there. Under them, the
-        settings link that lists what's sent
+        A request to Claude asks why a video sits on its first two slides
+        for so long. The templates used to open on two slides of text; now
+        they open on a picture. Under them, the settings link that lists
+        what's sent
       text: |-
-        <note>what people ask Claude</note>
-        "Put our logo on the end slide"  <pin>2</pin>
-        "Add the logo at the end"
-        "Finish on our logo"
+        <note>what we asked Claude</note>
+        "Why does it sit on the first
+        two slides for so long?"   <pin>2</pin>
 
-        <note>the template</note>
-        └── <dir>end</dir>
-            <note>+ your logo</note>          <pin>1</pin>
+        <note>templates before</note>
+        ├── title      <note>text only</note>
+        ├── problem    <note>text only</note>
+        └── <dir>first picture</dir>
 
-        <note>your next video</note>
-        └── <dir>end</dir>  logo already there
+        <note>templates now</note>
+        └── <dir>open on a picture</dir>  <pin>1</pin>
 
         <note>Settings, Data sharing</note>
         See what's sent  <pin>3</pin>
