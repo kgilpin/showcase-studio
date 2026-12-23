@@ -6,6 +6,7 @@
  *                             [Commit changes to git  (switch)]
  *                                on main
  *                             [Build media when it changes  (switch)]
+ *                             Data sharing   (DataSharingSection)
  *
  * While the subscription needs the user — the trial, a checkout, a
  * payment issue — the gear carries a dot (amber for a payment issue)
@@ -23,7 +24,11 @@
  *
  * The status is read again whenever the panel opens, the window gains
  * focus, and after each toggle, so a `git init` run in a terminal shows
- * up without a reload. Renders nothing when no studio serves the page. */
+ * up without a reload. Renders nothing when no studio serves the page.
+ *
+ * The first-run notice's Settings button (DataSharingNotice) opens this
+ * panel with the OPEN_SETTINGS event; the panel says it heard by
+ * cancelling it, so a page with no gear can go elsewhere instead. */
 import { useCallback, useEffect, useId, useState } from "react";
 import { Settings } from "lucide-react";
 import { Label } from "@/components/ui/label";
@@ -32,10 +37,15 @@ import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { studio, useAutoBuild, useLicense, type StudioHistory } from "@/lib/studio";
+import { DataSharingSection } from "./DataSharingSection";
 import { LicensePanel } from "./LicensePanel";
 import { autoBuildExplanation } from "./auto-build-text";
 import { autoCommitExplanation } from "./auto-commit-text";
 import { settingsNotice } from "./license-actions";
+
+/** Asks the page's settings panel to open (dispatched cancelable; a
+ *  panel that opens cancels it). */
+export const OPEN_SETTINGS = "showcase-studio:open-settings";
 
 /** The labeled switch on its own, so it can be drawn without a studio
  *  (and tested). `saving` disables it while a change is on its way. */
@@ -189,6 +199,17 @@ export function StudioSettings() {
     };
   }, [inStudio, refresh]);
 
+  useEffect(() => {
+    if (!inStudio) return undefined;
+    const onOpen = (event: Event) => {
+      event.preventDefault();
+      setOpen(true);
+      void refresh();
+    };
+    window.addEventListener(OPEN_SETTINGS, onOpen);
+    return () => window.removeEventListener(OPEN_SETTINGS, onOpen);
+  }, [inStudio, refresh]);
+
   if (!inStudio) return null;
 
   const notice = settingsNotice(license);
@@ -244,7 +265,7 @@ export function StudioSettings() {
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="w-80 focus:outline-none"
+        className="max-h-[calc(100dvh-5rem)] w-96 overflow-y-auto focus:outline-none"
         /* Opening the panel would focus the switch, and focus opens its
          * tooltip over the page. Focus the panel itself instead; Tab
          * still reaches the switch, and its tooltip opens then. */
@@ -278,6 +299,9 @@ export function StudioSettings() {
             {error}
           </p>
         )}
+        <div className="mt-4 border-t border-border pt-4">
+          <DataSharingSection onLeave={() => setOpen(false)} />
+        </div>
       </PopoverContent>
     </Popover>
   );

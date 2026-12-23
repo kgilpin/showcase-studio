@@ -16,6 +16,7 @@ import { showcasesReady } from "@/content/showcases";
 import { dataMode } from "@/content/source";
 import { CodeChangedBanner } from "@/components/studio/CodeChangedBanner";
 import { StudioToaster } from "@/components/studio/StudioToaster";
+import { DataSharingNotice } from "@/components/studio/DataSharingNotice";
 import { StudioAgent } from "@/components/studio/StudioAgent";
 import { followLiveUpdates } from "@/lib/live-updates";
 import { studioReady, useWindowLock, windowLock } from "@/lib/studio";
@@ -201,6 +202,8 @@ function RootComponent() {
       {/* Desktop studio only — renders nothing in a plain browser. */}
       <StudioAgent onDock={setDockWidth} />
       {!capturing && <StudioToaster />}
+      {/* Once, on the free plan: what it shares. */}
+      {!capturing && <DataSharingNotice />}
     </QueryClientProvider>
   );
 }

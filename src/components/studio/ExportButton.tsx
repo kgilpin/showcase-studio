@@ -21,6 +21,15 @@
  * confirm, and the export starts once the payment lands. While free ones
  * are left, the confirm says it uses one.
  *
+ * On the free plan a full-quality video shares the showcase's changes
+ * and prompts (docs/telemetry.md, section 5), so Full quality… says so
+ * under its own line, and so does the confirm. How the sharing went
+ * comes back on the finished job: a notice when it waits for the
+ * computer to be back online (sharing: "queued"), and when the export
+ * was refused after 7 days offline (code: "sharing-required"), with
+ * Subscribe. Each notice is shown once per job, and only for a job this
+ * page saw running, so a reload doesn't repeat it.
+ *
  * One export runs at a time, whoever started it (Claude too), so the
  * export items are disabled while one runs and say which. The frame
  * isn't an export job (the studio renders it on request, GET
@@ -35,7 +44,7 @@
  * every page. Both go through the studio (export-reveal, export-file),
  * so they work in a browser and in Claude Code's preview. Renders
  * nothing when no studio serves the page. */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, FolderOpen, Play, Share } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -66,6 +75,10 @@ import {
 import { barButtonClass } from "@/components/showcase/bar-button";
 import { exportKindFor, exportLabel, stillsKindFor, type PlayerView } from "@/lib/export-kinds.mjs";
 import { studio, useExportJob, useLicense, type LatestExport } from "@/lib/studio";
+import { FULL_QUALITY_NOTE } from "./data-sharing-text";
+import { sharingNotice, type SharingJob } from "./sharing-notice";
+import { isFreePlan, useDataSharing } from "./use-data-sharing";
+import { subscribe } from "./license-actions";
 import { lastExportRows, showLabel, type LastExportRow } from "./last-exports";
 import { SubscribeDialog } from "./SubscribeDialog";
 
@@ -133,6 +146,32 @@ export function ExportButton({
   const [latest, setLatest] = useState<LatestExport[]>([]);
   const [playing, setPlaying] = useState<LastExportRow | null>(null);
   const finished = job?.status === "done" && job.showcaseId === showcaseId ? job.jobId : null;
+  const { sharing } = useDataSharing();
+  const free = isFreePlan(sharing);
+
+  /* The sharing notices, for jobs this page saw running. The menu is
+   * drawn twice in the frame (top bar, narrow bar); the toast's id keeps
+   * one notice per job. */
+  const seenRunning = useRef(new Set<string>());
+  useEffect(() => {
+    if (!job || job.showcaseId !== showcaseId) return;
+    if (job.status === "running") {
+      seenRunning.current.add(job.jobId);
+      return;
+    }
+    if (!seenRunning.current.delete(job.jobId)) return;
+    const notice = sharingNotice(job as SharingJob);
+    if (!notice) return;
+    const id = `sharing-${job.jobId}`;
+    if (notice.tone === "info") toast.info(notice.text, { id, duration: 10_000 });
+    else
+      toast.error("The full-quality export didn't run", {
+        id,
+        description: notice.text,
+        duration: Infinity,
+        action: { label: "Subscribe", onClick: () => void subscribe() },
+      });
+  }, [job, showcaseId]);
 
   const readLatest = () =>
     void studio()
@@ -214,6 +253,7 @@ export function ExportButton({
                 <span className="text-xs text-muted-foreground">
                   {SIZES[view]}, 30 fps · takes several minutes
                 </span>
+                {free && <span className="text-xs text-muted-foreground">{FULL_QUALITY_NOTE}</span>}
               </DropdownMenuItem>
               {view === "embed" && (
                 <DropdownMenuItem
@@ -300,6 +340,7 @@ export function ExportButton({
               it&apos;s ready.
               {onTrial &&
                 ` This uses 1 of your ${license.freeLeft} free full-quality video${license.freeLeft === 1 ? "" : "s"}.`}
+              {free && ` ${FULL_QUALITY_NOTE}`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
