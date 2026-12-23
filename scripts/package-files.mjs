@@ -38,6 +38,8 @@ export const SHARED_SRC = [
   "content/publish-rules.mjs",
   "content/showcase-schema.mjs",
   "content/status-rules.mjs",
+  "content/telemetry-clean.mjs",
+  "content/telemetry-rules.mjs",
   "content/theme-rules.mjs",
   "content/tiktok-fit-rules.mjs",
   "content/timing.mjs",
@@ -63,7 +65,11 @@ export function copySourceDir(stage, dir, skip = []) {
   for (const file of readdirSync(path.join(repoRoot, dir))) {
     if (file.endsWith(".test.mjs") || skip.includes(file)) continue;
     if (["package.json", "package-lock.json", "node_modules"].includes(file)) continue;
-    cpSync(path.join(repoRoot, dir, file), path.join(stage, dir, file), { recursive: true });
+    /* Folders inside (server/telemetry/) are copied whole, less their tests. */
+    cpSync(path.join(repoRoot, dir, file), path.join(stage, dir, file), {
+      recursive: true,
+      filter: (source) => !/\.test\.m?js$/.test(source),
+    });
   }
 }
 
