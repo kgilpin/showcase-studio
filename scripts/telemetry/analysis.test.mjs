@@ -316,9 +316,9 @@ describe("pull", () => {
     const flat = {
       pk: { S: e.device },
       sk: { S: `${e.at}#${e.id}` },
-      dayPk: { S: "templates#2026-12-01" },
-      daySk: { S: `${e.at}#${e.id}` },
+      dayKey: { S: "templates#2026-12-01" },
       expiresAt: { N: "1" },
+      receivedAt: { N: "1796000000000" },
       id: { S: e.id },
       at: { S: e.at },
       type: { S: e.type },
@@ -367,7 +367,7 @@ describe("pull", () => {
   it("never names a profile, and needs a table", async () => {
     expect(
       queryArgs({
-        config: { ...config, index: "byDay", dayKey: "dayPk" },
+        config: { ...config, index: "byDay", dayKey: "dayKey" },
         kind: "templates",
         day: "2026-12-01",
       }),

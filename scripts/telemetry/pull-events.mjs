@@ -16,12 +16,16 @@ import { KEEP_DAYS, TELEMETRY_KINDS } from "../../src/content/telemetry-rules.mj
 
 /** The table settings, from config.json in the private folder. Only
  *  `table` is required. `region` is passed to the aws command when set;
- *  `otherKeys` names any other attributes the table adds to an item
+ *  `otherKeys` names the other attributes the table adds to an item
  *  (another index's keys), which are not part of the event. */
 export const DEFAULT_CONFIG = {
   index: "byDay",
-  dayKey: "dayPk",
-  daySortKey: "daySk",
+  dayKey: "dayKey",
+  daySortKey: "sk",
+  /* The table's own attributes beside the event's (cdk/lambda-telemetry):
+   * typeAt is the byShowcase index's sort key, receivedAt when the server
+   * stored the event. */
+  otherKeys: ["typeAt", "receivedAt"],
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;

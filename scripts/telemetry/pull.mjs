@@ -8,6 +8,8 @@
  *
  * The table is named in ~/showcase-telemetry/config.json:
  *   { "table": "<events table name>", "region": "us-east-1" }
+ * The name is the license stack's EventsTableName output. Use a profile
+ * that assumes its TelemetryReaderRoleArn role, which can only query.
  * (the rest of its settings are in pull-events.mjs).
  *
  * AWS: the aws command runs as whatever profile you have set

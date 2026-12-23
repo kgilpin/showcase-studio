@@ -71,7 +71,8 @@ AWS_PROFILE=<their profile> npm run telemetry:pull
 It reads every event since the last pull into
 `~/showcase-telemetry/<today>/events.jsonl`. The table's name is in
 `~/showcase-telemetry/config.json`; if that file is missing, the script
-says what to put in it, and the user knows the name.
+says what to put in it. The name is the license stack's `EventsTableName`
+output; the profile should assume its `TelemetryReaderRoleArn` role.
 
 ## 2. Report
 
