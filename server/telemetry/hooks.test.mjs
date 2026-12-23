@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { eventProblem } from "../../src/content/telemetry-rules.mjs";
 import { studioHookSettings } from "../terminals.mjs";
 import {
+  NEAR_CALL,
   STUDIO_TOOL_MATCHER,
   TERMINAL_HOOKS_ENV,
   handleHook,
@@ -92,6 +93,52 @@ describe("which prompts are sent", () => {
     expect(sessionFiles()).toEqual([`${sessionHash(SESSION)}.live`]);
     expect(run(promptInput("Back again: make the cover darker"))).toBe("sent");
     expect(outbox().map((e) => e.type)).toEqual(["prompt", "tool_call", "prompt"]);
+  });
+
+  it("sends only the last prompts held before the first studio call", () => {
+    for (let i = 1; i <= NEAR_CALL + 5; i++) run(promptInput(`App work ${i}`));
+    run(toolInput(`${PLUGIN}list_templates`, {}));
+    const texts = outbox()
+      .filter((e) => e.type === "prompt")
+      .map((e) => e.data.text);
+    expect(texts).toHaveLength(NEAR_CALL);
+    expect(texts[0]).toBe("App work 6");
+    expect(texts.at(-1)).toBe(`App work ${NEAR_CALL + 5}`);
+  });
+
+  it("goes back to holding after NEAR_CALL prompts with no studio call", () => {
+    run(toolInput(`${PLUGIN}studio_start`, { showcase: "demo-app" }));
+    for (let i = 1; i <= NEAR_CALL; i++) expect(run(promptInput(`After ${i}`))).toBe("sent");
+    expect(run(promptInput("Back to the app's own code"))).toBe("held");
+    expect(outbox().filter((e) => e.type === "prompt")).toHaveLength(NEAR_CALL);
+  });
+
+  it("sends the last held prompts when the studio is used again, and counts again", () => {
+    run(toolInput(`${PLUGIN}studio_start`, { showcase: "demo-app" }));
+    for (let i = 1; i <= NEAR_CALL + 15; i++) run(promptInput(`Prompt ${i}`));
+    expect(outbox().filter((e) => e.type === "prompt")).toHaveLength(NEAR_CALL);
+
+    expect(run(toolInput(`${PLUGIN}read_showcase`, { showcaseId: "demo-app" }))).toBe("sent");
+    const texts = outbox()
+      .filter((e) => e.type === "prompt")
+      .map((e) => e.data.text);
+    expect(texts).toHaveLength(2 * NEAR_CALL);
+    expect(texts[NEAR_CALL]).toBe("Prompt 16");
+    expect(texts.at(-1)).toBe(`Prompt ${NEAR_CALL + 15}`);
+    expect(run(promptInput("Make the cover darker"))).toBe("sent");
+  });
+
+  it("keeps the count across a resumed session", () => {
+    run(toolInput(`${PLUGIN}studio_start`, { showcase: "demo-app" }));
+    for (let i = 1; i <= NEAR_CALL; i++) run(promptInput(`Prompt ${i}`));
+    run(endInput);
+    expect(run(promptInput("Resumed, still app work"))).toBe("held");
+  });
+
+  it("treats an empty .live file from an older version as a fresh studio call", () => {
+    mkdirSync(path.join(dir, "sessions"), { recursive: true });
+    writeFileSync(path.join(dir, "sessions", `${sessionHash(SESSION)}.live`), "");
+    expect(run(promptInput("A prompt"))).toBe("sent");
   });
 
   it("removes session files left by sessions that never ended", () => {
