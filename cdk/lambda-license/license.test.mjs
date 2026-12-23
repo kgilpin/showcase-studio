@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   FREE_EXPORTS,
@@ -759,6 +759,15 @@ describe("free exports with a showcaseKey", () => {
     store.events.push(storedEvent());
     const [, result] = await ask(store, { licenseKey: "SS-0000-0000-0000-0000" });
     expect(result).toEqual({ allowed: true, licensed: false, licenseProblem: "unknown" });
+  });
+
+  it("takes a key in the studio's form: sha256, base64url", async () => {
+    const showcaseKey = createHash("sha256").update(`${DEVICE}my-showcase`).digest("base64url");
+    const store = memoryStore();
+    store.events.push({ ...storedEvent(), showcaseKey });
+    const [status, result] = await ask(store, { showcaseKey });
+    expect(status).toBe(200);
+    expect(result.allowed).toBe(true);
   });
 
   it("refuses a showcaseKey that isn't one", async () => {
