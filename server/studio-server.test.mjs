@@ -2421,6 +2421,26 @@ describe("licensing", () => {
     });
   });
 
+  it("names the showcase to the license, and fails a sharing refusal with its code", async () => {
+    const asked = [];
+    const refuse = {
+      ...allowAll,
+      beforeExport: async (kind, showcaseId) => {
+        asked.push([kind, showcaseId]);
+        return { allowed: false, code: "sharing-required", message: "Connect and try again." };
+      },
+    };
+    const { post } = await startStudio({ licensing: () => refuse });
+    const { job } = await post("export", { kind: "video", showcaseId: "nova" });
+    let status = job;
+    for (let i = 0; i < 100 && status.status === "running"; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      status = (await post("export-status", { jobId: job.jobId })).job;
+    }
+    expect(asked).toEqual([["video", "nova"]]);
+    expect(status).toMatchObject({ status: "failed", code: "sharing-required" });
+  });
+
   it("gives the page the saved key only when it asks for it", async () => {
     const withKey = { ...allowAll, savedKey: () => "SS-AAAA-BBBB-CCCC-DDDD" };
     const { post } = await startStudio({ licensing: () => withKey });
@@ -2430,7 +2450,7 @@ describe("licensing", () => {
   it("hands the license client what it needs to tell pages about changes", async () => {
     let given;
     await startStudio({ licensing: (deps) => ((given = deps), allowAll) });
-    expect(Object.keys(given).sort()).toEqual(["onChange", "openUrl", "settings"]);
+    expect(Object.keys(given).sort()).toEqual(["onChange", "openUrl", "settings", "telemetry"]);
   });
 });
 

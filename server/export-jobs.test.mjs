@@ -56,4 +56,21 @@ describe("export jobs", () => {
     await settle();
     expect(jobs.status(jobId)).toMatchObject({ status: "failed", error: "ffmpeg exited 1" });
   });
+
+  it("keeps a failure's code and what the runner reported", async () => {
+    const { runner, runs } = manualRunner();
+    const jobs = createExportJobs(runner);
+    const first = jobs.start("video", "nova");
+    runs[0].reject(
+      Object.assign(new Error("Connect and try again."), { code: "sharing-required" }),
+    );
+    await settle();
+    expect(jobs.status(first.jobId)).toMatchObject({ status: "failed", code: "sharing-required" });
+
+    const second = jobs.start("video", "nova");
+    runs[1].report({ sharing: "queued" });
+    runs[1].resolve("/out/nova.mp4");
+    await settle();
+    expect(jobs.status(second.jobId)).toMatchObject({ status: "done", sharing: "queued" });
+  });
 });
