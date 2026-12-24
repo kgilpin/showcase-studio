@@ -49,3 +49,6 @@ cdk/tmp/appmap/
 
 # Local secrets, such as the ElevenLabs API key the studio reads. Never commit.
 .env
+
+# DynamoDB Local for cdk/integration (npm run fetch:dynamodb-local)
+cdk/.dynamodb-local/
