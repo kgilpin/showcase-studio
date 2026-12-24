@@ -244,9 +244,9 @@ entries:
     summary: The studio's in-app checkout — starts it, opens the browser, polls until paid, then saves the key.
   - feature: license-studio
     test_file: server/license.test.mjs
-    test_name: allows two full-quality videos without a license, then refuses
-    appmap_path: vitest/allows_two_full-quality_videos_without_a_license,_then_refuses.appmap.json
-    summary: The studio's check before a full-quality export — two free ones allowed, the third refused with the limit message.
+    test_name: allows any number of them on the free plan while it shares
+    appmap_path: vitest/allows_any_number_of_them_on_the_free_plan_while_it_shares.appmap.json
+    summary: The studio's check before a free full-quality export — the outbox is sent first, then /export says the studio shares (sharing true); allowed every time, with no count.
   - feature: license-studio
     test_file: server/license.test.mjs
     test_name: "has no free videos: an unknown or ended key is refused, and says which"

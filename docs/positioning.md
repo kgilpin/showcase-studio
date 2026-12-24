@@ -18,14 +18,40 @@ has.
 
 Showcase Studio doesn't resell AI. The thinking (the script, the scenes,
 the graphics, the edits) is done by the user's own Claude Code, on the
-subscription they already pay for. That is why the price is flat, and
-low.
+subscription they already pay for. That is why the studio can be free.
+
+There are two plans, and they make the same videos:
+
+- **Free:** unlimited full-quality videos on the user's own computers. In
+  return it sends us their prompts, template changes, templates they
+  write, and diagnostics (docs/telemetry.md).
+- **$9.50 a month:** the same, with prompts and template data kept
+  private, and full-quality videos in CI.
+
+Lead with $0, with nothing attached to the price. Don't set it against
+privacy ("or $9.50 to keep your prompts private"): that raises a worry
+where the reader is only comparing prices.
+
+Present the sharing as what it is, a feature: the templates learn from
+what people ask for, so every video starts further along. Talk about
+good ideas being built in, not "fixes", which makes the product sound
+broken. Explain
+it in one place, "Templates that learn" on the Features page, with why
+it's shared. Every item there is a feature; how the data is cleaned, kept
+and listed is for the Privacy page. The comparison
+pages give the benefit and link there. Other pages link or say nothing: a mention of
+prompts with no explanation beside it only raises a worry. The Privacy
+page, the Pricing page's Data sharing row, and the FAQ's "Does my code or
+video leave my computer?" still have to say what is sent.
+
+Don't say the app learns "by itself": we read the patterns and change
+the templates.
 
 ```
 ngram and similar                         Showcase Studio
 ─────────────────                         ───────────────
 Claude subscription  $                    Claude subscription  $  (already paid)
-+ ngram AI credits   $$  per second       + Showcase Studio    $9.50 flat
++ ngram AI credits   $$  per second       + Showcase Studio    $0, or $9.50 flat
 + next tool's AI     $$                     (no AI fees: Claude does that part)
 + next tool's AI     $$
 ```
@@ -43,17 +69,17 @@ Starts from a URL, recording or doc               the code repo
 Made in     their web app (cloud)                 Claude Code, on your computer
 Lives in    their account                         showcases/ in your git repo
 Updating    one video at a time, in their editor  Claude, across every video in showcases/
-Voice       AI voices and avatars                 you (teleprompter), or Polly
+Voice       AI voices and avatars                 you (teleprompter), Polly or ElevenLabs
 Shape       16:9 demo first                       9:16 short first, plus 4:3
 AI          theirs, billed to you as credits      your Claude subscription
-Pays        credits per second of video           flat $9.50/month, unlimited
+Pays        credits per second of video           free, unlimited; $9.50/month optional
 ```
 
 ## One-line position
 
 > Showcase Studio makes product videos with the Claude subscription you
-> already have. No second AI bill, no credits, no per-second meter: a
-> flat $9.50 a month for the studio, and Claude does the rest.
+> already have. No second AI bill, no credits, no per-second meter. The
+> studio is free, and its templates get better as people use them.
 
 ## Prices side by side
 
@@ -63,8 +89,8 @@ Pays        credits per second of video           flat $9.50/month, unlimited
 | ngram Basic       | $29           | 300 s of video a month, **720p**                                         |
 | ngram Premium     | $59           | 1,000 s a month (about 16 minutes), 1080p, 1 custom voice and avatar     |
 | ngram Ultimate    | $299          | 5,000 s a month, 4K, up to 5 seats                                       |
-| Showcase Trial    | $0            | 2 full-quality exports per computer, no watermark, unlimited drafts      |
-| Showcase Studio   | $9.50         | Unlimited full-quality exports (1080×1920 and 1440×1080)                 |
+| Showcase Free     | $0            | Unlimited full-quality exports, no watermark; the templates learn from it |
+| Showcase Studio   | $9.50         | The same exports (1080×1920 and 1440×1080), prompts kept private, and CI |
 
 ngram's annual billing is 20% less. Extra ngram credits cost $10–$40 per
 1,000 (100 seconds of video).
@@ -77,16 +103,17 @@ subscription with no API key.
 
 What the numbers mean for the buyer:
 
-- **1080p for less than a sixth of the price.** ngram's 1080p starts at
-  $59. Ours is $9.50.
+- **1080p for $0.** ngram's 1080p starts at $59. Ours is on the free plan,
+  and keeping your prompts private is $9.50, less than a sixth of ngram's
+  price.
 - **No meter.** A 30-second TikTok redone five times is 150 seconds of
   ngram credits. In Showcase Studio, drafts are free and full exports are
   unlimited. Redoing a video costs nothing, which matters because short
   videos get redone a lot. Redoing a whole library is the same: ten
   45-second videos is 450 seconds, more than ngram Basic's whole month.
 - **The free tier is real.** ngram's free plan can't download the file,
-  and it stamps a watermark. Ours exports two finished videos on each
-  computer, with no watermark.
+  and it stamps a watermark. Ours exports any number of finished
+  videos, with no watermark.
 
 ## Where we win
 
@@ -120,9 +147,12 @@ What the numbers mean for the buyer:
    platform and post text for TikTok, Instagram and YouTube. App Store
    screenshots come from the same scenes. ngram leads with 16:9 demos.
 
-7. **Nothing leaves the computer.** Code, recordings and videos stay on
-   disk. The only exception is the shared teleprompter link, which
-   expires after 30 days. Cloud services need your recordings, and often
+7. **Your files stay on the computer.** Code, recordings and videos stay
+   on disk. The shared teleprompter publishes the script's lines to a
+   link that expires after 30 days. Don't say "nothing leaves the
+   computer": the free plan sends prompts, template changes, templates
+   the user writes, and diagnostics. Subscribers send only diagnostics,
+   and can turn them off. Cloud services need your recordings, and often
    your product URL or docs, on their servers.
 
 8. **It runs in CI.** Drafts and screenshots are free in CI; a CI
@@ -154,6 +184,26 @@ What the numbers mean for the buyer:
    to people with many videos (a video per feature, or videos rebuilt
    every release), less to someone with two.
 
+10. **It's made for specific kinds of video, and it learns.** A general
+    video tool has to suit every video. Ours has a template for each job:
+    a launch, a feature explainer, a how-to, a worked example, a code
+    change, a code issue. When the same request shows up across many
+    showcases, it goes into the template, and everyone's next video starts
+    with it. Every
+    comparison page says this (`learns` in `site/content/compare.yaml`).
+    Say it about us. Don't say another tool can't: we haven't checked.
+
+    It has already happened, from our own videos (all in 1.3.0):
+
+    | What we noticed or asked | What the templates do now | Issue |
+    | --- | --- | --- |
+    | "Why does it sit on the first two slides for so long?" | open on a picture, not a title card | #131 |
+    | Titles were long sentences | titles are a few words | #127 |
+    | Drawings were boxes and arrows | draw the screens the user saw | #128 |
+    | A video of a change showed raw code | draw the approach; code only when asked | #126 |
+
+    Say these came from us, not from users' data, until some do.
+
 ## Where they win (don't fight here)
 
 Be straight about these. Claiming parity would be checked and lost.
@@ -170,8 +220,8 @@ Be straight about these. Claiming parity would be checked and lost.
 ngram also lists a Claude integration and an MCP server. So "works with
 Claude" is not, on its own, a difference. The difference is **where the
 work happens**: their MCP sends the job to their cloud and their credit
-meter; ours runs a studio on your computer, inside your repo, for a flat
-price.
+meter; ours runs a studio on your computer, inside your repo, with no
+meter.
 
 ## Who to aim at, and who to let go
 
@@ -199,8 +249,9 @@ ngram?":
 
 - "You already pay for Claude. Use it to make your videos, instead of
   paying another AI bill."
-- "Online video tools charge by the second. Showcase Studio is $9.50 a
-  month, with no limit."
+- "Online video tools charge by the second. Showcase Studio is free,
+  with no limit."
+- "Good ideas get built in, so your next video starts with them."
 - "Your video lives in your repo, so it changes when your app does."
 - "Learn a better way to open a video. Every video gets one."
 - "It reads your code, not your landing page."

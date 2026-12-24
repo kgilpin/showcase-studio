@@ -1,8 +1,8 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
-  FREE_EXPORTS,
   GRACE_MS,
+  FREE_EXPORTS,
   check,
   checkout,
   claim,
@@ -25,12 +25,16 @@ const DEVICE = "device-0123456789abcdef";
 function memoryStore() {
   const licenses = new Map();
   const subscriptions = new Map();
-  const counts = new Map();
   const uses = new Map();
+  const counts = new Map();
+  /* The telemetry events table: items as the telemetry Lambda stores them
+   * (pk = device, kind). */
+  const events = [];
   return {
     licenses,
-    counts,
     uses,
+    counts,
+    events,
     getLicense: async (key) => licenses.get(key) ?? null,
     keyForSubscription: async (id) => subscriptions.get(id) ?? null,
     async createPendingLicense(item) {
@@ -74,6 +78,17 @@ function memoryStore() {
       if (used >= limit) return { allowed: false, used };
       counts.set(device, used + 1);
       return { allowed: true, used: used + 1 };
+    },
+    devicesForLicense: async (key) =>
+      [...uses.keys()].filter((id) => id.startsWith(`${key}/`)).map((id) => id.split("/")[1]),
+    async deleteTemplateEvents(device) {
+      const before = events.length;
+      events.splice(
+        0,
+        events.length,
+        ...events.filter((e) => !(e.pk === device && e.kind === "templates")),
+      );
+      return before - events.length;
     },
   };
 }
@@ -414,8 +429,20 @@ describe("claim", () => {
   });
 });
 
-describe("free exports", () => {
-  it("allows two per device in all, then says no — there's no reset", async () => {
+describe("exports without a license", () => {
+  it("are unlimited from a studio that shares, and use none of the free exports", async () => {
+    const store = memoryStore();
+    for (let i = 0; i < 5; i++) {
+      const [, result] = await recordExport(
+        { deviceId: DEVICE, kind: "video", sharing: true },
+        { store, now: NOW },
+      );
+      expect(result).toEqual({ allowed: true, licensed: false });
+    }
+    expect(store.counts.size).toBe(0);
+  });
+
+  it("allows an older studio two per device in all, then says no — there's no reset", async () => {
     const store = memoryStore();
     const results = [];
     for (let i = 0; i < FREE_EXPORTS + 1; i++) {
@@ -433,6 +460,15 @@ describe("free exports", () => {
     );
   });
 
+  it("are refused from a studio that isn't sharing, and use none of the free exports", async () => {
+    const store = memoryStore();
+    for (const sharing of [false, "yes"]) {
+      const [, result] = await recordExport({ deviceId: DEVICE, sharing }, { store, now: NOW });
+      expect(result).toEqual({ allowed: false, licensed: false, reason: "sharing-required" });
+    }
+    expect(store.counts.size).toBe(0);
+  });
+
   it("doesn't count an export made with a good license, from any machine", async () => {
     const store = memoryStore();
     const licenseKey = await licensed(store);
@@ -446,14 +482,19 @@ describe("free exports", () => {
     expect(store.counts.size).toBe(0);
   });
 
-  it("counts against the free exports when the license isn't good, and says why", async () => {
+  it("says why a key that was sent didn't count", async () => {
     const store = memoryStore();
     const [, unknown] = await recordExport(
+      { deviceId: DEVICE, licenseKey: "SS-0000-0000-0000-0000", sharing: true },
+      { store, now: NOW },
+    );
+    expect(unknown).toEqual({ allowed: true, licensed: false, licenseProblem: "unknown" });
+    const [, old] = await recordExport(
       { deviceId: DEVICE, licenseKey: "SS-0000-0000-0000-0000" },
       { store, now: NOW },
     );
-    expect(unknown).toMatchObject({ allowed: true, licensed: false, licenseProblem: "unknown" });
-    expect(unknown.freeExports.left).toBe(1);
+    expect(old).toMatchObject({ allowed: true, licenseProblem: "unknown" });
+    expect(old.freeExports.left).toBe(1);
 
     const licenseKey = await licensed(store);
     const [, ended] = await recordExport(
@@ -475,7 +516,7 @@ describe("exports from CI", () => {
   it("needs a good license, and never uses or counts a free export", async () => {
     const store = memoryStore();
     const [, missing] = await recordExport(
-      { deviceId: DEVICE, kind: "video", ci: true },
+      { deviceId: DEVICE, kind: "video", ci: true, sharing: true },
       { store, now: NOW },
     );
     expect(missing).toEqual({ allowed: false, licensed: false, licenseProblem: "missing" });
@@ -520,7 +561,8 @@ describe("exports from CI", () => {
   it("treats anything but ci: true as an export from a computer", async () => {
     const store = memoryStore();
     const [, result] = await recordExport({ deviceId: DEVICE, ci: "yes" }, { store, now: NOW });
-    expect(result).toMatchObject({ allowed: true, licensed: false });
+    expect(result).toMatchObject({ allowed: true, licensed: false, freeExports: { used: 1 } });
+    expect(result).not.toHaveProperty("licenseProblem");
   });
 });
 
@@ -547,9 +589,8 @@ describe("the audit of licensed exports", () => {
 });
 
 describe("check", () => {
-  it("reports the license and the device's free exports together", async () => {
+  it("reports the license", async () => {
     const store = memoryStore();
-    await recordExport({ deviceId: DEVICE }, { store, now: NOW });
     const [status, body] = await check(
       { licenseKey: "SS-0000-0000-0000-0000", deviceId: DEVICE },
       { store, now: NOW },
@@ -558,7 +599,17 @@ describe("check", () => {
     expect(body).toMatchObject({
       valid: false,
       status: "unknown",
-      freeExports: { used: 1, left: 1 },
+      checkedAt: new Date(NOW).toISOString(),
+    });
+  });
+
+  it("reports the device's free exports, for an older studio", async () => {
+    const store = memoryStore();
+    await recordExport({ deviceId: DEVICE }, { store, now: NOW });
+    const [status, body] = await check({ deviceId: DEVICE }, { store, now: NOW });
+    expect(status).toBe(200);
+    expect(body).toEqual({
+      freeExports: { used: 1, limit: 2, left: 1 },
       checkedAt: new Date(NOW).toISOString(),
     });
   });
@@ -669,5 +720,109 @@ describe("pages", () => {
     expect(html).toContain("SS-ABCD");
     expect(cancelledPage({ fromStudio: true })).toContain("go back to Showcase Studio");
     expect(backPage()).toContain("close this tab");
+  });
+});
+
+/* ---------- telemetry (docs/telemetry.md, section 4) ---------- */
+
+const SHOWCASE = "a".repeat(64);
+
+/** An event as the telemetry Lambda stores it. */
+const storedEvent = ({ device: pk = DEVICE, type = "snapshot", ago = 0, ...rest } = {}) => ({
+  pk,
+  type,
+  kind: ["studio_started", "error"].includes(type) ? "diagnostics" : "templates",
+  at: new Date(NOW - ago).toISOString(),
+  receivedAt: NOW - ago,
+  ...(type === "studio_started" ? {} : { showcaseKey: SHOWCASE }),
+  ...rest,
+});
+
+describe("a subscriber's template data", () => {
+  const seed = (store, deviceId) =>
+    store.events.push(
+      storedEvent({ device: deviceId }),
+      storedEvent({ device: deviceId, type: "edit" }),
+      storedEvent({ device: deviceId, type: "studio_started" }),
+    );
+  const kinds = (store, deviceId) =>
+    store.events.filter((e) => e.pk === deviceId).map((e) => e.kind);
+
+  it("is deleted as a device first exports with a good license; diagnostics stay", async () => {
+    const store = memoryStore();
+    const licenseKey = await licensed(store);
+    seed(store, DEVICE);
+    seed(store, device(2));
+    await recordExport({ deviceId: DEVICE, licenseKey }, { store, now: NOW, log: () => {} });
+    expect(kinds(store, DEVICE)).toEqual(["diagnostics"]);
+    expect(kinds(store, device(2))).toEqual(["templates", "templates", "diagnostics"]);
+  });
+
+  it("is deleted for every device the license has used when it turns on again", async () => {
+    const store = memoryStore();
+    const stripe = fakeStripe();
+    const ctx = { secret: SECRET, store, stripe, now: NOW };
+    const [b1, s1] = signed({
+      type: "customer.subscription.created",
+      data: { object: subscription() },
+    });
+    const [, { licenseKey }] = await webhook(b1, s1, ctx);
+    await recordExport({ deviceId: DEVICE, licenseKey }, { store, now: NOW, log: () => {} });
+
+    // It lapses; the device, now free, sends template data again.
+    const lapsed = NOW + 40 * DAY;
+    const [b2, s2] = signed(
+      {
+        type: "customer.subscription.updated",
+        data: { object: subscription({ status: "unpaid" }) },
+      },
+      { at: lapsed },
+    );
+    await webhook(b2, s2, { ...ctx, now: lapsed });
+    seed(store, DEVICE);
+
+    // A renewal while it's good deletes nothing; turning on again does.
+    const back = lapsed + DAY;
+    const renewed = subscription({
+      items: { data: [{ current_period_end: (back + 30 * DAY) / 1000 }] },
+    });
+    const [b3, s3] = signed(
+      { type: "customer.subscription.updated", data: { object: renewed } },
+      { at: back },
+    );
+    await webhook(b3, s3, { ...ctx, now: back });
+    expect(kinds(store, DEVICE)).toEqual(["diagnostics"]);
+
+    seed(store, DEVICE);
+    const [b4, s4] = signed(
+      { type: "customer.subscription.updated", data: { object: renewed } },
+      { at: back + 1000 },
+    );
+    await webhook(b4, s4, { ...ctx, now: back + 1000 });
+    expect(kinds(store, DEVICE).sort()).toEqual([
+      "diagnostics",
+      "diagnostics",
+      "templates",
+      "templates",
+    ]);
+  });
+
+  it("never fails the license when the deletion does", async () => {
+    const store = memoryStore();
+    const licenseKey = await licensed(store);
+    store.deleteTemplateEvents = async () => {
+      throw new Error("table unavailable");
+    };
+    const quiet = console.error;
+    console.error = () => {};
+    try {
+      const [, result] = await recordExport(
+        { deviceId: DEVICE, licenseKey },
+        { store, now: NOW, log: () => {} },
+      );
+      expect(result).toMatchObject({ allowed: true, licensed: true });
+    } finally {
+      console.error = quiet;
+    }
   });
 });

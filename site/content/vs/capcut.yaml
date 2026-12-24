@@ -12,8 +12,8 @@ head:
   title: Showcase Studio vs. CapCut
   description: >-
     CapCut Pro runs its own AI and bills it in monthly AI credits.
-    Showcase Studio uses the Claude subscription you already have, for a
-    flat $9.50 a month with no limit on videos.
+    Showcase Studio uses the Claude subscription you already have. It's
+    free, with no limit on videos.
 
 name: CapCut
 checked: 2026-12-13
@@ -36,7 +36,7 @@ cards:
     buys: for <strong>1,200 AI credits</strong> a month
   us:
     name: Showcase Studio
-    price: $9.50
+    price: $0
     per: / month
     buys: for <strong>unlimited</strong> full-quality video
 
@@ -49,8 +49,8 @@ why:
       credits run out, you buy more.
     - >-
       Showcase Studio doesn't sell AI. Your Claude Code does that work, on
-      the subscription you already have. So the price is flat, and a redo
-      costs nothing.
+      the subscription you already have. So there are no credits to buy,
+      and a redo costs nothing.
   receipts:
     them:
       title: With CapCut
@@ -65,7 +65,7 @@ why:
       title: With Showcase Studio
       lines:
         - [Claude subscription, already paid]
-        - [Showcase Studio, $9.50 / mo]
+        - [Showcase Studio, $0 / mo]
         - [AI credits, none needed]
         - [New scene, $0]
         - [Redo, $0]
@@ -84,13 +84,13 @@ table:
       us: Your Claude Code subscription
     - label: Price
       them: Pro $19.99 a month or $179.99 a year, Ultra $79 a month. Prices vary by region
-      us: $9.50 a month
+      us: Free. An optional <a href="/pricing">subscription</a> is $9.50 a month
     - label: How much AI
       them: 1,200 AI credits a month on Pro, 8,645 on Ultra, then buy more
       us: No limit beyond your Claude plan
     - label: Free
       them: Basic editing tools and free templates, and a 7-day trial of Pro
-      us: Two full-quality videos on each computer, no watermark, and unlimited drafts
+      us: Unlimited full-quality videos, no watermark, and unlimited drafts
     - label: Where you start
       them: Your own clips, a template, or a script or photo for its AI video generator
       us: Your screenshots and recordings, a web page or a document, plus your code repo, in Claude Code
@@ -109,6 +109,9 @@ table:
     - label: Shapes
       them: The shape you pick for each project
       us: 9:16 for TikTok, Reels and Shorts, 4:3 for YouTube, and App Store screenshots, from the same scenes
+    - label: Your files
+      them: In your CapCut account, synced across your devices
+      us: Your repo, pictures, recordings and videos stay on your computer
 
 choose:
   us:
@@ -147,5 +150,5 @@ questions:
       Claude makes the whole video.
   - q: What does it cost to redo a video?
     a: >-
-      Nothing. Drafts are always free, and the subscription has no limit
-      on full-quality videos. See <a href="/pricing">Pricing</a>.
+      Nothing. Drafts and full-quality videos are unlimited, on the free
+      plan and the subscription. See <a href="/pricing">Pricing</a>.

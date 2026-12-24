@@ -1060,10 +1060,11 @@ export const TOOLS = [
       "screens/, 4:3 slides in screens-43/, each NN-<sceneId>.png); older exports move to " +
       "history/ in that folder, numbered (history/<id>_draft.1.mp4, history/screens.1/). One " +
       "export runs at a time, shared with the studio's Export button. Full-quality videos " +
-      '("video", "video-43") need a subscription after the computer\'s 2 free ones — ' +
-      "studio_info's license says how many are left; when none are, the job fails with a " +
-      "message to pass on: the user subscribes from the studio's Trial button. Drafts, " +
-      "screens, screens-43 and script are always free.",
+      '("video", "video-43") are unlimited on the free plan, which shares template data, ' +
+      "and with a subscription. A free one is refused only when the studio can't share " +
+      "(offline for 7 days, say): the job fails with a message to pass on; the user " +
+      "subscribes under the studio's gear. Drafts, screens, screens-43 and script are " +
+      "always free.",
     inputSchema: {
       type: "object",
       properties: {
@@ -1289,6 +1290,7 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  *  { info(), getUrl(), getShowcasesDir(), renderer, exportJobs, buildJobs,
  *  transcribeJobs, changeLog, history, share, openUrl, copyText, reveal }. */
 export async function callTool(context, { name, arguments: args = {} } = {}) {
+  context.onTool?.(name); // feature_used (server/telemetry/studio-telemetry.mjs)
   const showcasesDir = context.getShowcasesDir();
   const sharePage = (showcaseId) =>
     context.getUrl()

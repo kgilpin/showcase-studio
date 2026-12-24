@@ -1,5 +1,7 @@
-/* The dialog a full-quality export opens when the free videos are used
- * up — the usual moment someone subscribes. It never sends them hunting
+/* The dialog a free full-quality export opens when the studio refused it
+ * because it hasn't reached the service for 7 days (code
+ * "sharing-required", docs/telemetry.md): connect and try again, or
+ * subscribe to export without sharing. It never sends them hunting
  * for a key: Subscribe opens Stripe in the browser and the dialog waits;
  * once the payment lands (server/license.mjs notices on its own), the
  * export the user asked for starts, and the dialog says so — and where
@@ -24,6 +26,7 @@ import {
 } from "@/components/ui/dialog";
 import { studio, useLicense } from "@/lib/studio";
 import { KeyForm } from "./LicensePanel";
+import { SHARING_REQUIRED } from "./data-sharing-text";
 import { PRICE, subscribe } from "./license-actions";
 
 export function SubscribeDialog({
@@ -59,7 +62,6 @@ export function SubscribeDialog({
     }
   }, [open, unlocked, onOpenChange, onUnlocked]);
 
-  const limit = license?.freeLimit ?? 2;
   return (
     <Dialog
       open={open}
@@ -109,11 +111,11 @@ export function SubscribeDialog({
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>You&apos;ve used your {limit} free videos</DialogTitle>
-              <DialogDescription>
-                Subscribe for {PRICE} to export full-quality videos whenever you like. Drafts,
-                screenshots and the script stay free.
-              </DialogDescription>
+              <DialogTitle>The full-quality export didn&apos;t run</DialogTitle>
+              <DialogDescription>{SHARING_REQUIRED}</DialogDescription>
+              <p className="text-sm text-muted-foreground">
+                A subscription is {PRICE}. Your export starts as soon as you&apos;ve paid.
+              </p>
             </DialogHeader>
             {/* With the key field open, the key is the one thing to do:
              * Subscribe and Not now step aside until Back. */}

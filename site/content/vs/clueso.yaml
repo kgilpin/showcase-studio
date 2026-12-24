@@ -10,9 +10,9 @@
 head:
   title: Showcase Studio vs. Clueso
   description: >-
-    Clueso makes product videos with its own AI and meters both AI credits
-    and export minutes. Showcase Studio uses the Claude subscription you
-    already have, for a flat $9.50 a month with no limit on videos.
+    Clueso makes product videos with its own AI and meters both AI
+    credits and export minutes. Showcase Studio uses the Claude
+    subscription you already have. It's free, with no limit on videos.
 
 name: Clueso
 checked: 2026-12-13
@@ -34,7 +34,7 @@ cards:
     buys: paid yearly, for <strong>15 minutes</strong> of video a month
   us:
     name: Showcase Studio
-    price: $9.50
+    price: $0
     per: / month
     buys: for <strong>unlimited</strong> full-quality video
 
@@ -48,8 +48,8 @@ why:
       next month.
     - >-
       Showcase Studio doesn't sell AI. Your Claude Code does that work, on
-      the subscription you already have. So the price is flat, and a redo
-      costs nothing.
+      the subscription you already have. So there are no credits to buy,
+      and a redo costs nothing.
   receipts:
     them:
       title: With Clueso
@@ -64,7 +64,7 @@ why:
       title: With Showcase Studio
       lines:
         - [Claude subscription, already paid]
-        - [Showcase Studio, $9.50 / mo]
+        - [Showcase Studio, $0 / mo]
         - [AI credits, none needed]
         - [Video exports, no limit]
         - [Redo, $0]
@@ -83,16 +83,16 @@ table:
       us: Your Claude Code subscription
     - label: Price
       them: Solo $30 and Business $75 a month, paid yearly, on sale (normally $50 and $150)
-      us: $9.50 a month
+      us: Free. An optional <a href="/pricing">subscription</a> is $9.50 a month
     - label: Video quality
       them: 1080p free, 2K on Solo, 4K on Business
-      us: 1080×1920 and 1440×1080, in the trial too
+      us: 1080×1920 and 1440×1080, on the free plan too
     - label: How much video
       them: 15 minutes a month on Solo, 30 on Business, then exports pause until next month
       us: No limit
     - label: Free
       them: 10 minutes of video a month and 1,000 AI credits once, up to 1080p, with a watermark
-      us: Two full-quality videos on each computer, no watermark, and unlimited drafts
+      us: Unlimited full-quality videos, no watermark, and unlimited drafts
     - label: Where you start
       them: A recording from its browser extension, an upload, slides, a document or a chat prompt. Its agent that records your product for you is on Enterprise only
       us: Your screenshots and recordings, a web page or a document, plus your code repo, in Claude Code
@@ -110,7 +110,7 @@ table:
       us: 9:16 for TikTok, Reels and Shorts, 4:3 for YouTube, and App Store screenshots, from the same scenes
     - label: Your files
       them: Uploaded to Clueso
-      us: Stay on your computer
+      us: Your repo, pictures, recordings and videos stay on your computer
 
 choose:
   us:
@@ -151,5 +151,5 @@ questions:
       works, not just what the screen shows.
   - q: What does it cost to redo a video?
     a: >-
-      Nothing. Drafts are always free, and the subscription has no limit
-      on full-quality videos. See <a href="/pricing">Pricing</a>.
+      Nothing. Drafts and full-quality videos are unlimited, on the free
+      plan and the subscription. See <a href="/pricing">Pricing</a>.

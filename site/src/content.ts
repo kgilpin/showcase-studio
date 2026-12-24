@@ -12,6 +12,7 @@ import pricing from "../content/pricing.yaml";
 import site from "../content/shared.yaml";
 import videos from "../content/videos.yaml";
 import compare from "../content/compare.yaml";
+import privacy from "../content/privacy.yaml";
 
 export const ORIGIN = "https://showcasestudio.dev";
 
@@ -24,7 +25,7 @@ export type Page = "features" | "videos" | "faq" | "pricing" | "download";
 export type SiteContent = {
   head: Head & { social_description: string };
   brand: { name: string; mark: string };
-  nav: Record<Page, string> & { manage: string; compare: string };
+  nav: Record<Page, string> & { manage: string; compare: string; privacy: string };
   links: { github: string; youtube: string };
   try: { title: string; lede: string; button: string };
   install: {
@@ -125,16 +126,18 @@ export type PricingContent = {
   title: string;
   lede: string;
   plans: {
-    trial: { name: string; price: string; first: string; button: string };
+    trial: { name: string; price: string; first: string; sharing: string; button: string };
     subscription: {
       name: string;
       price: string;
       per: string;
       first: string;
+      sharing: string;
       button: string;
       note: string;
     };
   };
+  sharing_label: string;
   included: string[];
   questions_title: string;
   questions: Question[];
@@ -186,7 +189,26 @@ export type VsContent = {
   questions: Question[];
 };
 
-export type CompareContent = { head: Head; title: string; lede: string; link: string };
+/* The Privacy page (content/privacy.yaml): sections of paragraphs, a
+ * list, then more paragraphs, each part optional. */
+export type PrivacySection = { title: string; text?: string[]; items?: string[]; after?: string[] };
+
+export type PrivacyContent = {
+  head: Head;
+  title: string;
+  lede: string;
+  updated: string;
+  sections: PrivacySection[];
+};
+
+export type CompareContent = {
+  head: Head;
+  title: string;
+  lede: string;
+  link: string;
+  /* On every comparison page: the templates, and that they learn. */
+  learns: { title: string; text: string[]; kinds: { name: string; text: string }[] };
+};
 
 /* Every comparison page, by its file name, which is also its path:
  * content/vs/ngram.yaml is /vs/ngram. */
@@ -204,6 +226,7 @@ export const PRICING = pricing as PricingContent;
 export const DOWNLOAD = download as DownloadContent;
 export const VIDEOS = videos as VideosContent;
 export const COMPARE = compare as CompareContent;
+export const PRIVACY = privacy as PrivacyContent;
 
 /* A video by its id in content/videos.yaml. A wrong id stops the build
  * rather than leaving a hole in the page. */

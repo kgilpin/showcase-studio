@@ -65,13 +65,11 @@ export type StudioExports = {
 };
 
 /** What the studio knows about the license (server/license.mjs):
- *  trial — no good license, freeLeft full-quality videos left;
+ *  free — no good license: the free plan, which shares template data;
  *  subscribed; payment — subscribed, but the last payment failed;
  *  waiting — a checkout is open in the browser. */
 export type StudioLicense = {
-  state: "trial" | "subscribed" | "payment" | "waiting";
-  freeLeft: number;
-  freeLimit: number;
+  state: "free" | "subscribed" | "payment" | "waiting";
   hasKey: boolean;
   /** A key is saved, but its subscription has ended. */
   ended: boolean;
@@ -732,6 +730,33 @@ function createLicensing(): StudioLicensing {
     remove: () => post("license-remove"),
   };
 }
+
+/* ---------- data sharing (docs/telemetry.md, section 5) ---------- */
+
+/** What is shared now: the plan's policy, and a subscriber's own switch. */
+export type StudioDataSharing = {
+  policy: { templates: boolean; diagnostics: boolean };
+  subscriber: boolean;
+  diagnostics: boolean;
+};
+
+/** One event, as the "See what's sent" page lists it. */
+export type StudioTelemetryEvent = {
+  id: string;
+  at: string;
+  type: string;
+  data: Record<string, unknown>;
+} & Record<string, unknown>;
+
+export const dataSharing = {
+  settings: () => post<Done & Partial<StudioDataSharing>>("telemetry-settings"),
+  setDiagnostics: (on: boolean) =>
+    post<Done & { diagnostics?: boolean }>("telemetry-diagnostics", { on }),
+  sent: () =>
+    post<Done & { days?: number; waiting?: StudioTelemetryEvent[]; sent?: StudioTelemetryEvent[] }>(
+      "telemetry-sent",
+    ),
+};
 
 /** The license as last heard; null before the first answer and on a
  *  plain web build. */

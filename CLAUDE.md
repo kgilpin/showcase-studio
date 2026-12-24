@@ -303,6 +303,11 @@ The marketing site (`site/`) is its own npm package:
   and as its own write so the page and the history know about it. The
   reader then refuses the old shape with a message saying where each
   field goes now. It never quietly accepts both shapes.
+- A shipped template (`server/templates/<id>.yaml`) has a `version`, a
+  whole number. Raise it by one in the same commit as any change to the
+  file: telemetry compares how showcases do on each version
+  (`docs/telemetry.md`). Event types and their fields live in
+  `src/content/telemetry-rules.mjs`; add a new one there first.
 - What an author has to know (a theme, a media rule such as "footage is
   always muted", a caption style, a workflow like the recorded-pitch
   recipe) lives in `server/showcase-guide.md`, plain Markdown. The

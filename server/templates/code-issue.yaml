@@ -1,4 +1,5 @@
 name: Code issue
+version: 1
 description: One problem in the code, for the people who will fix it. What goes wrong, how to see it, and what a fix needs. About a minute.
 
 picker:

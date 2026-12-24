@@ -1,4 +1,5 @@
 name: Worked example
+version: 1
 description: One feature, shown through one real case from the problem to the proof. For a feature whose value is what it finds or prevents, which a quick demo can't show. About 90 seconds.
 
 picker:

@@ -12,14 +12,18 @@
  *                    → the page Stripe returns a buyer to
  *   POST /check      { licenseKey?, deviceId? }
  *                    → whether the key is good and until when, and the
- *                      device's free exports left
- *   POST /export     { deviceId, licenseKey?, kind?, ci? }
+ *                      device's free exports left (for older studios)
+ *   POST /export     { deviceId, licenseKey?, kind?, ci?, sharing? }
  *                    → whether a full-quality export may run: always
  *                      with a good license (and the key and device are
- *                      logged, to spot a key shared across machines);
- *                      otherwise it uses one of the device's free exports.
+ *                      logged, to spot a key shared across machines).
  *                      With ci (a CI run; its device is the repository),
- *                      only a good license will do: no free exports
+ *                      only a good license will do. Otherwise, by
+ *                      sharing: true (a studio on the free plan, which
+ *                      shares its data: docs/telemetry.md), any number;
+ *                      false (a studio that isn't sharing), none; left
+ *                      out (a studio from before telemetry, 1.3.0 and
+ *                      older), one of the device's FREE_EXPORTS
  *   POST /portal     { licenseKey } → { url } of the Stripe Customer
  *                      Portal for that license's customer
  *
@@ -29,9 +33,6 @@
  * webhook or the thank-you page, whichever comes first. The key is the
  * account: there is no login, and no email of our own. */
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-
-/** Free full-quality exports per device, in all, without a license. */
-export const FREE_EXPORTS = 2;
 
 /** How long a license stays good after its paid period ends, while
  *  Stripe retries a card or a renewal webhook is late. */
@@ -44,6 +45,17 @@ const GOOD_STATUSES = new Set(["active", "trialing", "past_due"]);
 const LICENSE_KEY = /^SS(-[0-9A-HJKMNP-TV-Z]{4}){4}$/;
 const DEVICE_ID = /^[A-Za-z0-9_-]{16,128}$/;
 const SESSION_ID = /^cs_[A-Za-z0-9_]{8,255}$/;
+
+/** Free full-quality exports per device, in all, for a studio from
+ *  before telemetry (no `sharing` flag). A studio on the free plan that
+ *  shares its data has no limit. */
+export const FREE_EXPORTS = 2;
+
+const freeExports = (used) => ({
+  used,
+  limit: FREE_EXPORTS,
+  left: Math.max(0, FREE_EXPORTS - used),
+});
 
 /* ---------- license keys ---------- */
 
@@ -127,11 +139,48 @@ export function licenseStatus(license, now) {
  *                                         this device (ci: a repository's
  *                                         CI runs); counts the distinct
  *                                         devices on the license
- *   freeExportsUsed(deviceId)           → the count
- *   countFreeExport(deviceId, limit)    → { allowed, used }: adds one
- *                                         only while used < limit
+ *
+ *   freeExportsUsed(deviceId)           → free exports used, for a studio
+ *                                         from before telemetry
+ *   countFreeExport(deviceId, limit)    → { allowed, used }: uses one if
+ *                                         fewer than limit are used
+ *
+ *   and in the telemetry events table (docs/telemetry.md, section 4):
+ *   devicesForLicense(key)              → the devices with a USE row
+ *   deleteTemplateEvents(deviceId)      → how many it deleted; a
+ *                                         device's diagnostics stay
  * }
  */
+
+/** A subscriber's template data is deleted from the server: every device
+ *  the license has been used on, when the license turns on, and each new
+ *  device as it first exports with it. Never fails the request it rides
+ *  on: licensing matters more than the cleanup, and a failure is logged. */
+async function forgetTemplateData(devices, { store, log = console.log }) {
+  for (const deviceId of devices) {
+    try {
+      const deleted = await store.deleteTemplateEvents(deviceId);
+      if (deleted) log(JSON.stringify({ telemetry: "forgotten", deviceId, deleted }));
+    } catch (error) {
+      console.error(`couldn't delete the template events of ${deviceId}`, error);
+    }
+  }
+}
+
+/** When a license turns on (it wasn't good before this event and is
+ *  now), its devices' template data goes. */
+async function onLicenseActive(licenseKey, wasValid, { store, now }) {
+  if (wasValid) return;
+  const license = await store.getLicense(licenseKey);
+  if (!licenseStatus(license, now).valid) return;
+  let devices = [];
+  try {
+    devices = await store.devicesForLicense(licenseKey);
+  } catch (error) {
+    console.error(`couldn't list the devices of ${licenseKey}`, error);
+  }
+  await forgetTemplateData(devices, { store });
+}
 
 /** The license for a subscription. Normally /checkout made it, pending,
  *  and named it in the subscription's metadata; this attaches the two.
@@ -149,7 +198,9 @@ async function ensureLicense(subscription, { store, stripe, now, eventAt = now }
     }
   }
   if (existing) {
+    const wasValid = licenseStatus(await store.getLicense(existing), now).valid;
     await store.updateLicense(existing, fields, eventAt);
+    await onLicenseActive(existing, wasValid, { store, now });
     return existing;
   }
   const made = newLicenseKey();
@@ -287,12 +338,6 @@ export async function claim(sessionId, { stripe, store, now }) {
 const BAD_KEY = [400, { error: "that isn't a license key" }];
 const BAD_DEVICE = [400, { error: "deviceId must be 16-128 url-safe characters" }];
 
-const freeExports = (used) => ({
-  used,
-  limit: FREE_EXPORTS,
-  left: Math.max(0, FREE_EXPORTS - used),
-});
-
 export async function check(payload, { store, now }) {
   const result = {};
   const deviceId = payload?.deviceId == null ? null : String(payload.deviceId);
@@ -303,7 +348,7 @@ export async function check(payload, { store, now }) {
     Object.assign(result, licenseStatus(await store.getLicense(key), now));
   }
   if (deviceId != null) result.freeExports = freeExports(await store.freeExportsUsed(deviceId));
-  if (Object.keys(result).length === 0) {
+  if (payload?.licenseKey == null && deviceId == null) {
     return [400, { error: "send a licenseKey, a deviceId, or both" }];
   }
   return [200, { ...result, checkedAt: new Date(now).toISOString() }];
@@ -314,15 +359,22 @@ export async function check(payload, { store, now }) {
 /** Called as a full-quality export starts (the studio decides which
  *  kinds count). A good license always may, from any machine: the key
  *  and the device are recorded (store.recordUse, plus one log line), so
- *  a key used on many machines shows up. Without one, the device uses
- *  one of its FREE_EXPORTS, unless they're gone. `licenseProblem` says
- *  why a key that was sent didn't count.
+ *  a key used on many machines shows up. Without one:
+ *
+ *    sharing: true   the free plan, which shares its data: allowed, any
+ *                    number. The studio itself refuses when it can't
+ *                    share (server/license.mjs), so the service doesn't
+ *                    check what arrived.
+ *    sharing: false  a studio that isn't sharing (a subscriber whose
+ *                    key didn't count): `reason: "sharing-required"`.
+ *    left out        a studio from before telemetry: one of the
+ *                    device's FREE_EXPORTS, unless they're gone.
+ *
+ *  `licenseProblem` says why a key that was sent didn't count.
  *
  *  `ci: true` is a CI run, whose device is a hash of the repository:
- *  as everywhere, only full-quality videos are sent, and only a good
- *  license allows them. No free
- *  export is used or counted (`licenseProblem: "missing"` when no key was
- *  sent). Older studios never send it, so they get the rules above. */
+ *  only a good license allows it (`licenseProblem: "missing"` when no
+ *  key was sent). */
 export async function recordExport(payload, { store, now, log = console.log }) {
   const deviceId = String(payload?.deviceId ?? "");
   if (!DEVICE_ID.test(deviceId)) return BAD_DEVICE;
@@ -334,7 +386,8 @@ export async function recordExport(payload, { store, now, log = console.log }) {
     const license = LICENSE_KEY.test(key) ? await store.getLicense(key) : null;
     const status = licenseStatus(license, now);
     if (status.valid) {
-      const { devices } = await store.recordUse(key, deviceId, now, { ci });
+      const { newDevice, devices } = await store.recordUse(key, deviceId, now, { ci });
+      if (newDevice && !ci) await forgetTemplateData([deviceId], { store });
       log(
         JSON.stringify({
           audit: "export",
@@ -351,6 +404,18 @@ export async function recordExport(payload, { store, now, log = console.log }) {
   }
   if (ci) {
     return [200, { allowed: false, licensed: false, licenseProblem: licenseProblem ?? "missing" }];
+  }
+  if (payload.sharing != null) {
+    const sharing = payload.sharing === true;
+    return [
+      200,
+      {
+        allowed: sharing,
+        licensed: false,
+        ...(licenseProblem && { licenseProblem }),
+        ...(!sharing && { reason: "sharing-required" }),
+      },
+    ];
   }
   const { allowed, used } = await store.countFreeExport(deviceId, FREE_EXPORTS);
   return [

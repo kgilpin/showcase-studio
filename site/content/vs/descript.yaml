@@ -14,7 +14,7 @@ head:
   description: >-
     Descript edits video with its own AI and charges AI credits for it,
     even when Claude asks. Showcase Studio uses the Claude subscription
-    you already have, for a flat $9.50 a month with no limit on videos.
+    you already have. It's free, with no limit on videos.
 
 name: Descript
 checked: 2026-12-13
@@ -37,7 +37,7 @@ cards:
     buys: for <strong>800 AI credits</strong> and 30 hours of media a month
   us:
     name: Showcase Studio
-    price: $9.50
+    price: $0
     per: / month
     buys: for <strong>unlimited</strong> full-quality video
 
@@ -50,8 +50,8 @@ why:
       uses Descript credits. Even a chat message to Underlord uses a few.
     - >-
       Showcase Studio doesn't sell AI. Your Claude Code does that work, on
-      the subscription you already have. So the price is flat, and a redo
-      costs nothing.
+      the subscription you already have. So there are no credits to buy,
+      and a redo costs nothing.
   receipts:
     them:
       title: With Descript
@@ -66,7 +66,7 @@ why:
       title: With Showcase Studio
       lines:
         - [Claude subscription, already paid]
-        - [Showcase Studio, $9.50 / mo]
+        - [Showcase Studio, $0 / mo]
         - [AI credits, none needed]
         - [Edit asked by Claude, $0]
         - [Redo, $0]
@@ -85,16 +85,16 @@ table:
       us: Your Claude Code subscription
     - label: Price
       them: Hobbyist $24, Creator $35 and Business $65 a month, or $16, $24 and $50 a month paid yearly
-      us: $9.50 a month
+      us: Free. An optional <a href="/pricing">subscription</a> is $9.50 a month
     - label: Video quality
       them: 720p free, 1080p on Hobbyist, 4K on Creator
-      us: 1080×1920 and 1440×1080, in the trial too
+      us: 1080×1920 and 1440×1080, on the free plan too
     - label: How much video
       them: 10, 30 or 40 hours of media and 400, 800 or 1,500 AI credits a month, then top ups on Creator and up
       us: No limit
     - label: Free
       them: 60 minutes of media a month and 100 AI credits, at 720p
-      us: Two full-quality videos on each computer, no watermark, and unlimited drafts
+      us: Unlimited full-quality videos, no watermark, and unlimited drafts
     - label: Where you start
       them: A recording in its app, a remote session with guests, or an upload, edited by its transcript
       us: Your screenshots and recordings, a web page or a document, plus your code repo, in Claude Code
@@ -112,7 +112,7 @@ table:
       us: 9:16 for TikTok, Reels and Shorts, 4:3 for YouTube, and App Store screenshots, from the same scenes
     - label: Your files
       them: Uploaded to Descript
-      us: Stay on your computer
+      us: Your repo, pictures, recordings and videos stay on your computer
 
 choose:
   us:
@@ -153,5 +153,5 @@ questions:
       a podcast or an interview, Descript may be the better tool.
   - q: What does it cost to redo a video?
     a: >-
-      Nothing. Drafts are always free, and the subscription has no limit
-      on full-quality videos. See <a href="/pricing">Pricing</a>.
+      Nothing. Drafts and full-quality videos are unlimited, on the free
+      plan and the subscription. See <a href="/pricing">Pricing</a>.

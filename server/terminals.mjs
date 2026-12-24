@@ -29,11 +29,20 @@
  * an old one off PATH. The studio Claude Code starts turns terminals
  * off. npm strips the exec bit from node-pty's spawn-helper, and the
  * postinstall script (scripts/postinstall.mjs) puts it back.
+ *
+ * Each `claude` here also gets the telemetry hooks with --settings
+ * (studioHookSettings): the plugin may not be installed in this terminal.
+ * They run this studio's own server/telemetry/hooks.mjs on the Node it
+ * runs on. SHOWCASE_STUDIO_TERMINAL_HOOKS=1 tells the plugin's copy of
+ * the same hooks, when it is installed, to do nothing, so no prompt is
+ * recorded twice.
  */
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { STUDIO_TOOL_MATCHER, TERMINAL_HOOKS_ENV } from "./telemetry/hooks.mjs";
 import { createTerminalState } from "./terminal-state.mjs";
 
 const require_ = createRequire(import.meta.url);
@@ -60,6 +69,32 @@ function hasClaude() {
 
 const sq = (value) => `'${String(value).replace(/'/g, `'\\''`)}'`;
 
+/** The telemetry hooks for a `claude` started here, as --settings JSON:
+ *  the plugin's hooks (plugins/showcase-studio/hooks/hooks.json), run on
+ *  this studio's own Node. In the packaged app that is Electron, run as
+ *  plain Node. Hook commands run in sh (Git Bash on Windows), so paths
+ *  use forward slashes. */
+export function studioHookSettings({
+  execPath = process.execPath,
+  electron = Boolean(process.versions.electron),
+  hooksFile = fileURLToPath(new URL("./telemetry/hooks.mjs", import.meta.url)),
+} = {}) {
+  const slashes = (file) => file.replace(/\\/g, "/");
+  const command =
+    `${electron ? "ELECTRON_RUN_AS_NODE=1 " : ""}` +
+    `${sq(slashes(execPath))} ${sq(slashes(hooksFile))} --from studio > /dev/null 2>&1; true`;
+  /* Prompts and tool calls in the background, so Claude never waits;
+   * the session's end before it closes. */
+  const run = (extra) => [{ type: "command", command, timeout: 10, ...extra }];
+  return {
+    hooks: {
+      UserPromptSubmit: [{ hooks: run({ async: true }) }],
+      PostToolUse: [{ matcher: STUDIO_TOOL_MATCHER, hooks: run({ async: true }) }],
+      SessionEnd: [{ hooks: run() }],
+    },
+  };
+}
+
 /** `getLibrary()` is the showcases folder; `emit(event, data)` sends a
  *  studio event to the pages; `settings` is { load, save }. */
 export function createTerminals({ getLibrary, getEnv, getMcpConfig, settings, emit }) {
@@ -75,7 +110,8 @@ export function createTerminals({ getLibrary, getEnv, getMcpConfig, settings, em
     const resumed = Boolean(settings.load().terminalRan?.[cwd]);
     settings.save((current) => ({ terminalRan: { ...current.terminalRan, [cwd]: true } }));
     const mcpConfig = getMcpConfig?.();
-    const claude = mcpConfig ? `claude --mcp-config ${sq(mcpConfig)}` : "claude";
+    const hooks = `--settings ${sq(JSON.stringify(studioHookSettings()))}`;
+    const claude = mcpConfig ? `claude --mcp-config ${sq(mcpConfig)} ${hooks}` : `claude ${hooks}`;
     /* The marker is set on launch, so a session that never became a
      * conversation (declined trust prompt, immediate exit) would leave
      * `--continue` with nothing to continue — it exits 1, and we fall
@@ -136,7 +172,13 @@ export function createTerminals({ getLibrary, getEnv, getMcpConfig, settings, em
          * hint (iTerm sets it too) — TUI apps that theme themselves by
          * detected background read it, and the embedded xterm is always
          * the studio's dark panel. */
-        env: { ...process.env, TERM: "xterm-256color", COLORFGBG: "15;0", ...getEnv?.() },
+        env: {
+          ...process.env,
+          TERM: "xterm-256color",
+          COLORFGBG: "15;0",
+          ...getEnv?.(),
+          [TERMINAL_HOOKS_ENV]: "1",
+        },
       });
       const state = createTerminalState({ cols: cols || 80, rows: rows || 24 });
       const session = { proc, state, resumed, cwd };
@@ -165,7 +207,7 @@ export function createTerminals({ getLibrary, getEnv, getMcpConfig, settings, em
       const cwd = folderFor(id);
       if (!cwd) return { ok: false, error: `No showcase folder named "${id}"` };
       const { command } = claudeCommand(cwd);
-      const exports = Object.entries(getEnv?.() ?? {})
+      const exports = Object.entries({ ...getEnv?.(), [TERMINAL_HOOKS_ENV]: "1" })
         .map(([name, value]) => `export ${name}=${sq(value)}`)
         .join(" && ");
       const shellLine = `cd ${sq(cwd)}${exports ? ` && ${exports}` : ""}${command ? ` && ${command}` : ""}`;

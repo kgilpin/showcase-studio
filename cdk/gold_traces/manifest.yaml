@@ -3,8 +3,13 @@
 # with cdk/appmap.yml, from cdk/: npm test there runs the Lambdas' tests.
 #
 # The license service: the purchase (checkout, webhook, thank-you page),
-# the webhook's signature gate (refused branch), the free-video limit,
-# a licensed export with its audit, and the CI refusal.
+# the webhook's signature gate (refused branch), a licensed export with
+# its audit, the CI refusal, and the 2 free exports kept for studios from
+# before telemetry (refused branch). A studio that shares is allowed
+# without a check, so it has no entry of its own.
+#
+# Telemetry (POST /telemetry): good events stored, text that still holds a
+# secret dropped, and a licensed device's template events refused.
 
 schema_version: 2
 
@@ -25,11 +30,6 @@ entries:
     summary: The webhook's signature gate, refused branch — a bad Stripe-Signature stops before anything is read or written.
   - feature: license-service
     test_file: lambda-license/license.test.mjs
-    test_name: allows two per device in all, then says no — there's no reset
-    appmap_path: "vitest/allows_two_per_device_in_all,_then_says_no_—_there's_no_reset.appmap.json"
-    summary: The free-video limit — two exports per machine in all, then a refusal.
-  - feature: license-service
-    test_file: lambda-license/license.test.mjs
     test_name: records each machine a key exports from, and counts the machines
     appmap_path: vitest/records_each_machine_a_key_exports_from,_and_counts_the_machines.appmap.json
     summary: A licensed export — allowed from any machine, each one recorded and logged, so a shared key shows up.
@@ -37,4 +37,24 @@ entries:
     test_file: lambda-license/license.test.mjs
     test_name: needs a good license, and never uses or counts a free export
     appmap_path: vitest/needs_a_good_license,_and_never_uses_or_counts_a_free_export.appmap.json
-    summary: An export from CI (ci true) — refused with no key, an unknown key and an ended one, and never counted against free exports. Runs the same functions as the licensed-export audit entry, but drives recordExport's CI refusal branch.
+    summary: An export from CI (ci true) — refused with no key, an unknown key and an ended one. Runs the same functions as the licensed-export audit entry, but drives recordExport's CI refusal branch.
+  - feature: license-service
+    test_file: lambda-license/license.test.mjs
+    test_name: allows an older studio two per device in all, then says no — there's no reset
+    appmap_path: "vitest/allows_an_older_studio_two_per_device_in_all,_then_says_no_—_there's_no_reset.appmap.json"
+    summary: A studio from before telemetry (no sharing flag) — two free full-quality exports per device, then refused, with no reset; another device has its own two.
+  - feature: telemetry
+    test_file: lambda-telemetry/telemetry.test.mjs
+    test_name: stores good events and returns their ids
+    appmap_path: vitest/stores_good_events_and_returns_their_ids.appmap.json
+    summary: POST /telemetry, the path most batches take — each event checked against the shared rules and the cleaning checks, then stored with the table's keys and TTL.
+  - feature: telemetry
+    test_file: lambda-telemetry/telemetry.test.mjs
+    test_name: drops text that still holds a secret or a personal detail, and logs only the kind
+    appmap_path: vitest/drops_text_that_still_holds_a_secret_or_a_personal_detail,_and_logs_only_the_kind.appmap.json
+    summary: The cleaning gate, refused branch — events whose text still holds an email, a key, a home path or a phone number are dropped and logged by kind only, never stored.
+  - feature: telemetry
+    test_file: lambda-telemetry/telemetry.test.mjs
+    test_name: refuses their template events and keeps their diagnostics
+    appmap_path: vitest/refuses_their_template_events_and_keeps_their_diagnostics.appmap.json
+    summary: The subscriber gate — a device with an active license has its template events refused; its diagnostics are still stored.

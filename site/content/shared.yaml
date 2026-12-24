@@ -38,6 +38,8 @@ nav:
   manage: Manage subscription
   # Footer only: the comparison pages, listed at /vs.
   compare: Compare
+  # Footer only: what the studio sends (content/privacy.yaml).
+  privacy: Privacy
 
 # The places Showcase Studio has besides this site. Search engines read
 # them as the same product as the site (src/structured-data.ts).

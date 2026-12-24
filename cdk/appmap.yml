@@ -10,3 +10,4 @@ appmap_dir: tmp/appmap
 packages:
   - path: lambda
   - path: lambda-license
+  - path: lambda-telemetry

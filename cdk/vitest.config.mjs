@@ -3,6 +3,11 @@
  * uses to run these same files). */
 export default {
   test: {
-    include: ["lambda/**/*.test.mjs", "lambda-license/**/*.test.mjs"],
+    include: [
+      "lambda/**/*.test.mjs",
+      "lambda-license/**/*.test.mjs",
+      "lambda-telemetry/**/*.test.mjs",
+      "lib/**/*.test.mjs",
+    ],
   },
 };

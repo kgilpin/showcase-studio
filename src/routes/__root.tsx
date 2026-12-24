@@ -9,13 +9,15 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { showcasesReady } from "@/content/showcases";
 import { dataMode } from "@/content/source";
 import { CodeChangedBanner } from "@/components/studio/CodeChangedBanner";
 import { StudioToaster } from "@/components/studio/StudioToaster";
+import { DataSharingNotice } from "@/components/studio/DataSharingNotice";
+import { reportPageError } from "@/components/studio/report-page-error";
 import { StudioAgent } from "@/components/studio/StudioAgent";
 import { followLiveUpdates } from "@/lib/live-updates";
 import { studioReady, useWindowLock, windowLock } from "@/lib/studio";
@@ -66,6 +68,8 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
+  /* Once per error shown, as a diagnostic (never during the server's render). */
+  useEffect(() => reportPageError(error), [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -201,6 +205,8 @@ function RootComponent() {
       {/* Desktop studio only — renders nothing in a plain browser. */}
       <StudioAgent onDock={setDockWidth} />
       {!capturing && <StudioToaster />}
+      {/* Once, on the free plan: what it shares. */}
+      {!capturing && <DataSharingNotice />}
     </QueryClientProvider>
   );
 }

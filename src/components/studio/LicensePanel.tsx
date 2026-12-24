@@ -4,19 +4,20 @@
  *
  *   state                     panel
  *   ------------------------  ------------------------------------------
- *   Trial · 2 videos left     Subscribe ↗ · I have a key
+ *   Free plan                 Subscribe ↗ · I have a key
  *   Waiting for payment…      (checkout is open in the browser) · Cancel
  *   Payment issue             Update card ↗
  *   Active · Renews Nov 20    Manage subscription ↗, and the license
  *                             key (KeyLine), partly hidden, with Copy —
  *                             for using the studio on another computer
  *
- * While there is something to do (the trial, a checkout, a payment
- * issue) the gear carries a dot and names the state in its tooltip,
+ * While there is something to do (a checkout, a payment issue, a
+ * subscription that ended) the gear carries a dot and names the state in its tooltip,
  * so the top bar itself holds no pill for it.
  *
- * ↗ marks what opens Stripe in the browser. Only full-quality videos
- * count; drafts, screenshots and the script are always free. The state
+ * ↗ marks what opens Stripe in the browser. Full-quality videos are
+ * unlimited on both plans; the free plan shares data instead (the Data
+ * sharing section below this one, docs/telemetry.md). The state
  * comes from the studio (server/license.mjs) through useLicense. */
 import { useEffect, useState } from "react";
 import { ExternalLink, Loader2 } from "lucide-react";
@@ -227,17 +228,15 @@ export function LicensePanel({ license, close }: { license: StudioLicense; close
     );
   }
 
-  const n = license.freeLeft;
   return (
     <div className="space-y-3">
       <p className="text-sm font-medium">
-        {license.ended ? "Your subscription has ended" : "Trial"}
+        {license.ended ? "Your subscription has ended" : "Free plan"}
       </p>
       <p className="text-sm text-muted-foreground">
-        {n > 0
-          ? `You can export ${n} more full-quality video${n === 1 ? "" : "s"}.`
-          : "You've used your free full-quality videos."}{" "}
-        Drafts, screenshots and the script are always free.
+        {license.ended ? "You're on the free plan again. " : ""}Full-quality videos are unlimited.
+        In return, the free plan shares data to improve the templates (see Data sharing below).
+        Subscribe to keep it all private.
       </p>
       <Button
         size="sm"

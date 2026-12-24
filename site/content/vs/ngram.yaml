@@ -12,9 +12,9 @@
 head:
   title: Showcase Studio vs. ngram
   description: >-
-    ngram makes product videos with its own AI and charges by the second.
-    Showcase Studio uses the Claude subscription you already have, for a
-    flat $9.50 a month with no limit on videos.
+    ngram makes product videos with its own AI and charges by the
+    second. Showcase Studio uses the Claude subscription you already
+    have. It's free, with no limit on videos.
 
 # Their name, as they write it, for the list at /vs.
 name: ngram
@@ -40,7 +40,7 @@ cards:
     buys: for <strong>1,000 seconds</strong> of 1080p video
   us:
     name: Showcase Studio
-    price: $9.50
+    price: $0
     per: / month
     buys: for <strong>unlimited</strong> full-quality video
 
@@ -55,8 +55,8 @@ why:
       video uses them up, and so does every redo.
     - >-
       Showcase Studio doesn't sell AI. Your Claude Code does that work, on
-      the subscription you already have. So the price is flat, and a redo
-      costs nothing.
+      the subscription you already have. So there are no credits to buy,
+      and a redo costs nothing.
   receipts:
     them:
       title: With ngram
@@ -71,7 +71,7 @@ why:
       title: With Showcase Studio
       lines:
         - [Claude subscription, already paid]
-        - [Showcase Studio, $9.50 / mo]
+        - [Showcase Studio, $0 / mo]
         - [First cut (30 s), $0]
         - [Redo, $0]
         - [Redo, $0]
@@ -91,16 +91,16 @@ table:
       us: Your Claude Code subscription
     - label: Price
       them: $29, $59 or $299 a month, 20% less a year at a time
-      us: $9.50 a month
+      us: Free. An optional <a href="/pricing">subscription</a> is $9.50 a month
     - label: Video quality
       them: 720p at $29, 1080p at $59, 4K at $299
-      us: 1080×1920 and 1440×1080, in the trial too
+      us: 1080×1920 and 1440×1080, on the free plan too
     - label: How much video
       them: 300, 1,000 or 5,000 seconds a month, then more credits
       us: No limit
     - label: Free
       them: One video a month, up to 60 seconds, 720p, with a watermark and no download
-      us: Two full-quality videos on each computer, no watermark, and unlimited drafts
+      us: Unlimited full-quality videos, no watermark, and unlimited drafts
     - label: Where you start
       them: A web address, a screen recording or a document
       us: Any of those, plus your code repo, in Claude Code
@@ -118,7 +118,7 @@ table:
       us: 9:16 for TikTok, Reels and Shorts, 4:3 for YouTube, and App Store screenshots
     - label: Your files
       them: Uploaded to ngram
-      us: Stay on your computer
+      us: Your repo, pictures, recordings and videos stay on your computer
 
 # When each one is the better choice. Be fair here: a reader who knows
 # ngram should agree with its column.
@@ -160,5 +160,5 @@ questions:
       made on your computer, by your own Claude Code.
   - q: What does it cost to redo a video?
     a: >-
-      Nothing. Drafts are always free, and the subscription has no limit
-      on full-quality videos. See <a href="/pricing">Pricing</a>.
+      Nothing. Drafts and full-quality videos are unlimited, on the free
+      plan and the subscription. See <a href="/pricing">Pricing</a>.

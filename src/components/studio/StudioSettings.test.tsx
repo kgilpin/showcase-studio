@@ -84,9 +84,7 @@ describe("autoCommitExplanation", () => {
 });
 
 const trial: StudioLicense = {
-  state: "trial",
-  freeLeft: 2,
-  freeLimit: 2,
+  state: "free",
   hasKey: false,
   ended: false,
   validUntil: null,
@@ -96,7 +94,10 @@ const trial: StudioLicense = {
 
 describe("settingsNotice", () => {
   it("marks the gear while the subscription needs the user", () => {
-    expect(settingsNotice(trial)).toEqual({ label: "Trial · 2 videos left", tone: "note" });
+    expect(settingsNotice({ ...trial, hasKey: true, ended: true })).toEqual({
+      label: "Subscription ended",
+      tone: "note",
+    });
     expect(settingsNotice({ ...trial, state: "waiting" })).toEqual({
       label: "Waiting for payment…",
       tone: "note",
@@ -107,8 +108,9 @@ describe("settingsNotice", () => {
     });
   });
 
-  it("marks nothing in good standing, or before the studio has answered", () => {
+  it("marks nothing in good standing, on the free plan, or before the studio has answered", () => {
     expect(settingsNotice({ ...trial, state: "subscribed", hasKey: true })).toBeNull();
+    expect(settingsNotice(trial)).toBeNull();
     expect(settingsNotice(null)).toBeNull();
   });
 });

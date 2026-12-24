@@ -124,7 +124,12 @@ let studioInfo = { library: options.showcasesDir, lock: options.lock };
 /** The packaged app's studio (server/app-studio.mjs), drawn with
  *  Electron's renderer. */
 const startPackagedStudio = (options) =>
-  startAppStudio({ ...options, version: appVersion, renderer: createElectronRenderer() });
+  startAppStudio({
+    ...options,
+    version: appVersion,
+    renderer: createElectronRenderer(),
+    mode: mcpRequested ? "plugin" : "desktop",
+  });
 
 async function readStudioInfo() {
   const response = await fetch(`${appUrl}/studio/api/info`);

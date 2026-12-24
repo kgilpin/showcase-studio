@@ -2,16 +2,18 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { Markup } from "../components/Markup";
 import { PageIntro, SiteFooter, SiteHeader, TryIt } from "../components/Site";
-import { VS, pageHead, type Receipt, type VsCard, type VsContent } from "../content";
+import { COMPARE, VS, pageHead, type Receipt, type VsCard, type VsContent } from "../content";
 import { plainText } from "../markup";
 
 /* A "Showcase Studio vs. <them>" page, one per file in content/vs/, at
- * /vs/<file name>. The words are all in the file; this is the layout:
+ * /vs/<file name>. The words are in the file, all but one block; this is the layout:
  *
  *   title, lede
  *   their price | our price         (and what each buys)
  *   why the prices differ           (paper from here down: text
  *                                    beside two receipts)
+ *   the templates, and that they learn   (the same on every page, from
+ *                                         content/compare.yaml)
  *   the table, one row per question
  *   choose us if | choose them if
  *   questions                       (also sent to search engines)
@@ -51,6 +53,7 @@ function faqData(page: VsContent) {
 function Vs() {
   const { page } = Route.useLoaderData();
   const { cards, why, table, choose } = page;
+  const { learns } = COMPARE;
   return (
     <>
       <SiteHeader />
@@ -79,6 +82,25 @@ function Vs() {
               <ReceiptCard receipt={why.receipts.them} />
               <ReceiptCard receipt={why.receipts.us} ours />
             </div>
+          </div>
+
+          <div className="vs-why">
+            <div>
+              <h2>{learns.title}</h2>
+              {learns.text.map((p) => (
+                <p key={p}>
+                  <Markup text={p} />
+                </p>
+              ))}
+            </div>
+            <ul className="vs-kinds">
+              {learns.kinds.map(({ name, text }) => (
+                <li key={name}>
+                  <strong>{name}</strong>
+                  {text}
+                </li>
+              ))}
+            </ul>
           </div>
 
           <h2>{table.title}</h2>

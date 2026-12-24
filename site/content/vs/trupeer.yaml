@@ -13,8 +13,8 @@ head:
   title: Showcase Studio vs. Trupeer
   description: >-
     Trupeer makes product videos with its own AI and charges credits for
-    every minute. Showcase Studio uses the Claude subscription you already
-    have, for a flat $9.50 a month with no limit on videos.
+    every minute. Showcase Studio uses the Claude subscription you
+    already have. It's free, with no limit on videos.
 
 name: Trupeer
 checked: 2026-12-13
@@ -36,7 +36,7 @@ cards:
     buys: for about <strong>20 minutes</strong> of AI video a month
   us:
     name: Showcase Studio
-    price: $9.50
+    price: $0
     per: / month
     buys: for <strong>unlimited</strong> full-quality video
 
@@ -49,8 +49,8 @@ why:
       new take. When they run out, you wait for next month or buy more.
     - >-
       Showcase Studio doesn't sell AI. Your Claude Code does that work, on
-      the subscription you already have. So the price is flat, and a redo
-      costs nothing.
+      the subscription you already have. So there are no credits to buy,
+      and a redo costs nothing.
   receipts:
     them:
       title: With Trupeer
@@ -65,7 +65,7 @@ why:
       title: With Showcase Studio
       lines:
         - [Claude subscription, already paid]
-        - [Showcase Studio, $9.50 / mo]
+        - [Showcase Studio, $0 / mo]
         - [First cut, $0]
         - [New take, $0]
         - [More credits, none needed]
@@ -84,13 +84,13 @@ table:
       us: Your Claude Code subscription
     - label: Price
       them: Pro $49 and Scale $249 a month, or $40 and $199 a month paid yearly
-      us: $9.50 a month
+      us: Free. An optional <a href="/pricing">subscription</a> is $9.50 a month
     - label: How much video
       them: 2,000 credits a month on Pro (about 20 minutes), 10,000 on Scale, then $4 per 100 credits
       us: No limit
     - label: Free
       them: A 10-day trial with 1,000 credits, recordings up to 5 minutes, with a watermark
-      us: Two full-quality videos on each computer, no watermark, and unlimited drafts
+      us: Unlimited full-quality videos, no watermark, and unlimited drafts
     - label: Where you start
       them: A recording from its browser extension, an upload, or slides and documents
       us: Your screenshots and recordings, a web page or a document, plus your code repo, in Claude Code
@@ -108,7 +108,7 @@ table:
       us: 9:16 for TikTok, Reels and Shorts, 4:3 for YouTube, and App Store screenshots, from the same scenes
     - label: Your files
       them: Uploaded to Trupeer
-      us: Stay on your computer
+      us: Your repo, pictures, recordings and videos stay on your computer
 
 choose:
   us:
@@ -142,6 +142,6 @@ questions:
       whole video, on your computer.
   - q: What does it cost to redo a video?
     a: >-
-      Nothing. Drafts are always free, and the subscription has no limit
-      on full-quality videos. With Trupeer, re-exporting a video is free,
+      Nothing. Drafts and full-quality videos are unlimited, on the free
+      plan and the subscription. With Trupeer, re-exporting a video is free,
       but each new take uses credits. See <a href="/pricing">Pricing</a>.

@@ -1515,6 +1515,35 @@ main {
   color: var(--soft);
 }
 
+/* The Privacy page: the FAQ's look, with lists and several paragraphs
+   in a section. */
+.privacy .question p + p,
+.privacy .question ul + p,
+.privacy .question p + ul {
+  margin-top: 12px;
+}
+
+.privacy .question ul {
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--soft);
+}
+
+.privacy .question li + li {
+  margin-top: 6px;
+}
+
+.privacy .question strong {
+  color: var(--text);
+}
+
+.privacy-updated {
+  max-width: 44em;
+  margin: 56px 0 0;
+  color: var(--soft);
+  font-size: 15px;
+}
+
 /* Download */
 .download {
   padding: 112px 0 128px;
@@ -1538,7 +1567,7 @@ main {
 .plans {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto auto 1fr auto auto;
   column-gap: 24px;
   margin: -48px 0 0;
   padding-bottom: 112px;
@@ -1546,7 +1575,7 @@ main {
 
 .plan {
   display: grid;
-  grid-row: span 4;
+  grid-row: span 5;
   grid-template-rows: subgrid;
   row-gap: 0;
 }
@@ -1606,6 +1635,32 @@ main {
   background: var(--mark);
 }
 
+/* What the plan shares: a row of its own above the button, so the two
+   plans can be read across. */
+.plan-sharing {
+  margin: 0 0 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.plan-sharing h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.plan-sharing p {
+  margin: 0;
+  color: var(--soft);
+}
+
+.plan-sharing a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .plan .button {
   cursor: pointer;
   font: inherit;
@@ -1640,6 +1695,28 @@ main {
 
 .vs-why p {
   color: var(--soft);
+}
+
+/* The kinds of video there are templates for, two to a row. */
+.vs-kinds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vs-kinds li {
+  padding: 18px 20px;
+  border-left: 4px solid var(--mark);
+  background: #fff;
+  color: var(--soft);
+}
+
+.vs-kinds strong {
+  display: block;
+  color: var(--ink);
 }
 
 /* Two till receipts, side by side and tilted a little apart: white paper,
@@ -2120,7 +2197,8 @@ footer .brand {
     gap: 40px;
   }
 
-  .vs-choose {
+  .vs-choose,
+  .vs-kinds {
     grid-template-columns: 1fr;
   }
 

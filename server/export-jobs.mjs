@@ -40,7 +40,24 @@ export function createExportJobs(
 
   const statusOf = (job) => {
     const { kind, showcaseId, status, progress, step, steps, out, error, by, why } = job;
-    return { jobId: job.id, kind, showcaseId, status, progress, step, steps, out, error, by, why };
+    return {
+      jobId: job.id,
+      kind,
+      showcaseId,
+      status,
+      progress,
+      step,
+      steps,
+      out,
+      error,
+      by,
+      why,
+      /* Only when there is one: the error's code (a refusal's
+       * "license-required" or "sharing-required"), and what the runner
+       * reported with report() (a free export's `sharing`). */
+      ...(job.code !== undefined && { code: job.code }),
+      ...job.reported,
+    };
   };
   const changed = (job) => onChange(statusOf(job));
 
@@ -78,6 +95,11 @@ export function createExportJobs(
           changed(job);
         },
         signal: controller.signal,
+        /* Facts the runner adds to the job's status, such as a free
+         * export's sharing ("sent" or "queued", server/license.mjs). */
+        report: (facts) => {
+          job.reported = { ...job.reported, ...facts };
+        },
       }).then(
         (out) => {
           if (job.status !== "running") return;
@@ -89,6 +111,7 @@ export function createExportJobs(
           if (job.status !== "running") return;
           job.status = controller.signal.aborted ? "canceled" : "failed";
           job.error = String(error?.message ?? error);
+          if (typeof error?.code === "string") job.code = error.code;
           changed(job);
         },
       );
