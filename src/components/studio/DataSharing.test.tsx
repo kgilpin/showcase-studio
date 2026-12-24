@@ -7,6 +7,7 @@ import { DataSharingNoticeView } from "./DataSharingNotice";
 import { sharingNotice } from "./sharing-notice";
 import { EventGroup } from "./SentEvents";
 import {
+  COMPUTER_ID,
   FIRST_RUN,
   FREE_FOOT,
   OFFLINE_QUEUED,
@@ -18,11 +19,13 @@ const free: StudioDataSharing = {
   policy: { templates: true, diagnostics: true },
   subscriber: false,
   diagnostics: true,
+  device: "free-computer-id",
 };
 const subscriber: StudioDataSharing = {
   policy: { templates: false, diagnostics: true },
   subscriber: true,
   diagnostics: true,
+  device: "subscriber-computer-id",
 };
 
 /* "See what's sent" is a router Link, which needs a router to draw, so
@@ -55,6 +58,15 @@ describe("DataSharingView", () => {
     expect(diagnostics).not.toContain(' disabled=""');
     expect(html).toContain(TEMPLATES.subscriber.state);
     expect(html).not.toContain("Subscribe");
+  });
+
+  it("shows this computer's ID on both plans, and nothing when it can't be read", () => {
+    expect(draw(free)).toContain(">free-computer-id<");
+    expect(draw(free)).toContain(COMPUTER_ID.label.replace(/'/g, "&#x27;"));
+    expect(draw(subscriber)).toContain(">subscriber-computer-id<");
+    expect(draw({ ...free, device: null })).not.toContain(
+      COMPUTER_ID.label.replace(/'/g, "&#x27;"),
+    );
   });
 
   it("claims nothing until the studio has said", () => {

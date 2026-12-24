@@ -20,7 +20,7 @@ title: Privacy
 lede: >-
   What Showcase Studio sends, what it never sends, and how long we keep
   it.
-updated: Last updated December 23, 2026.
+updated: Last updated December 24, 2026.
 
 sections:
   - title: The short version
@@ -208,9 +208,74 @@ sections:
         computer's ID.
       - <strong>We never sell it, and never use it to train AI models.</strong>
 
+  - title: Subscriptions
+    text:
+      - >-
+        Payment is handled by Stripe. Your name, email and card go to
+        Stripe, not to us. We keep your license key, the Stripe IDs of
+        your customer record and subscription, whether the subscription
+        is paid, and the scrambled IDs of the computers that have used
+        the key. These are kept while you subscribe, and for as long
+        afterwards as tax and accounting rules require.
+
+  - title: Why we're allowed to collect it
+    items:
+      - >-
+        <strong>Template data on the free plan:</strong> it's what the
+        free plan costs. You can use the studio without sharing it by
+        subscribing instead. We collect it to perform the agreement you
+        make when you use the free plan.
+      - >-
+        <strong>Diagnostics:</strong> our legitimate interest in finding
+        and fixing problems in the app. They hold nothing from your
+        showcases, and subscribers can turn them off.
+      - >-
+        <strong>Subscriptions:</strong> to perform your subscription, and
+        to meet tax and accounting rules.
+
+  - title: Who else handles it
+    text:
+      - >-
+        Only these companies handle the data, each under a data
+        processing agreement with us:
+    items:
+      - >-
+        <strong>Amazon Web Services</strong> stores template data,
+        diagnostics and licenses, in the United States.
+      - >-
+        <strong>Anthropic</strong> runs Claude, which helps us read
+        template data. It may not use the data for anything else.
+      - >-
+        <strong>Stripe</strong> handles payments and your Stripe account.
+    after:
+      - >-
+        If you're in the European Union, the United Kingdom or
+        Switzerland, your data is sent to the United States under the
+        standard contractual clauses in each company's data processing
+        agreement.
+
+  - title: Your rights
+    text:
+      - >-
+        You can ask us for a copy of your data, to correct it, to delete
+        it, to stop using it, or to send it to you in a file. We answer
+        within 30 days.
+      - >-
+        We don't know who you are: your data is stored only under your
+        computer's scrambled ID. To find it, we need that ID. In the
+        studio, open the gear, then <strong>Data sharing</strong>, and
+        copy <strong>This computer's ID</strong> into your email.
+      - >-
+        Template data is what the free plan costs, so to stop sharing it,
+        subscribe. Your template data is then deleted for you.
+      - >-
+        If you're in the European Union or the United Kingdom, you can
+        also complain to your country's data protection authority.
+
   - title: Who we are
     text:
       - >-
-        Showcase Studio is made by SiteForward LLC. For a question about
-        this page, or a request about your data, email
+        Showcase Studio is made by SiteForward LLC, which is responsible
+        for the data described here. For a question about this page, or a
+        request about your data, email
         <a href="mailto:kgilpin@gmail.com">kgilpin@gmail.com</a>.

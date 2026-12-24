@@ -25,12 +25,18 @@ const subscriber = { license: { key: "k", lastCheck: { valid: true } } };
 
 describe("telemetry page actions", () => {
   it("reports a free computer's sharing as locked on", () => {
-    const actions = telemetryActions({ settings: fakeSettings({}), dir, env: {} });
+    const actions = telemetryActions({
+      settings: fakeSettings({}),
+      dir,
+      env: {},
+      device: () => "computer-id",
+    });
     expect(actions["telemetry-settings"]()).toEqual({
       ok: true,
       policy: { templates: true, diagnostics: true },
       subscriber: false,
       diagnostics: true,
+      device: "computer-id",
     });
     expect(actions["telemetry-diagnostics"]({ on: false }).ok).toBe(false);
   });

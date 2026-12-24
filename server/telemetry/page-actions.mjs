@@ -3,8 +3,12 @@
  * section and the "See what's sent" page (docs/telemetry.md, section 5).
  *
  *   telemetry-settings     what is shared now: { policy, subscriber,
- *                          diagnostics } — diagnostics is the subscriber's
- *                          own switch, shown on the free plan as locked on
+ *                          diagnostics, device } — diagnostics is the
+ *                          subscriber's own switch, shown on the free plan
+ *                          as locked on; device is this computer's ID as
+ *                          events name it, which a request about the
+ *                          user's data needs (the Privacy page, "Your
+ *                          rights"). The outbox holds events without it.
  *   telemetry-diagnostics  { on } — saves the subscriber's switch; on the
  *                          free plan it's refused, since the plan sets it
  *   telemetry-sent         the last SHOWN_DAYS of events: { waiting, sent },
@@ -51,6 +55,7 @@ function readJsonLines(file) {
 
 export function telemetryActions({
   settings,
+  device = () => null,
   dir = telemetryDir(),
   env = process.env,
   now = Date.now,
@@ -65,6 +70,7 @@ export function telemetryActions({
         policy: telemetryPolicy(saved, env),
         subscriber: subscriberOf(saved),
         diagnostics: saved?.telemetry?.diagnostics !== false,
+        device: device() ?? null,
       };
     },
     "telemetry-diagnostics": ({ on } = {}) => {

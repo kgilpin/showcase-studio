@@ -9,18 +9,29 @@
  *   Subscribers can turn these off.
  *   [Subscribe]  [See what's sent]          See what's sent
  *
+ *   This computer's ID  3f9a…c2   [Copy]     (both plans)
+ *
  * The state comes from the studio (dataSharing.settings, the
  * telemetry-settings action), read again when the license changes, so
  * subscribing turns the switches over without a reload. The words are
  * in data-sharing-text.ts. */
 import { useId } from "react";
 import { Link } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { studio } from "@/lib/studio";
 import { subscribe } from "./license-actions";
 import { useDataSharing, type DataSharingState } from "./use-data-sharing";
-import { DIAGNOSTICS, FREE_FOOT, SECTION_TITLE, SEE_SENT, TEMPLATES } from "./data-sharing-text";
+import {
+  COMPUTER_ID,
+  DIAGNOSTICS,
+  FREE_FOOT,
+  SECTION_TITLE,
+  SEE_SENT,
+  TEMPLATES,
+} from "./data-sharing-text";
 
 function SharingRow({
   label,
@@ -59,6 +70,29 @@ function SharingRow({
       <p id={`${id}-detail`} className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
         {detail}
       </p>
+    </div>
+  );
+}
+
+/** The ID this computer's events are stored under, to copy into a
+ *  request about the user's data. */
+function ComputerId({ id }: { id: string }) {
+  const copy = async () => {
+    if (await studio()?.share.copy(id)) toast.success("ID copied");
+    else toast.error("Couldn't copy", { description: "Select the ID and copy it yourself." });
+  };
+  return (
+    <div className="mt-4 space-y-1.5 border-t border-border pt-3">
+      <p className="text-xs text-muted-foreground">{COMPUTER_ID.label}</p>
+      <div className="flex items-center gap-2">
+        <code className="min-w-0 flex-1 select-all truncate rounded bg-secondary px-2 py-1 font-mono text-[11px]">
+          {id}
+        </code>
+        <Button size="sm" variant="outline" onClick={() => void copy()}>
+          Copy
+        </Button>
+      </div>
+      <p className="text-xs text-muted-foreground">{COMPUTER_ID.detail}</p>
     </div>
   );
 }
@@ -145,6 +179,7 @@ export function DataSharingView({
           {seeSent && <div>{seeSent}</div>}
         </div>
       )}
+      {sharing?.device && <ComputerId id={sharing.device} />}
       {error && (
         <p role="alert" className="mt-3 text-xs text-destructive">
           {error}

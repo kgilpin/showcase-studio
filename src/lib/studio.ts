@@ -738,6 +738,8 @@ export type StudioDataSharing = {
   policy: { templates: boolean; diagnostics: boolean };
   subscriber: boolean;
   diagnostics: boolean;
+  /** This computer's ID, as events name it; null when it can't be read. */
+  device: string | null;
 };
 
 /** One event, as the "See what's sent" page lists it. */
