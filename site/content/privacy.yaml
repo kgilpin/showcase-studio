@@ -207,3 +207,10 @@ sections:
         words with counts. Never your prompts, quotes from them, or your
         computer's ID.
       - <strong>We never sell it, and never use it to train AI models.</strong>
+
+  - title: Who we are
+    text:
+      - >-
+        Showcase Studio is made by SiteForward LLC. For a question about
+        this page, or a request about your data, email
+        <a href="mailto:kgilpin@gmail.com">kgilpin@gmail.com</a>.
