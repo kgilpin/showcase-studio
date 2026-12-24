@@ -609,24 +609,24 @@ plan's wording (see "Who sends what").
 
 ## Turning the free plan on at release
 
-Until the studio knows where to send, it can't share, so it refuses
-free full-quality exports. The prod service still gives studios from
-before telemetry (1.3.0 and older) their 2 free videos, so prod can be
-deployed ahead of the release. In this order:
+The prod service is deployed (2026-12-23), and the studio sends to it
+(`TELEMETRY_URL` in `server/telemetry/sender.mjs`). The prod service
+still gives studios from before telemetry (1.3.0 and older) their 2 free
+videos, so nobody is cut off while they update. What's left is to
+release the app, then deploy the site: its Pricing and Privacy pages
+describe the new plan.
 
-| Step | What                                                                                                                                                                                  |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | Deploy `ShowcaseLicenseStack-Prod`. Wait until the license table's `byDevice` index is `ACTIVE`: while DynamoDB builds it (about 5 minutes on dev), every `/telemetry` request fails. |
-| 2    | Change `TELEMETRY_URL` in `server/telemetry/sender.mjs` from the dev service to prod's, `PROD_TELEMETRY_URL` in the same file.                                                        |
-| 3    | Release the app, then deploy the site (its Pricing and Privacy pages describe the new plan).                                                                                          |
+A deploy that adds an index to the license table makes every
+`/telemetry` request fail until DynamoDB finishes building it (about 5
+minutes on dev, 7 on prod). Events wait in the outbox meanwhile, so
+nothing is lost.
 
 Once nobody uses 1.3.0, a later release can drop the 2 free videos from
 the service (`FREE_EXPORTS` and the `FREE#` rows).
 
-To test against dev before then, point a computer at it with
-`telemetryUrl` in `settings.json` (or `TELEMETRY_URL` in the
-environment) and `licenseUrl` (or `LICENSE_URL`) at the dev license
-service.
+To test against dev, point a computer at it with `telemetryUrl` in
+`settings.json` (or `TELEMETRY_URL` in the environment) and
+`licenseUrl` (or `LICENSE_URL`) at the dev license service.
 
 ## What the prototype showed
 

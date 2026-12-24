@@ -50,21 +50,13 @@ import { OUTBOX_FILE, SENDING_PREFIX, readEvents, telemetryDir } from "./outbox.
 import { SENT_LOG } from "./page-actions.mjs";
 import { showcaseKeyFor } from "../license.mjs";
 
-/* The telemetry service's Function URL (cdk/, the Telemetry Lambda).
- * For now this is the DEV service (ShowcaseLicenseStack-Dev's
- * TelemetryApiUrl). Before a release it becomes PROD_TELEMETRY_URL
- * (docs/telemetry.md, "Turning the free plan on at release"). The license
- * service is prod (LICENSE_URL); /export takes the studio's word that it
- * shares, so the two needn't be the same stack. telemetryUrl in
- * settings.json or TELEMETRY_URL in the environment points a machine
- * elsewhere. */
+/* The telemetry service's Function URL (cdk/, the Telemetry Lambda):
+ * prod, ShowcaseLicenseStack-Prod's TelemetryApiUrl. /export takes the
+ * studio's word that it shares, so this and the license service
+ * (LICENSE_URL) needn't be the same stack. telemetryUrl in settings.json
+ * or TELEMETRY_URL in the environment points a machine elsewhere, such as
+ * dev; docs/licensing.md lists every prod and dev address. */
 export const TELEMETRY_URL =
-  "https://lxgwynnmnpxq2q6wrc5c5gutuq0scgxi.lambda-url.us-east-1.on.aws/";
-
-/** The prod telemetry service (ShowcaseLicenseStack-Prod's
- *  TelemetryApiUrl), deployed and ready. TELEMETRY_URL becomes this at
- *  release; docs/licensing.md lists every prod and dev address. */
-export const PROD_TELEMETRY_URL =
   "https://k6iuduh7maql4hwk2ipqbngneu0erdap.lambda-url.us-east-1.on.aws/";
 
 /** How often a running studio sends. */
