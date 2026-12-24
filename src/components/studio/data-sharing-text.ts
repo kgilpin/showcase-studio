@@ -44,6 +44,13 @@ export const DIAGNOSTICS = {
 };
 
 export const FREE_FOOT = "Subscribers can turn these off.";
+
+/* The ID events are stored under, for a request about the user's data
+ * (the Privacy page, "Your rights", tells them to copy it from here). */
+export const COMPUTER_ID = {
+  label: "This computer's ID",
+  detail: "To ask for a copy of your data, or to have it deleted, include this ID in your email.",
+};
 export const SEE_SENT = "See what's sent";
 
 export const FIRST_RUN =

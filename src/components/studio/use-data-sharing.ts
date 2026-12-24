@@ -24,6 +24,7 @@ export function useDataSharing() {
             policy: result.policy,
             subscriber: Boolean(result.subscriber),
             diagnostics: result.diagnostics !== false,
+            device: result.device ?? null,
           }
         : null,
     );

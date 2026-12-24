@@ -1451,7 +1451,7 @@ add notes specific to this library below, and the studio won't touch them.
   const ACTIONS = {
     /* Data sharing in the settings, and "See what's sent"
      * (server/telemetry/page-actions.mjs, docs/telemetry.md). */
-    ...telemetryActions({ settings }),
+    ...telemetryActions({ settings, device: () => license.device() }),
     /* An error the page met (src/lib/page-error.mjs), as a diagnostic. */
     "telemetry-error": ({ code, message } = {}) => {
       studioTelemetry.error("page", { code, message });
