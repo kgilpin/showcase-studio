@@ -8,6 +8,7 @@ export default {
       "lambda-license/**/*.test.mjs",
       "lambda-telemetry/**/*.test.mjs",
       "lib/**/*.test.mjs",
+      "integration/**/*.test.mjs",
     ],
   },
 };

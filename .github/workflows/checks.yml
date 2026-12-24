@@ -1,6 +1,8 @@
 # The quick checks, on every pull request and every push to main:
 #
 #   npm ci ─► lint (eslint, with prettier) ─► type-check (tsc) ─► tests (vitest)
+#   cdk/: npm ci ─► tests, the integration tests included, against
+#         DynamoDB Local (cdk/integration/dynamodb-local.mjs)
 #
 # Runs on Linux in a few minutes. The Windows app build
 # (desktop-build.yml) runs the tests too, but only when a change touches
@@ -44,3 +46,33 @@ jobs:
 
       - name: Tests
         run: npm test
+
+  # cdk/'s own tests, with its own packages: the integration tests run the
+  # studio and both Lambdas against DynamoDB Local, AWS's own image, which
+  # the root's test run can't (cdk/integration/subscriber.test.mjs).
+  cdk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      dynamodb:
+        image: amazon/dynamodb-local:3.3.2
+        ports:
+          - 8000:8000
+    env:
+      DYNAMODB_ENDPOINT: http://localhost:8000
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            cdk/package-lock.json
+
+      - name: Install
+        run: npm ci && npm ci --prefix cdk
+
+      - name: Tests
+        run: npm test --prefix cdk

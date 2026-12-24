@@ -351,9 +351,27 @@ drop the key.
 while the outbox was last emptied less than 7 days ago (see "The free
 plan").
 
-**Which service:** `LICENSE_URL` in `server/license.mjs` — dev for now.
+**Which service:** `LICENSE_URL` in `server/license.mjs` — prod.
 `licenseUrl` in `settings.json` or `LICENSE_URL` in the environment
 points one machine elsewhere.
+
+## Testing against DynamoDB
+
+The unit tests run each Lambda against an in-memory copy of its tables.
+`cdk/integration/subscriber.test.mjs` runs the studio's own license and
+sender code against both Lambdas' real code, on DynamoDB Local, with the
+tables `LicenseStack` defines. It checks what a subscriber is promised:
+template data is shared on the free plan, deleted from the service when
+a computer exports with a good license (and from every computer on the
+license when it turns on again), and refused after. A wrong key, index
+or query in a store fails there, not in production.
+
+| Where         | How                                                                                                                              |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| This computer | Once: `npm run fetch:dynamodb-local` in `cdk/` (AWS's jar, checksum-checked, gitignored; needs Java). Then `npm test` in `cdk/`. |
+| CI            | The `cdk` job in `.github/workflows/checks.yml`, with AWS's `amazon/dynamodb-local` image as a service.                          |
+
+Without the jar or Java, `cdk/`'s test run skips it and says why.
 
 ## Setting it up
 

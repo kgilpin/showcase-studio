@@ -11,13 +11,17 @@
     "synth:license": "cdk synth --app \"npx tsx bin/license.ts\" -o cdk.out.license",
     "diff:license": "cdk diff --app \"npx tsx bin/license.ts\" -o cdk.out.license",
     "deploy:license": "cdk deploy --app \"npx tsx bin/license.ts\" -o cdk.out.license",
-    "test": "vitest run"
+    "test": "vitest run",
+    "fetch:dynamodb-local": "node integration/dynamodb-local.mjs"
   },
   "dependencies": {
     "aws-cdk-lib": "^2.170.0",
     "constructs": "^10.4.2"
   },
   "devDependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1197.0",
+    "@aws-sdk/client-ssm": "^3.1197.0",
+    "@aws-sdk/lib-dynamodb": "^3.1197.0",
     "@types/node": "^22.0.0",
     "appmap-node": "^2.27.1",
     "aws-cdk": "^2.170.0",
