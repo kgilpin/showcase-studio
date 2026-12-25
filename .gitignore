@@ -41,9 +41,11 @@ cdk/cdk.out.license/
 *.sw?
 electron/vendor/
 
+# Scratch files: AppMap recordings (tmp/appmap), draft notes
+/tmp/
+
 # AppMap recordings and derived gold-trace work (blessed baselines are
 # committed under gold_traces/)
-tmp/appmap/
 cdk/tmp/appmap/
 .appmap/
 
