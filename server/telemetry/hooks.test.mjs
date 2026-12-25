@@ -279,6 +279,8 @@ describe("run by Claude Code", () => {
       encoding: "utf8",
       env: { PATH: process.env.PATH, HOME: home, XDG_CONFIG_HOME: home, APPDATA: home, ...env },
     });
+  /* bin/studio-hook is run with sh, as Claude Code does (Git Bash on
+   * Windows, which can't start a shell script by itself). */
   const dataOutbox = () => {
     const found = [];
     const walk = (d) => {
@@ -307,7 +309,7 @@ describe("run by Claude Code", () => {
   it("runs through the plugin's bin/studio-hook from a checkout", () => {
     const hook = path.join(repoRoot, "plugins/showcase-studio/bin/studio-hook");
     const env = { SHOWCASE_STUDIO_SRC: repoRoot, SHOWCASE_STUDIO_NODE: process.execPath };
-    const result = runCli(hook, [], toolInput(`${PLUGIN}validate`, {}), env);
+    const result = runCli("sh", [hook], toolInput(`${PLUGIN}validate`, {}), env);
     expect(result.status).toBe(0);
     expect(result.stdout).toBe("");
     expect(dataOutbox()).toHaveLength(1);
@@ -316,7 +318,7 @@ describe("run by Claude Code", () => {
   it("does nothing through bin/studio-hook when no app is installed", () => {
     const hook = path.join(repoRoot, "plugins/showcase-studio/bin/studio-hook");
     const env = { SHOWCASE_STUDIO_APP: path.join(home, "nothing-here") };
-    const result = runCli(hook, [], toolInput(`${PLUGIN}validate`, {}), env);
+    const result = runCli("sh", [hook], toolInput(`${PLUGIN}validate`, {}), env);
     expect(result.status).toBe(0);
     expect(result.stdout).toBe("");
   });

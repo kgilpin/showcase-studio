@@ -1,2 +1,5 @@
 gold_traces/baseline/appmaps/**/*.appmap.json binary
+# The plugin's shell scripts: a Windows checkout must not add carriage
+# returns, which sh can't read.
+plugins/showcase-studio/bin/* text eol=lf
 *.cmd text eol=crlf
