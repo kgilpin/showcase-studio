@@ -95,8 +95,7 @@
    * so draw them with `background`, never `background-image`, which can't
    * be a plain color (accent-glow, below, counts on that). */
   --gradient-stage: #0a0e17;
-  --shadow-device:
-    0 40px 120px -30px oklch(0.05 0.02 275 / 90%), 0 0 90px -20px oklch(0.62 0.17 258 / 28%);
+  --shadow-device: 0 40px 120px -30px oklch(0.05 0.02 275 / 90%);
   --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
