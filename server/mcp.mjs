@@ -320,8 +320,10 @@ export const TOOLS = [
       "- fonts.display, fonts.body — a CSS font-family; fonts.load — a list of stylesheet " +
       "URLs (Google Fonts, say) for families the app doesn't already load.\n" +
       "- shape.radius — a CSS length.\n" +
-      "- atmosphere.gradient-stage (the slide background), atmosphere.gradient-accent, " +
-      "atmosphere.shadow-device — CSS values.\n" +
+      "- atmosphere.gradient-stage (the slide background), atmosphere.gradient-accent (the " +
+      "button and the progress bar) — a CSS color or gradient; the defaults are flat colors. " +
+      "A gradient in gradient-accent also adds a glow behind pictures.\n" +
+      "- atmosphere.shadow-device — a CSS box-shadow.\n" +
       "- extends — another showcase's id: start from its theme, with this one's keys on top.\n" +
       'null, "" or [] removes a key, so it falls back to the default (or the theme it ' +
       "extends). The studio's pages restyle on the write; check with screenshot_slide.\n" +
