@@ -91,10 +91,10 @@
   /* Showcase design tokens */
   --font-display: "Instrument Serif", ui-serif, Georgia, serif;
   --font-body: "Work Sans", ui-sans-serif, system-ui, sans-serif;
-  --gradient-stage:
-    radial-gradient(120% 80% at 50% 12%, oklch(0.32 0.06 258 / 55%), transparent 68%),
-    linear-gradient(180deg, oklch(0.15 0.018 262), oklch(0.11 0.012 262));
-  --gradient-accent: linear-gradient(100deg, var(--primary), var(--accent));
+  /* Flat by default; a theme may set either one to a color or a gradient,
+   * so draw them with `background`, never `background-image`, which can't
+   * be a plain color (accent-glow, below, counts on that). */
+  --gradient-stage: #0a0e17;
   --shadow-device:
     0 40px 120px -30px oklch(0.05 0.02 275 / 90%), 0 0 90px -20px oklch(0.62 0.17 258 / 28%);
   --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
@@ -111,6 +111,14 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
+}
+
+/* Set again on a showcase's own pages, so a theme that changes only
+ * colors.primary gets its accent in that color: a variable is worked out
+ * where it is declared, and :root has the studio's primary. */
+:root,
+[data-showcase] {
+  --gradient-accent: var(--primary);
 }
 
 .dark {
@@ -259,6 +267,12 @@
 }
 @utility scene-drift {
   animation: drift-in 0.6s var(--ease-cinematic) both;
+}
+/* The blurred glow behind a picture, drawn only when the theme's
+ * gradient-accent is a gradient. A plain color is not a valid
+ * background-image, so with the flat default the browser draws nothing. */
+@utility accent-glow {
+  background-image: var(--gradient-accent);
 }
 @utility scene-glow {
   animation: glow-pulse 6s ease-in-out infinite;

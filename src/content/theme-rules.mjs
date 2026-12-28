@@ -135,7 +135,8 @@ const GROUP_DESCRIPTIONS = {
   fonts:
     "Font families, as CSS font-family values, plus stylesheets to load for families the app doesn't already load.",
   shape: "Corner radius, as a CSS length.",
-  atmosphere: "Backgrounds and shadows: gradient-stage is the slide background.",
+  atmosphere:
+    "Backgrounds and shadows: gradient-stage is the slide background, gradient-accent the button and the progress bar. Each is a flat color by default and can be a color or a gradient; a gradient in gradient-accent also adds a glow behind pictures.",
 };
 
 const cssValue = (description) => ({

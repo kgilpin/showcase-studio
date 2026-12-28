@@ -158,7 +158,7 @@ function FixedStage({
       >
         <div
           aria-hidden
-          className="absolute -inset-8 rounded-[999px] bg-[image:var(--gradient-accent)] opacity-40 blur-[70px]"
+          className="absolute -inset-8 rounded-[999px] accent-glow opacity-40 blur-[70px]"
         />
         <div
           className="@container relative h-full w-full overflow-hidden rounded-[2.2rem] border border-border bg-card"
@@ -337,7 +337,7 @@ export function SceneView({
                 <div className="relative mb-10">
                   <div
                     aria-hidden
-                    className="scene-glow absolute -inset-8 rounded-full bg-[image:var(--gradient-accent)] opacity-40 blur-[60px]"
+                    className="scene-glow absolute -inset-8 rounded-full accent-glow opacity-40 blur-[60px]"
                   />
                   <div className="relative size-[36cqw] bg-transparent">
                     {media}
@@ -438,7 +438,7 @@ export function SceneView({
                 "relative w-full overflow-hidden",
                 drift,
                 /* With no header a graphic band spans nearly the whole
-                 * stage over its own stage-gradient background, so the
+                 * stage over its own stage background, so the
                  * frame would show as two orphaned rules — drop it. In
                  * App Screens the top border divides band from title. */
                 (scene.media.kind !== "graphic" || !hideTitle) && "border-y border-border bg-card",
