@@ -12,7 +12,7 @@
  *                                    own may leave it out
  *   description: One line.           what it is for, in the list
  *   meta:                            copied into the new showcase's meta
- *     targetMs: 45000                  (only the keys in TEMPLATE_META;
+ *     targetMs: 60000                  (only the keys in TEMPLATE_META;
  *     sceneMaxMs: 8000                 the shipped ones leave view out:
  *                                      where a video goes is asked, not
  *                                      part of what kind of video it is)

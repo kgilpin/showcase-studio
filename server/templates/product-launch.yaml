@@ -1,5 +1,5 @@
 name: Product launch
-version: 1
+version: 2
 description: A whole product, new to the viewer. One promise, then two or three of its features as proof. About a minute.
 
 picker:
@@ -45,6 +45,10 @@ guidance: |
     price if it is free or simple, and a cta. Say the place out loud only
     where the viewer can't click through (TikTok, Shorts), naming the same
     place as the cta.
+    When the user has an icon for the product, add it as
+    assets/app-icon.png and show it with the cta:
+    media: { kind: image, asset: app-icon, frame: mark }, with an alt.
+    Without an icon, leave media out: the slide stays text only.
 
   Narration should sound like a person talking, not a press release. Say
   "you", not "users". Ask the user for the screenshots or recordings
@@ -73,7 +77,7 @@ scenes:
   - id: title
     theme: feature
     eyebrow: title
-    title: What the picture shows, as things are now
+    title: What the picture shows, as it is now
     note: A picture of the example at the moment the viewer meets the problem (not a slide of text). The caption names that situation in the viewer's words. The title says what the picture shows, not the product's name. For App Store screenshots only, a statement slide with the app mark.
     captions:
       - text: Name the situation the viewer recognizes, in their words.
@@ -85,8 +89,8 @@ scenes:
       - text: Say the problem in one plain sentence.
   - id: answer
     theme: feature
-    title: What the viewer does instead, starting with a verb
-    note: The same example, fixed by the product. The title asks the viewer to do something; the caption names the product and what it does.
+    title: What the viewer does instead
+    note: The same example, fixed by the product. The title starts with a verb and asks the viewer to do something; the caption names the product and what it does.
     captions:
       - text: Say the product's name and what it does about it.
   - id: proof-1
@@ -110,6 +114,13 @@ scenes:
   - id: end
     theme: statement
     title: Where to get it
-    note: Who it is for and where to get it, and the price if it is simple, as a cta. One caption. Say the place out loud only for TikTok or Shorts.
+    note: >-
+      Who it is for and where to get it, and the price if it is simple,
+      with a cta. One caption. Say the place out loud only for TikTok or
+      Shorts.
+      When the user has an icon for the product, add it as
+      assets/app-icon.png and show it with the cta, as
+      media: { kind: image, asset: app-icon, frame: mark }, with an alt.
+      Without one, the slide stays text only.
     captions:
       - text: Say who it is for and where to get it.
