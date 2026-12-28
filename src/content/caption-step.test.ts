@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BACK_RESTARTS_AFTER_MS, nextStep, previousStep } from "./caption-step";
+import { BACK_RESTARTS_AFTER_MS, nextStep, previousStep, stepWindow } from "./caption-step";
 
 const scene = (...lengths: number[]) => ({
   durationMs: lengths.reduce((sum, ms) => sum + ms, 0) || 3500,
@@ -76,5 +76,13 @@ describe("previousStep", () => {
   it("stays at the start of the showcase", () => {
     expect(previousStep(scenes, { index: 0, atMs: 0 })).toEqual({ index: 0, atMs: 0 });
     expect(previousStep(scenes, { index: 0, atMs: 500 })).toEqual({ index: 0, atMs: 0 });
+  });
+});
+
+describe("stepWindow", () => {
+  it("ends at the next caption, or with the scene", () => {
+    expect(stepWindow(scenes[0]!, 2000)).toEqual({ startMs: 2000, endMs: 5000 });
+    expect(stepWindow(scenes[0]!, 5000)).toEqual({ startMs: 5000, endMs: 9000 });
+    expect(stepWindow(scenes[2]!, 0)).toEqual({ startMs: 0, endMs: 3500 });
   });
 });

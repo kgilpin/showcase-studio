@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ChevronDown,
   Crop,
@@ -23,10 +23,11 @@ import { cn } from "@/lib/utils";
 import { isTypingTarget } from "@/lib/typing-target";
 import { commitEdit, useCanEditScenes, useEditShortcuts } from "@/lib/edits";
 import { saveFormat } from "@/lib/format";
+import { animationRestingMs } from "@/lib/caption-rest";
 import { EditableText } from "@/components/studio/EditableText";
 import { MediaPicker } from "@/components/studio/MediaPicker";
 import { captionTimeline, type Showcase } from "@/content/showcases";
-import { nextStep, previousStep, type Moment } from "@/content/caption-step";
+import { nextStep, previousStep, stepWindow, type Moment } from "@/content/caption-step";
 import { embedCaptionsSetting } from "@/content/embed-captions";
 import { playerView, type PlayerView } from "@/lib/export-kinds.mjs";
 import { FIXED_ASPECT, SceneView, TIKTOK_ASPECT } from "./SceneView";
@@ -204,6 +205,10 @@ export function ShowcasePlayer({
    * jump moves those to the new moment too. */
   const stageRef = useRef<HTMLDivElement | null>(null);
   const placingRef = useRef(0);
+  /* The caption a paused step landed on, until play or another jump. The
+   * clock is at its start, and the picture shows its parts already there
+   * (src/lib/caption-rest.ts). */
+  const restRef = useRef<{ startMs: number; endMs: number } | null>(null);
   const placeMedia = useCallback(() => {
     const root = stageRef.current;
     if (!root) return;
@@ -229,7 +234,10 @@ export function ShowcasePlayer({
         placed.add(animation);
         /* A caption's fade-in starts with the caption, not the scene. */
         const target = (animation.effect as KeyframeEffect | null)?.target;
-        if (!target?.closest(".caption-fade")) animation.currentTime = elapsedRef.current;
+        if (target?.closest(".caption-fade")) continue;
+        animation.currentTime = restRef.current
+          ? animationRestingMs(animation, restRef.current)
+          : elapsedRef.current;
       }
       if (root.querySelector("[data-graphic-loading]")) loadedAt = performance.now();
       if (performance.now() - loadedAt < PLACE_MEDIA_FOR_MS) {
@@ -240,10 +248,12 @@ export function ShowcasePlayer({
   }, []);
   useEffect(() => () => cancelAnimationFrame(placingRef.current), []);
 
-  /* Jumps to a moment, playing or paused as before. */
+  /* Jumps to a moment, playing or paused as before. `rest`: the caption
+   * whose parts the picture shows. */
   const goTo = useCallback(
-    ({ index: next, atMs: ms }: Moment) => {
+    ({ index: next, atMs: ms }: Moment, rest: typeof restRef.current = null) => {
       elapsedRef.current = ms;
+      restRef.current = rest;
       setShownMs(ms);
       setIndex(next);
       /* Another scene's media is placed once it has mounted, below. */
@@ -253,32 +263,41 @@ export function ShowcasePlayer({
   );
   const go = useCallback((next: number) => goTo({ index: next, atMs: 0 }), [goTo]);
   /* A scene's media starts at 0 by itself, so only a scene entered
-   * partway through needs placing. */
+   * partway through, or by a paused step, needs placing. Another format
+   * draws the scene afresh, so it needs placing too. */
   useEffect(() => {
-    if (elapsedRef.current > 100) placeMedia();
-  }, [scene.id, placeMedia]);
+    if (elapsedRef.current > 100 || restRef.current) placeMedia();
+  }, [scene.id, canvas, placeMedia]);
+  /* Play starts from the caption's start, so its parts appear again. */
+  useLayoutEffect(() => {
+    if (paused || !restRef.current) return;
+    restRef.current = null;
+    placeMedia();
+  }, [paused, placeMedia]);
 
-  /* Past the last scene: around again, or stop. */
-  const finish = useCallback(() => {
-    if (showcase.loop) go(0);
-    else setPaused(true);
-  }, [go, showcase.loop]);
-
-  /* Playback moves by scene, when a scene's time runs out. */
+  /* Playback moves by scene, when a scene's time runs out. Past the last
+   * one: around again, or stop. */
   const advance = useCallback(() => {
     if (index + 1 < scenes.length) go(index + 1);
-    else finish();
-  }, [index, go, finish, scenes.length]);
+    else if (showcase.loop) go(0);
+    else setPaused(true);
+  }, [index, go, scenes.length, showcase.loop]);
 
-  /* The Back and Forward buttons and the arrow keys move by caption. */
+  /* The Back and Forward buttons and the arrow keys move by caption.
+   * While paused, the picture shows the caption's parts. */
+  const stepTo = useCallback(
+    (to: Moment) => goTo(to, paused ? stepWindow(scenes[to.index]!, to.atMs) : null),
+    [goTo, paused, scenes],
+  );
   const stepForward = useCallback(() => {
     const next = nextStep(scenes, { index, atMs: elapsedRef.current });
-    if (next) goTo(next);
-    else finish();
-  }, [scenes, index, goTo, finish]);
+    if (next) stepTo(next);
+    else if (showcase.loop) stepTo({ index: 0, atMs: 0 });
+    else setPaused(true);
+  }, [scenes, index, stepTo, showcase.loop]);
   const stepBack = useCallback(
-    () => goTo(previousStep(scenes, { index, atMs: elapsedRef.current })),
-    [scenes, index, goTo],
+    () => stepTo(previousStep(scenes, { index, atMs: elapsedRef.current })),
+    [scenes, index, stepTo],
   );
 
   const pausedRef = useRef(paused);

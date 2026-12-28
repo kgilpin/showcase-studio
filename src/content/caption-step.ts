@@ -28,6 +28,15 @@ function stepStarts(scene: SteppedScene): number[] {
   return starts.length > 0 ? starts : [0];
 }
 
+/** When the step that starts at `startMs` begins and ends: at the scene's
+ *  next step, or with the scene. */
+export function stepWindow(
+  scene: SteppedScene,
+  startMs: number,
+): { startMs: number; endMs: number } {
+  return { startMs, endMs: stepStarts(scene).find((ms) => ms > startMs) ?? scene.durationMs };
+}
+
 /** Where Forward goes, or undefined at the showcase's last step. */
 export function nextStep(scenes: readonly SteppedScene[], from: Moment): Moment | undefined {
   const scene = scenes[from.index];
