@@ -59,7 +59,7 @@ describe("a new showcase", () => {
   it("records where each scene came from, and sends showcase_created", () => {
     create("demo", "feature-explainer");
     const record = readRecord(library, "demo");
-    expect(record.startedFrom).toEqual({ template: "feature-explainer", version: 1 });
+    expect(record.startedFrom).toEqual({ template: "feature-explainer", version: 2 });
     expect(record.from).toEqual({
       title: "title",
       problem: "problem",
@@ -76,7 +76,7 @@ describe("a new showcase", () => {
     expect(event.showcase).toBe("demo");
     expect(event.data).toEqual({
       template: "feature-explainer",
-      templateVersion: "1",
+      templateVersion: "2",
       scenes: ["title", "problem", "answer", "point-1", "point-2", "point-3", "end"],
     });
   });
@@ -170,7 +170,7 @@ describe("edits", () => {
     const version = findTemplate(library, "how-to").version;
     expect(ofType("template_switched")[0].data).toEqual({
       fromTemplate: "feature-explainer",
-      fromVersion: "1",
+      fromVersion: "2",
       toTemplate: "how-to",
       toVersion: String(version),
     });
@@ -246,7 +246,7 @@ describe("snapshots", () => {
     expect(event.type).toBe("snapshot");
     expect(event.data.reason).toBe("video-43");
     const snap = event.data.snapshot;
-    expect(snap.startedFrom).toEqual({ template: "feature-explainer", version: 1 });
+    expect(snap.startedFrom).toEqual({ template: "feature-explainer", version: 2 });
     expect(snap.template).toBe("feature-explainer");
     expect(snap.view).toBe("embed");
     expect(snap.goal).toBe("explain");
@@ -270,7 +270,7 @@ describe("snapshots", () => {
       "statement",
     ]);
     expect(snap.dropped).toEqual(["answer"]);
-    expect(snap.length).toEqual({ ms: 50858, targetMs: null, templateTargetMs: 45000 });
+    expect(snap.length).toEqual({ ms: 50858, targetMs: null, templateTargetMs: 60000 });
     /* No user text: no scene id, title or caption. */
     const text = JSON.stringify(event);
     for (const own of ["separate-tool", "knows-your-app", "Your video lives", "jump"]) {

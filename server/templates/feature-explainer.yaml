@@ -1,6 +1,6 @@
 name: Feature explainer
-version: 1
-description: One feature, or a few, each shown working. For a feature people understand as soon as they see it used, a section of your website, or a release's highlights. Under a minute.
+version: 2
+description: One feature, or a few, each shown working. For a feature people understand as soon as they see it used, a section of your website, or a release's highlights. A minute or less.
 
 picker:
   audience: people who know the product, or are close to trying it, such as visitors to its website or its users
@@ -22,7 +22,7 @@ picker:
     - "A video of what's new in 2.0"
 
 meta:
-  targetMs: 45000
+  targetMs: 60000
   sceneMaxMs: 10000
 
 guidance: |
@@ -55,6 +55,10 @@ guidance: |
     point ("So your video lives right next to the code it's about"). Say
     where to get it out loud only for TikTok or Shorts, where the viewer
     can't click through; then name the same place as the cta.
+    When the user has an icon for the product, add it as
+    assets/app-icon.png and show it with the cta:
+    media: { kind: image, asset: app-icon, frame: mark }, with an alt.
+    Without an icon, leave media out: the slide stays text only.
 
   Every slide shows something, and the first picture comes at once: the
   situation is a picture, and so are the problem and the answer.
@@ -183,6 +187,13 @@ scenes:
   - id: end
     theme: statement
     title: Product name
-    note: The product name, as a cta. One caption, saying the video's point. Say where to get it out loud only for TikTok or Shorts, naming the same place as the cta.
+    note: >-
+      The product name, with a cta. One caption, saying the video's point.
+      Say where to get it out loud only for TikTok or Shorts, naming the
+      same place as the cta.
+      When the user has an icon for the product, add it as
+      assets/app-icon.png and show it with the cta, as
+      media: { kind: image, asset: app-icon, frame: mark }, with an alt.
+      Without one, the slide stays text only.
     captions:
       - text: Say the video's point in one line.

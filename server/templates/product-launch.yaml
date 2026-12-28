@@ -1,5 +1,5 @@
 name: Product launch
-version: 1
+version: 2
 description: A whole product, new to the viewer. One promise, then two or three of its features as proof. About a minute.
 
 picker:
@@ -45,6 +45,10 @@ guidance: |
     price if it is free or simple, and a cta. Say the place out loud only
     where the viewer can't click through (TikTok, Shorts), naming the same
     place as the cta.
+    When the user has an icon for the product, add it as
+    assets/app-icon.png and show it with the cta:
+    media: { kind: image, asset: app-icon, frame: mark }, with an alt.
+    Without an icon, leave media out: the slide stays text only.
 
   Narration should sound like a person talking, not a press release. Say
   "you", not "users". Ask the user for the screenshots or recordings
@@ -110,6 +114,13 @@ scenes:
   - id: end
     theme: statement
     title: Where to get it
-    note: Who it is for and where to get it, and the price if it is simple, as a cta. One caption. Say the place out loud only for TikTok or Shorts.
+    note: >-
+      Who it is for and where to get it, and the price if it is simple,
+      with a cta. One caption. Say the place out loud only for TikTok or
+      Shorts.
+      When the user has an icon for the product, add it as
+      assets/app-icon.png and show it with the cta, as
+      media: { kind: image, asset: app-icon, frame: mark }, with an alt.
+      Without one, the slide stays text only.
     captions:
       - text: Say who it is for and where to get it.

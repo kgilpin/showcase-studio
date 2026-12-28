@@ -82,6 +82,18 @@ describe("the shipped templates", () => {
     }
   });
 
+  /* The icon is advice, not a setting: a scene that named the file would
+   * warn about a missing picture in every showcase without one. */
+  it("say to show the product's icon on the end slide, without naming a file in the scene", () => {
+    for (const id of ["feature-explainer", "product-launch"]) {
+      const t = findTemplate(library, id);
+      const icon = "media: { kind: image, asset: app-icon, frame: mark }";
+      expect(t.guidance, id).toContain(icon);
+      expect(t.scenes.at(-1).note, id).toContain(icon);
+      expect(t.scenes.at(-1).media, id).toBeUndefined();
+    }
+  });
+
   it("only use scene fields and themes the schema knows", () => {
     const sceneFields = Object.keys(SHOWCASE_SCHEMA.properties.scenes.items.properties);
     for (const t of listTemplates(library).templates) {

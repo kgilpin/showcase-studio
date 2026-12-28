@@ -517,6 +517,7 @@ Opening
 Ending
 - Say where to get it out loud only when the viewer isn't there already and can't click through: a TikTok or a Short, where captions have no links. Then the line names the same place as the button ("Try it at showcasestudio.dev"), and a say entry fixes the address if the voice reads it badly.
 - On the product's own website the viewer is already there, and on YouTube the description carries the link. There, end on the video's point ("So your video lives right next to the code it's about") and let the button show the address.
+- When the end slide names the product and the user has an icon for it, show the icon with the button: add it as assets/app-icon.png, and set media: {kind: image, asset: app-icon, frame: mark, alt: "The <product> app icon"} on the scene. Without an icon, leave media out and the slide stays text only: naming a file that isn't there is a missing picture warning.
 
 Plain facts
 - State facts plainly, for a technical viewer. No teasers: no questions to the viewer ("Ever lost a receipt?"), no "what if", and no holding back the name or the point for a reveal.
