@@ -50,7 +50,8 @@ Rail     3.5s 3.5s 4.5s …
 - **Video.** No bar of buttons at the bottom; the stage gets the room.
   - The format menu (TikTok, App Screens, 4:3) and Export are in the
     top bar. The format picked is saved as `meta.view`.
-  - Previous, play and next sit beside the scrubber.
+  - Back, play and Forward sit beside the scrubber. Back and Forward
+    move one caption at a time, and so do the left and right arrow keys.
   - The ✎ menu holds Change picture…, Picture fit and Style. Picture
     fit and Style open over the stage.
   - The panel beside the video says "Scene 5 of 12" and shows the

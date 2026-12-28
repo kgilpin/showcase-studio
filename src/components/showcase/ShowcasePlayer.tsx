@@ -26,6 +26,7 @@ import { saveFormat } from "@/lib/format";
 import { EditableText } from "@/components/studio/EditableText";
 import { MediaPicker } from "@/components/studio/MediaPicker";
 import { captionTimeline, type Showcase } from "@/content/showcases";
+import { nextStep, previousStep, type Moment } from "@/content/caption-step";
 import { embedCaptionsSetting } from "@/content/embed-captions";
 import { playerView, type PlayerView } from "@/lib/export-kinds.mjs";
 import { FIXED_ASPECT, SceneView, TIKTOK_ASPECT } from "./SceneView";
@@ -51,6 +52,9 @@ const rememberedView = (): PlayerView | null => {
     return null;
   }
 };
+
+/** How long a jump keeps placing animations that start late. */
+const PLACE_MEDIA_FOR_MS = 1000;
 
 export function ShowcasePlayer({
   showcase,
@@ -103,7 +107,9 @@ export function ShowcasePlayer({
   /* Showcases open paused — play is a choice (space, click, or the
    * button), not an ambush. */
   const [paused, setPaused] = useState(true);
-  const [progress, setProgress] = useState(0);
+  /* Time into the current scene, as drawn. elapsedRef (below) is the
+   * clock's own copy. */
+  const [shownMs, setShownMs] = useState(0);
   /* Three exclusive view modes, each previewing an export destination:
    * "tiktok" (TikTok's 9:16 frame, captions overlaid, titles hidden —
    * the default: it's the finished-video look), "screens" (App Screens —
@@ -190,17 +196,90 @@ export function ShowcasePlayer({
     setStyleOpen(false);
   }, [paused]);
 
-  const go = useCallback((next: number) => {
-    setProgress(0);
-    setIndex(next);
+  /* Time into the current scene: the clock below advances it, and the
+   * scrubber (seek) and every jump (goTo) set it. */
+  const elapsedRef = useRef(0);
+  /* The stage's media — videos and CSS animations (motion, overlays,
+   * diagrams) — runs on its own clock from when the scene mounted, so a
+   * jump moves those to the new moment too. */
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const placingRef = useRef(0);
+  const placeMedia = useCallback(() => {
+    const root = stageRef.current;
+    if (!root) return;
+    for (const video of root.querySelectorAll("video")) {
+      const place = () => {
+        /* A clip with media.speed covers more of itself per second. */
+        const seconds = (elapsedRef.current / 1000) * (video.playbackRate || 1);
+        video.currentTime = video.duration ? seconds % video.duration : seconds;
+      };
+      if (video.readyState >= 1) place();
+      else video.addEventListener("loadedmetadata", place, { once: true });
+    }
+    /* A scene that just mounted doesn't have all its animations yet: a
+     * graphic loads first, and those inside a size container start at a
+     * later paint. So keep looking for a while after the graphic is there,
+     * and place each new one once. */
+    cancelAnimationFrame(placingRef.current);
+    const placed = new WeakSet<Animation>();
+    let loadedAt = performance.now();
+    const placeAnimations = () => {
+      for (const animation of root.getAnimations({ subtree: true })) {
+        if (placed.has(animation)) continue;
+        placed.add(animation);
+        /* A caption's fade-in starts with the caption, not the scene. */
+        const target = (animation.effect as KeyframeEffect | null)?.target;
+        if (!target?.closest(".caption-fade")) animation.currentTime = elapsedRef.current;
+      }
+      if (root.querySelector("[data-graphic-loading]")) loadedAt = performance.now();
+      if (performance.now() - loadedAt < PLACE_MEDIA_FOR_MS) {
+        placingRef.current = requestAnimationFrame(placeAnimations);
+      }
+    };
+    placeAnimations();
   }, []);
+  useEffect(() => () => cancelAnimationFrame(placingRef.current), []);
 
-  const advance = useCallback(() => {
-    const next = index + 1;
-    if (next < scenes.length) go(next);
-    else if (showcase.loop) go(0);
+  /* Jumps to a moment, playing or paused as before. */
+  const goTo = useCallback(
+    ({ index: next, atMs: ms }: Moment) => {
+      elapsedRef.current = ms;
+      setShownMs(ms);
+      setIndex(next);
+      /* Another scene's media is placed once it has mounted, below. */
+      if (next === index) placeMedia();
+    },
+    [index, placeMedia],
+  );
+  const go = useCallback((next: number) => goTo({ index: next, atMs: 0 }), [goTo]);
+  /* A scene's media starts at 0 by itself, so only a scene entered
+   * partway through needs placing. */
+  useEffect(() => {
+    if (elapsedRef.current > 100) placeMedia();
+  }, [scene.id, placeMedia]);
+
+  /* Past the last scene: around again, or stop. */
+  const finish = useCallback(() => {
+    if (showcase.loop) go(0);
     else setPaused(true);
-  }, [index, go, scenes.length, showcase.loop]);
+  }, [go, showcase.loop]);
+
+  /* Playback moves by scene, when a scene's time runs out. */
+  const advance = useCallback(() => {
+    if (index + 1 < scenes.length) go(index + 1);
+    else finish();
+  }, [index, go, finish, scenes.length]);
+
+  /* The Back and Forward buttons and the arrow keys move by caption. */
+  const stepForward = useCallback(() => {
+    const next = nextStep(scenes, { index, atMs: elapsedRef.current });
+    if (next) goTo(next);
+    else finish();
+  }, [scenes, index, goTo, finish]);
+  const stepBack = useCallback(
+    () => goTo(previousStep(scenes, { index, atMs: elapsedRef.current })),
+    [scenes, index, goTo],
+  );
 
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
@@ -226,54 +305,28 @@ export function ShowcasePlayer({
     return () => window.removeEventListener("beforeunload", save);
   }, [showcase.id]);
 
-  /* Time into the current scene: the clock below advances it, and the
-   * scrubber sets it (seek), which also pauses the show. */
-  const elapsedRef = useRef(0);
-  /* The stage's media — videos and CSS animations (motion, overlays,
-   * diagrams) — runs on its own clock from when the scene mounted, so a
-   * seek moves those to the new moment too. */
-  const stageRef = useRef<HTMLDivElement | null>(null);
   const seek = useCallback(
     (ms: number) => {
       /* Scrubbing stops the show where it lands. */
       setPaused(true);
-      const offset = Math.min(Math.max(0, ms), scene.durationMs);
-      elapsedRef.current = offset;
-      setProgress(offset / scene.durationMs);
-      const root = stageRef.current;
-      if (!root) return;
-      for (const animation of root.getAnimations({ subtree: true })) {
-        animation.currentTime = offset;
-      }
-      for (const video of root.querySelectorAll("video")) {
-        const place = () => {
-          /* A clip with media.speed covers more of itself per second. */
-          const seconds = (offset / 1000) * (video.playbackRate || 1);
-          video.currentTime = video.duration ? seconds % video.duration : seconds;
-        };
-        if (video.readyState >= 1) place();
-        else video.addEventListener("loadedmetadata", place, { once: true });
-      }
+      goTo({ index, atMs: Math.min(Math.max(0, ms), scene.durationMs) });
     },
-    [scene.durationMs],
+    [goTo, index, scene.durationMs],
   );
 
   useEffect(() => {
     let raf = 0;
-    elapsedRef.current = 0;
     let last = performance.now();
 
     const tick = (now: number) => {
       const delta = now - last;
       last = now;
       if (!pausedRef.current) {
-        elapsedRef.current += delta;
-        const ratio = Math.min(elapsedRef.current / scene.durationMs, 1);
-        setProgress(ratio);
-        if (ratio >= 1) {
-          advanceRef.current();
-          return;
-        }
+        elapsedRef.current = Math.min(elapsedRef.current + delta, scene.durationMs);
+        setShownMs(elapsedRef.current);
+        /* The clock keeps ticking after the last scene, so Back and the
+         * scrubber still work from there. */
+        if (elapsedRef.current >= scene.durationMs) advanceRef.current();
       }
       raf = requestAnimationFrame(tick);
     };
@@ -291,14 +344,14 @@ export function ShowcasePlayer({
         e.preventDefault();
         setPaused((p) => !p);
       }
-      if (e.key === "ArrowRight") advanceRef.current();
-      if (e.key === "ArrowLeft") go(Math.max(0, index - 1));
+      if (e.key === "ArrowRight") stepForward();
+      if (e.key === "ArrowLeft") stepBack();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [index, go, picker]);
+  }, [stepForward, stepBack, picker]);
 
-  const elapsedMs = progress * scene.durationMs;
+  const elapsedMs = Math.min(shownMs, scene.durationMs);
   /* The scrubber's moment, from the start of the showcase. */
   const atMs = scenes.slice(0, index).reduce((sum, s) => sum + s.durationMs, 0) + elapsedMs;
   /* One timeline pass gives both the caption on screen and its index —
@@ -511,13 +564,13 @@ export function ShowcasePlayer({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex shrink-0 items-center gap-1.5">
-          <Control label="Previous scene" onClick={() => go(Math.max(0, index - 1))}>
+          <Control label="Previous caption" onClick={stepBack}>
             <SkipBack className="size-4" />
           </Control>
           <Control label={paused ? "Play" : "Pause"} onClick={() => setPaused((p) => !p)} primary>
             {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
           </Control>
-          <Control label="Next scene" onClick={() => advanceRef.current()}>
+          <Control label="Next caption" onClick={stepForward}>
             <SkipForward className="size-4" />
           </Control>
         </div>
@@ -624,7 +677,7 @@ export function ShowcasePlayer({
         <ProgressRail
           scenes={scenes}
           index={index}
-          progress={progress}
+          progress={elapsedMs / scene.durationMs}
           targetMs={showcase.targetMs}
           targetWhy={
             typeof showcase.template === "string" && showcase.template !== "other"

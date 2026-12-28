@@ -195,7 +195,7 @@ The marketing site (`site/`) is its own npm package:
   | Picks the format             | the top bar's format menu (`FormatMenu.tsx`), every page     | TikTok / App Screens / 4:3, saved as `meta.view` so the showcase reopens in it                                                                                                |
   | Draws a guide on the picture | a small button on the stage                                  | TikTok safe area (TikTok view only)                                                                                                                                           |
   | Makes a file                 | the top bar's Export menu (`ExportButton.tsx`), every page   | Draft, Full quality, App Store screenshots (App Screens), Slides (4:3, `screens-43`), This frame as PNG                                                                       |
-  | Playback                     | the row under the stage, left of the scrubber                | Previous, play, next, the soundtrack                                                                                                                                          |
+  | Playback                     | the row under the stage, left of the scrubber                | Back, play, forward (Back and Forward move one caption at a time), the soundtrack                                                                                             |
 
   A new control joins one of these. It doesn't get a button of its own.
 
