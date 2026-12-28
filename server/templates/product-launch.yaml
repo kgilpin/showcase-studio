@@ -77,7 +77,7 @@ scenes:
   - id: title
     theme: feature
     eyebrow: title
-    title: What the picture shows, as things are now
+    title: What the picture shows, as it is now
     note: A picture of the example at the moment the viewer meets the problem (not a slide of text). The caption names that situation in the viewer's words. The title says what the picture shows, not the product's name. For App Store screenshots only, a statement slide with the app mark.
     captions:
       - text: Name the situation the viewer recognizes, in their words.
@@ -89,8 +89,8 @@ scenes:
       - text: Say the problem in one plain sentence.
   - id: answer
     theme: feature
-    title: What the viewer does instead, starting with a verb
-    note: The same example, fixed by the product. The title asks the viewer to do something; the caption names the product and what it does.
+    title: What the viewer does instead
+    note: The same example, fixed by the product. The title starts with a verb and asks the viewer to do something; the caption names the product and what it does.
     captions:
       - text: Say the product's name and what it does about it.
   - id: proof-1

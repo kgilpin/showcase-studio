@@ -144,7 +144,7 @@ scenes:
   - id: title
     theme: console
     eyebrow: title
-    title: What the picture shows, as things are now
+    title: What the picture shows, as it is now
     note: A picture of the example at the moment the viewer meets the problem (not a slide of text). The caption names that situation in the viewer's words. The title says what the picture shows, not the feature's name.
     captions:
       - text: Name the situation the viewer recognizes, in their words.
@@ -156,8 +156,8 @@ scenes:
       - text: Say what is wrong with it, in one short sentence.
   - id: answer
     theme: console
-    title: What the viewer does instead, starting with a verb
-    note: The same example, fixed by the feature. The title asks the viewer to do something ("Keep your video next to your code"); the caption says what the product does.
+    title: What the viewer does instead
+    note: The same example, fixed by the feature. The title starts with a verb and asks the viewer to do something ("Keep your video next to your code"); the caption says what the product does.
     captions:
       - text: Say what the feature does about it.
   - id: point-1
